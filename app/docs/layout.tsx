@@ -1,0 +1,22 @@
+import type { Metadata } from "next";
+import { Container } from "react-bootstrap";
+import EditPageLink from "./EditPageLink";
+import DocsSidebar from "./DocsSidebar";
+
+export const metadata: Metadata = {
+  title: "文档",
+};
+
+export default function DocsLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <Container>
+      <div className="docs-shell">
+        <DocsSidebar />
+        <article className="docs-article">
+          {children}
+          <EditPageLink />
+        </article>
+      </div>
+    </Container>
+  );
+}

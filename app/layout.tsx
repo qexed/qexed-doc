@@ -1,0 +1,44 @@
+import type { Metadata } from "next";
+import "bootstrap/dist/css/bootstrap.min.css";
+import "highlight.js/styles/vs2015.css";
+import "./globals.css";
+import Navbar from "./components/Navbar";
+import Footer from "./components/Footer";
+
+export const metadata: Metadata = {
+  metadataBase: new URL("https://doc.qexed.com"),
+  title: {
+    default: "Qexed 官方网站",
+    template: "%s | Qexed 官方网站",
+  },
+  description: "Qexed 官方网站，提供基于 Rust 的 Minecraft Java Edition 服务端项目文档。",
+  alternates: {
+    canonical: "https://doc.qexed.com",
+  },
+  openGraph: {
+    title: "Qexed 官方网站",
+    description: "基于 Rust 的 Minecraft Java Edition 服务端项目文档。",
+    url: "https://doc.qexed.com",
+    siteName: "Qexed 官方网站",
+    locale: "zh_CN",
+    type: "website",
+  },
+};
+
+export default function RootLayout({
+  children,
+}: Readonly<{
+  children: React.ReactNode;
+}>) {
+  return (
+    <html lang="zh-CN">
+      <body>
+        <div className="d-flex flex-column min-vh-100">
+          <Navbar />
+          <main className="flex-grow-1">{children}</main>
+          <Footer />
+        </div>
+      </body>
+    </html>
+  );
+}
