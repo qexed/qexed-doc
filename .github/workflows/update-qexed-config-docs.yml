@@ -43,6 +43,13 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: package-lock.json
+
       - name: Resolve Qexed source
         id: qexed
         shell: bash
@@ -209,7 +216,28 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          npm ci
+
+          npm config set fetch-retries 5
+          npm config set fetch-retry-factor 2
+          npm config set fetch-retry-mintimeout 20000
+          npm config set fetch-retry-maxtimeout 120000
+          npm config set audit false
+          npm config set fund false
+
+          for attempt in 1 2 3; do
+            if npm ci --prefer-offline; then
+              break
+            fi
+
+            if [ "${attempt}" -eq 3 ]; then
+              exit 1
+            fi
+
+            sleep_seconds=$((attempt * 20))
+            echo "npm ci failed, retrying in ${sleep_seconds}s..."
+            sleep "${sleep_seconds}"
+          done
+
           npm run lint
           npm run build
 
