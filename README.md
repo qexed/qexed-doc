@@ -1,7 +1,8 @@
 # Qexed 文档
 
 Qexed 文档站源码，域名为 `doc.qexed.com`。
-
+# 警告
+> "app\docs\config" 目录使用Qexed的 qexed_config_to_mdx 工具生成的,若需要修改，请在github.com/qexed/qexed项目中修改i18n.yml来更正文案错误，若修改相应页面布局同样的是得修改qexed_config_to_mdx工具
 ## 技术栈
 
 - Next.js 静态导出

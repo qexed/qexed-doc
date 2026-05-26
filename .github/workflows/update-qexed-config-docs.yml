@@ -1,0 +1,175 @@
+name: Update Qexed config docs
+
+on:
+  repository_dispatch:
+    types:
+      - qexed-updated
+  workflow_dispatch:
+    inputs:
+      qexed_repository:
+        description: "Qexed source repository"
+        required: false
+        default: "qexed/qexed"
+      qexed_ref:
+        description: "Qexed branch, tag, or commit to build"
+        required: false
+        default: "v4"
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: update-qexed-config-docs
+  cancel-in-progress: true
+
+jobs:
+  update:
+    name: Generate config docs
+    runs-on: ubuntu-latest
+    env:
+      DOCS_DIR: app/docs/config
+      GENERATED_DIR: ${{ runner.temp }}/qexed-config-docs
+      QEXED_REPOSITORY: ${{ github.event.client_payload.repository || github.event.inputs.qexed_repository || 'qexed/qexed' }}
+      QEXED_REF: ${{ github.event.client_payload.ref || github.event.inputs.qexed_ref || 'v4' }}
+      QEXED_SHA: ${{ github.event.client_payload.sha || '' }}
+
+    steps:
+      - name: Checkout website
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Resolve Qexed source
+        id: qexed
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          repo="${QEXED_REPOSITORY:-qexed/qexed}"
+          ref="${QEXED_REF:-v4}"
+          sha="${QEXED_SHA:-}"
+
+          echo "repo=${repo}" >> "${GITHUB_OUTPUT}"
+          echo "ref=${ref}" >> "${GITHUB_OUTPUT}"
+          echo "sha=${sha}" >> "${GITHUB_OUTPUT}"
+
+      - name: Checkout Qexed source
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          source_dir="${RUNNER_TEMP}/qexed"
+          git init "${source_dir}"
+          git -C "${source_dir}" remote add origin "https://github.com/${{ steps.qexed.outputs.repo }}.git"
+
+          if [ -n "${{ steps.qexed.outputs.sha }}" ]; then
+            git -C "${source_dir}" fetch --depth=1 origin "${{ steps.qexed.outputs.ref }}"
+            git -C "${source_dir}" checkout --detach "${{ steps.qexed.outputs.sha }}"
+          else
+            git -C "${source_dir}" fetch --depth=1 origin "${{ steps.qexed.outputs.ref }}"
+            git -C "${source_dir}" checkout --detach FETCH_HEAD
+          fi
+
+          echo "QEXED_COMMIT=$(git -C "${source_dir}" rev-parse HEAD)" >> "${GITHUB_ENV}"
+
+      - name: Setup Rust
+        shell: bash
+        run: |
+          set -euo pipefail
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+
+      - name: Build generator
+        shell: bash
+        working-directory: ${{ runner.temp }}/qexed
+        run: cargo build --release -p qexed_config --bin qexed_config_to_mdx
+
+      - name: Generate config docs
+        shell: bash
+        working-directory: ${{ runner.temp }}/qexed
+        run: |
+          set -euo pipefail
+
+          rm -rf "${GENERATED_DIR}"
+          ./target/release/qexed_config_to_mdx \
+            --out "${GENERATED_DIR}" \
+            --lang zh-CN \
+            --lang en \
+            --format next-app
+
+          shopt -s nullglob
+          candidates=("${GENERATED_DIR}"/*/next-app/app/docs/config)
+          if [ "${#candidates[@]}" -ne 1 ]; then
+            echo "Expected one generated Next.js app docs directory under ${GENERATED_DIR}." >&2
+            find "${GENERATED_DIR}" -maxdepth 5 -type f | sort >&2
+            exit 1
+          fi
+          generated_docs_dir="${candidates[0]}"
+
+          test -f "${generated_docs_dir}/page.mdx"
+          test -d "${generated_docs_dir}/zh-CN"
+          test -d "${generated_docs_dir}/en"
+          echo "GENERATED_DOCS_DIR=${generated_docs_dir}" >> "${GITHUB_ENV}"
+
+      - name: Replace generated docs
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          rm -rf "${DOCS_DIR}"
+          mkdir -p "$(dirname "${DOCS_DIR}")"
+          cp -a "${GENERATED_DOCS_DIR}/." "${DOCS_DIR}/"
+
+      - name: Check generated docs diff
+        id: diff
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          if git diff --quiet -- "${DOCS_DIR}"; then
+            echo "changed=false" >> "${GITHUB_OUTPUT}"
+            echo "No config docs changes."
+          else
+            echo "changed=true" >> "${GITHUB_OUTPUT}"
+            git diff --stat -- "${DOCS_DIR}"
+          fi
+
+      - name: Validate website
+        if: steps.diff.outputs.changed == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm ci
+          npm run lint
+          npm run build
+
+      - name: Create pull request
+        if: steps.diff.outputs.changed == 'true'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BASE_BRANCH: ${{ github.event.repository.default_branch }}
+          SOURCE_REPOSITORY: ${{ steps.qexed.outputs.repo }}
+        run: |
+          set -euo pipefail
+
+          branch="bot/update-qexed-config-docs-${QEXED_COMMIT:0:12}"
+          title="docs: update qexed config docs"
+          body="Generated from \`${SOURCE_REPOSITORY}@${QEXED_COMMIT}\`.
+
+          This PR was opened automatically after Qexed source changes."
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B "${branch}"
+          git add "${DOCS_DIR}"
+          git commit -m "${title}" -m "Source: ${SOURCE_REPOSITORY}@${QEXED_COMMIT}"
+          git push --force-with-lease origin "${branch}"
+
+          existing_pr="$(gh pr list --head "${branch}" --json number --jq '.[0].number // empty')"
+          if [ -n "${existing_pr}" ]; then
+            gh pr edit "${existing_pr}" --title "${title}" --body "${body}"
+          else
+            gh pr create --base "${BASE_BRANCH}" --head "${branch}" --title "${title}" --body "${body}"
+          fi
