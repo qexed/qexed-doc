@@ -426,6 +426,57 @@ a {
   max-width: 860px;
 }
 
+.docs-config-version-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.docs-config-channel-switcher {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+  padding: 4px;
+}
+
+.docs-config-channel-switcher a {
+  min-width: 72px;
+  border-radius: 6px;
+  padding: 7px 12px;
+  color: var(--muted);
+  font-weight: 650;
+  text-align: center;
+  text-decoration: none;
+}
+
+.docs-config-channel-switcher a:hover,
+.docs-config-channel-switcher a[aria-current="page"] {
+  background: #111;
+  color: #fff;
+}
+
+.docs-config-version-select {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  font-weight: 650;
+}
+
+.docs-config-version-select select {
+  min-width: 180px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+  color: #111;
+  padding: 8px 10px;
+}
+
 .docs-article h1 {
   font-size: 42px;
   font-weight: 780;

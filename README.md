@@ -24,3 +24,48 @@ npm run build
 ```
 
 构建产物输出到 `out/`。
+
+## 自动更新配置文档
+
+`qexed/qexed` 更新后可通过 `repository_dispatch` 触发本仓库的
+`Update Qexed config docs` workflow。触发 payload 需要包含文档通道：
+
+- `stable`：正式版配置文档，按 tag 写入 `app/docs/config/stable/<tag>`
+- `beta`：测试版配置文档，按 commit 写入 `app/docs/config/beta/<short-sha>`
+- `dev`：开发版配置文档，按 commit 写入 `app/docs/config/dev/<short-sha>`
+
+开发版示例：
+
+```bash
+gh api repos/qexed/qexed-doc/dispatches \
+  --method POST \
+  --field event_type=qexed-updated \
+  --field "client_payload[repository]=${GITHUB_REPOSITORY}" \
+  --field "client_payload[ref]=${GITHUB_REF_NAME}" \
+  --field "client_payload[sha]=${GITHUB_SHA}" \
+  --field "client_payload[channel]=dev"
+```
+
+测试版示例：
+
+```bash
+gh api repos/qexed/qexed-doc/dispatches \
+  --method POST \
+  --field event_type=qexed-updated \
+  --field "client_payload[repository]=${GITHUB_REPOSITORY}" \
+  --field "client_payload[ref]=${GITHUB_REF_NAME}" \
+  --field "client_payload[sha]=${GITHUB_SHA}" \
+  --field "client_payload[channel]=beta"
+```
+
+正式版示例：
+
+```bash
+gh api repos/qexed/qexed-doc/dispatches \
+  --method POST \
+  --field event_type=qexed-updated \
+  --field "client_payload[repository]=${GITHUB_REPOSITORY}" \
+  --field "client_payload[ref]=${GITHUB_REF_NAME}" \
+  --field "client_payload[sha]=${GITHUB_SHA}" \
+  --field "client_payload[channel]=stable"
+```

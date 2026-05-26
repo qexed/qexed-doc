@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Container } from "react-bootstrap";
 import EditPageLink from "./EditPageLink";
+import DocsConfigVersionSwitcher from "./DocsConfigVersionSwitcher";
 import DocsSidebar from "./DocsSidebar";
 
 export const metadata: Metadata = {
@@ -13,6 +14,7 @@ export default function DocsLayout({ children }: { children: React.ReactNode }) 
       <div className="docs-shell">
         <DocsSidebar />
         <article className="docs-article">
+          <DocsConfigVersionSwitcher />
           {children}
           <EditPageLink />
         </article>

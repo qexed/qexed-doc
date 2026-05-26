@@ -1,0 +1,14 @@
+{
+  "stable": [],
+  "beta": [],
+  "dev": [
+    {
+      "channel": "dev",
+      "id": "a56ed29cb901",
+      "label": "a56ed29cb901",
+      "sourceRef": "v4",
+      "sourceSha": "a56ed29cb901395d1f2141cbe8f6febc93bbd174",
+      "title": "docs snapshot a56ed29"
+    }
+  ]
+}
