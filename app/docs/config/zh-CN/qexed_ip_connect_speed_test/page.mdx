@@ -1,14 +1,14 @@
 # qexed_ip_connect_speed_test
 
-- 提交: `46399d5f9c68ecdbca76283cbe3543d02c7b0dc2`
+- 提交: `a56ed29cb901395d1f2141cbe8f6febc93bbd174`
 - 语言: `zh-CN`
 - 配置文件: `config/qexed_ip_connect_speed_test.toml`
 - 字段数量: `24`
 
 | 配置项 | 类型 | 默认值 | 说明 | 提示 |
 | --- | --- | --- | --- | --- |
-| `data` | `object` | `{"version":0,"storage_engine":"Simple","simple":{"player_list":[]},"pika":{"mode":"Standalone","host":"127.0.0.1","port":9221,"password":"A3SAZxdbPJNzI-f9psg6L","database":0,"pool_max_size":10,"pool_min_idle":2,"timeout":"5s","connection_timeout":"1s","master_name":null,"nodes":[],"use_tls":false,"key_prefix":"ip_conne...` | IP 连接速率检测数据存储设置 | 无 |
-| `data.pika` | `object` | `{"mode":"Standalone","host":"127.0.0.1","port":9221,"password":"A3SAZxdbPJNzI-f9psg6L","database":0,"pool_max_size":10,"pool_min_idle":2,"timeout":"5s","connection_timeout":"1s","master_name":null,"nodes":[],"use_tls":false,"key_prefix":"ip_connection_speed_test"}` | IP 连接速率检测 Pika 存储 | 无 |
+| `data` | `object` | `{"pika":{"connection_timeout":"1s","database":0,"host":"127.0.0.1","key_prefix":"ip_connection_speed_test","master_name":null,"mode":"Standalone","nodes":[],"password":"zGp3UgykdVaKeZlQK9vQ1","pool_max_size":10,"pool_min_idle":2,"port":9221,"timeout":"5s","use_tls":false},"simple":{"player_list":[]},"storage_engine":"S...` | IP 连接速率检测数据存储设置 | 无 |
+| `data.pika` | `object` | `{"connection_timeout":"1s","database":0,"host":"127.0.0.1","key_prefix":"ip_connection_speed_test","master_name":null,"mode":"Standalone","nodes":[],"password":"zGp3UgykdVaKeZlQK9vQ1","pool_max_size":10,"pool_min_idle":2,"port":9221,"timeout":"5s","use_tls":false}` | IP 连接速率检测 Pika 存储 | 无 |
 | `data.pika.connection_timeout` | `string` | `"1s"` | Pika 连接超时时间 | 无 |
 | `data.pika.database` | `integer` | `0` | Pika 数据库索引 | 无 |
 | `data.pika.host` | `string` | `"127.0.0.1"` | Pika 服务器地址 | 无 |
@@ -37,12 +37,12 @@
 ### `data`
 
 - 类型: `object`
-- 默认值: `{"version":0,"storage_engine":"Simple","simple":{"player_list":[]},"pika":{"mode":"Standalone","host":"127.0.0.1","port":9221,"password":"A3SAZxdbPJNzI-f9psg6L","database":0,"pool_max_size":10,"pool_min_idle":2,"timeout":"5s","connection_timeout":"1s","master_name":null,"nodes":[],"use_tls":false,"key_prefix":"ip_conne...`
+- 默认值: `{"pika":{"connection_timeout":"1s","database":0,"host":"127.0.0.1","key_prefix":"ip_connection_speed_test","master_name":null,"mode":"Standalone","nodes":[],"password":"zGp3UgykdVaKeZlQK9vQ1","pool_max_size":10,"pool_min_idle":2,"port":9221,"timeout":"5s","use_tls":false},"simple":{"player_list":[]},"storage_engine":"S...`
 - 说明: IP 连接速率检测数据存储设置
 
 | 配置项 | 类型 | 默认值 | 说明 | 提示 |
 | --- | --- | --- | --- | --- |
-| `data.pika` | `object` | `{"mode":"Standalone","host":"127.0.0.1","port":9221,"password":"A3SAZxdbPJNzI-f9psg6L","database":0,"pool_max_size":10,"pool_min_idle":2,"timeout":"5s","connection_timeout":"1s","master_name":null,"nodes":[],"use_tls":false,"key_prefix":"ip_connection_speed_test"}` | IP 连接速率检测 Pika 存储 | 无 |
+| `data.pika` | `object` | `{"connection_timeout":"1s","database":0,"host":"127.0.0.1","key_prefix":"ip_connection_speed_test","master_name":null,"mode":"Standalone","nodes":[],"password":"zGp3UgykdVaKeZlQK9vQ1","pool_max_size":10,"pool_min_idle":2,"port":9221,"timeout":"5s","use_tls":false}` | IP 连接速率检测 Pika 存储 | 无 |
 | `data.simple` | `object` | `{"player_list":[]}` | IP 连接速率检测内存存储 | 无 |
 | `data.storage_engine` | `string` | `"Simple"` | IP 连接速率检测使用的存储引擎 | 无 |
 | `data.version` | `integer` | `0` | IP 连接速率检测数据配置版本 | 无 |
@@ -50,7 +50,7 @@
 ### `data.pika`
 
 - 类型: `object`
-- 默认值: `{"mode":"Standalone","host":"127.0.0.1","port":9221,"password":"A3SAZxdbPJNzI-f9psg6L","database":0,"pool_max_size":10,"pool_min_idle":2,"timeout":"5s","connection_timeout":"1s","master_name":null,"nodes":[],"use_tls":false,"key_prefix":"ip_connection_speed_test"}`
+- 默认值: `{"connection_timeout":"1s","database":0,"host":"127.0.0.1","key_prefix":"ip_connection_speed_test","master_name":null,"mode":"Standalone","nodes":[],"password":"zGp3UgykdVaKeZlQK9vQ1","pool_max_size":10,"pool_min_idle":2,"port":9221,"timeout":"5s","use_tls":false}`
 - 说明: IP 连接速率检测 Pika 存储
 
 | 配置项 | 类型 | 默认值 | 说明 | 提示 |

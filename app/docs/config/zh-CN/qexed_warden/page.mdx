@@ -1,14 +1,14 @@
 # qexed_warden
 
-- 提交: `46399d5f9c68ecdbca76283cbe3543d02c7b0dc2`
+- 提交: `a56ed29cb901395d1f2141cbe8f6febc93bbd174`
 - 语言: `zh-CN`
 - 配置文件: `config/qexed_warden.toml`
 - 字段数量: `49`
 
 | 配置项 | 类型 | 默认值 | 说明 | 提示 |
 | --- | --- | --- | --- | --- |
-| `data` | `object` | `{"version":0,"storage_engine":"Simple","simple":{"player_list":[]},"mysql":{"ip":"127.0.0.1","port":3306,"username":"","password":"GVde6WZeHarj2e5_QzUZz","database":"","pool_max_size":10,"pool_min_idle":2,"connection_timeout":"30s","idle_timeout":"5m","use_ssl":false,"charset":"utf8mb4","options":[],"table_prefix":"war...` | 典狱长数据存储设置 | 无 |
-| `data.mongodb` | `object` | `{"host":"127.0.0.1","port":27017,"username":"qexed","password":"BNw7crPYq-OxZi6CASQdO","database":"","app_name":"my_rust_app","replica_set":null,"auth_source":null,"use_tls":false,"connect_timeout":"10s","socket_timeout":"5s","max_pool_size":100,"min_pool_size":0,"max_idle_time":"1m"}` | 典狱长 MongoDB 存储 | 无 |
+| `data` | `object` | `{"mongodb":{"app_name":"my_rust_app","auth_source":null,"connect_timeout":"10s","database":"","host":"127.0.0.1","max_idle_time":"1m","max_pool_size":100,"min_pool_size":0,"password":"1_TRYulqhuadQfaAjLK96","port":27017,"replica_set":null,"socket_timeout":"5s","use_tls":false,"username":"qexed"},"mysql":{"charset":"utf...` | 典狱长数据存储设置 | 无 |
+| `data.mongodb` | `object` | `{"app_name":"my_rust_app","auth_source":null,"connect_timeout":"10s","database":"","host":"127.0.0.1","max_idle_time":"1m","max_pool_size":100,"min_pool_size":0,"password":"1_TRYulqhuadQfaAjLK96","port":27017,"replica_set":null,"socket_timeout":"5s","use_tls":false,"username":"qexed"}` | 典狱长 MongoDB 存储 | 无 |
 | `data.mongodb.app_name` | `string` | `"my_rust_app"` | MongoDB 应用名称 | 无 |
 | `data.mongodb.auth_source` | `null` | 无 | MongoDB 认证数据库 | 无 |
 | `data.mongodb.connect_timeout` | `string` | `"10s"` | MongoDB 连接超时时间 | 无 |
@@ -23,7 +23,7 @@
 | `data.mongodb.socket_timeout` | `string` | `"5s"` | MongoDB Socket 超时时间 | 无 |
 | `data.mongodb.use_tls` | `boolean` | `false` | 启用 MongoDB TLS 连接 | 无 |
 | `data.mongodb.username` | `string` | `"qexed"` | MongoDB 用户名 | 无 |
-| `data.mysql` | `object` | `{"ip":"127.0.0.1","port":3306,"username":"","password":"GVde6WZeHarj2e5_QzUZz","database":"","pool_max_size":10,"pool_min_idle":2,"connection_timeout":"30s","idle_timeout":"5m","use_ssl":false,"charset":"utf8mb4","options":[],"table_prefix":"wardon"}` | 典狱长 MySQL 存储 | 无 |
+| `data.mysql` | `object` | `{"charset":"utf8mb4","connection_timeout":"30s","database":"","idle_timeout":"5m","ip":"127.0.0.1","options":[],"password":"C6mrj1mPx3zUnOq_ojJVl","pool_max_size":10,"pool_min_idle":2,"port":3306,"table_prefix":"wardon","use_ssl":false,"username":""}` | 典狱长 MySQL 存储 | 无 |
 | `data.mysql.charset` | `string` | `"utf8mb4"` | MySQL 连接字符集 | 无 |
 | `data.mysql.connection_timeout` | `string` | `"30s"` | MySQL 连接超时时间 | 无 |
 | `data.mysql.database` | `string` | `""` | MySQL 数据库名 | 无 |
@@ -37,7 +37,7 @@
 | `data.mysql.table_prefix` | `string` | `"wardon"` | 典狱长 MySQL 表名前缀 | 无 |
 | `data.mysql.use_ssl` | `boolean` | `false` | 启用 MySQL SSL 连接 | 无 |
 | `data.mysql.username` | `string` | `""` | MySQL 用户名 | 无 |
-| `data.pika` | `object` | `{"mode":"Standalone","host":"127.0.0.1","port":9221,"password":"Z2T8VT1LaAS3vuqcNF35L","database":0,"pool_max_size":10,"pool_min_idle":2,"timeout":"5s","connection_timeout":"1s","master_name":null,"nodes":[],"use_tls":false,"key_prefix":"wardon"}` | 典狱长 Pika 存储 | 无 |
+| `data.pika` | `object` | `{"connection_timeout":"1s","database":0,"host":"127.0.0.1","key_prefix":"wardon","master_name":null,"mode":"Standalone","nodes":[],"password":"fNWr1P0PqajVos5lFYZTT","pool_max_size":10,"pool_min_idle":2,"port":9221,"timeout":"5s","use_tls":false}` | 典狱长 Pika 存储 | 无 |
 | `data.pika.connection_timeout` | `string` | `"1s"` | Pika 连接超时时间 | 无 |
 | `data.pika.database` | `integer` | `0` | Pika 数据库索引 | 无 |
 | `data.pika.host` | `string` | `"127.0.0.1"` | Pika 服务器地址 | 无 |
@@ -62,14 +62,14 @@
 ### `data`
 
 - 类型: `object`
-- 默认值: `{"version":0,"storage_engine":"Simple","simple":{"player_list":[]},"mysql":{"ip":"127.0.0.1","port":3306,"username":"","password":"GVde6WZeHarj2e5_QzUZz","database":"","pool_max_size":10,"pool_min_idle":2,"connection_timeout":"30s","idle_timeout":"5m","use_ssl":false,"charset":"utf8mb4","options":[],"table_prefix":"war...`
+- 默认值: `{"mongodb":{"app_name":"my_rust_app","auth_source":null,"connect_timeout":"10s","database":"","host":"127.0.0.1","max_idle_time":"1m","max_pool_size":100,"min_pool_size":0,"password":"1_TRYulqhuadQfaAjLK96","port":27017,"replica_set":null,"socket_timeout":"5s","use_tls":false,"username":"qexed"},"mysql":{"charset":"utf...`
 - 说明: 典狱长数据存储设置
 
 | 配置项 | 类型 | 默认值 | 说明 | 提示 |
 | --- | --- | --- | --- | --- |
-| `data.mongodb` | `object` | `{"host":"127.0.0.1","port":27017,"username":"qexed","password":"BNw7crPYq-OxZi6CASQdO","database":"","app_name":"my_rust_app","replica_set":null,"auth_source":null,"use_tls":false,"connect_timeout":"10s","socket_timeout":"5s","max_pool_size":100,"min_pool_size":0,"max_idle_time":"1m"}` | 典狱长 MongoDB 存储 | 无 |
-| `data.mysql` | `object` | `{"ip":"127.0.0.1","port":3306,"username":"","password":"GVde6WZeHarj2e5_QzUZz","database":"","pool_max_size":10,"pool_min_idle":2,"connection_timeout":"30s","idle_timeout":"5m","use_ssl":false,"charset":"utf8mb4","options":[],"table_prefix":"wardon"}` | 典狱长 MySQL 存储 | 无 |
-| `data.pika` | `object` | `{"mode":"Standalone","host":"127.0.0.1","port":9221,"password":"Z2T8VT1LaAS3vuqcNF35L","database":0,"pool_max_size":10,"pool_min_idle":2,"timeout":"5s","connection_timeout":"1s","master_name":null,"nodes":[],"use_tls":false,"key_prefix":"wardon"}` | 典狱长 Pika 存储 | 无 |
+| `data.mongodb` | `object` | `{"app_name":"my_rust_app","auth_source":null,"connect_timeout":"10s","database":"","host":"127.0.0.1","max_idle_time":"1m","max_pool_size":100,"min_pool_size":0,"password":"1_TRYulqhuadQfaAjLK96","port":27017,"replica_set":null,"socket_timeout":"5s","use_tls":false,"username":"qexed"}` | 典狱长 MongoDB 存储 | 无 |
+| `data.mysql` | `object` | `{"charset":"utf8mb4","connection_timeout":"30s","database":"","idle_timeout":"5m","ip":"127.0.0.1","options":[],"password":"C6mrj1mPx3zUnOq_ojJVl","pool_max_size":10,"pool_min_idle":2,"port":3306,"table_prefix":"wardon","use_ssl":false,"username":""}` | 典狱长 MySQL 存储 | 无 |
+| `data.pika` | `object` | `{"connection_timeout":"1s","database":0,"host":"127.0.0.1","key_prefix":"wardon","master_name":null,"mode":"Standalone","nodes":[],"password":"fNWr1P0PqajVos5lFYZTT","pool_max_size":10,"pool_min_idle":2,"port":9221,"timeout":"5s","use_tls":false}` | 典狱长 Pika 存储 | 无 |
 | `data.simple` | `object` | `{"player_list":[]}` | 典狱长内存存储 | 无 |
 | `data.storage_engine` | `string` | `"Simple"` | 典狱长使用的存储引擎 | 无 |
 | `data.version` | `integer` | `0` | 典狱长数据配置版本 | 无 |
@@ -77,7 +77,7 @@
 ### `data.mongodb`
 
 - 类型: `object`
-- 默认值: `{"host":"127.0.0.1","port":27017,"username":"qexed","password":"BNw7crPYq-OxZi6CASQdO","database":"","app_name":"my_rust_app","replica_set":null,"auth_source":null,"use_tls":false,"connect_timeout":"10s","socket_timeout":"5s","max_pool_size":100,"min_pool_size":0,"max_idle_time":"1m"}`
+- 默认值: `{"app_name":"my_rust_app","auth_source":null,"connect_timeout":"10s","database":"","host":"127.0.0.1","max_idle_time":"1m","max_pool_size":100,"min_pool_size":0,"password":"1_TRYulqhuadQfaAjLK96","port":27017,"replica_set":null,"socket_timeout":"5s","use_tls":false,"username":"qexed"}`
 - 说明: 典狱长 MongoDB 存储
 
 | 配置项 | 类型 | 默认值 | 说明 | 提示 |
@@ -100,7 +100,7 @@
 ### `data.mysql`
 
 - 类型: `object`
-- 默认值: `{"ip":"127.0.0.1","port":3306,"username":"","password":"GVde6WZeHarj2e5_QzUZz","database":"","pool_max_size":10,"pool_min_idle":2,"connection_timeout":"30s","idle_timeout":"5m","use_ssl":false,"charset":"utf8mb4","options":[],"table_prefix":"wardon"}`
+- 默认值: `{"charset":"utf8mb4","connection_timeout":"30s","database":"","idle_timeout":"5m","ip":"127.0.0.1","options":[],"password":"C6mrj1mPx3zUnOq_ojJVl","pool_max_size":10,"pool_min_idle":2,"port":3306,"table_prefix":"wardon","use_ssl":false,"username":""}`
 - 说明: 典狱长 MySQL 存储
 
 | 配置项 | 类型 | 默认值 | 说明 | 提示 |
@@ -128,7 +128,7 @@
 ### `data.pika`
 
 - 类型: `object`
-- 默认值: `{"mode":"Standalone","host":"127.0.0.1","port":9221,"password":"Z2T8VT1LaAS3vuqcNF35L","database":0,"pool_max_size":10,"pool_min_idle":2,"timeout":"5s","connection_timeout":"1s","master_name":null,"nodes":[],"use_tls":false,"key_prefix":"wardon"}`
+- 默认值: `{"connection_timeout":"1s","database":0,"host":"127.0.0.1","key_prefix":"wardon","master_name":null,"mode":"Standalone","nodes":[],"password":"fNWr1P0PqajVos5lFYZTT","pool_max_size":10,"pool_min_idle":2,"port":9221,"timeout":"5s","use_tls":false}`
 - 说明: 典狱长 Pika 存储
 
 | 配置项 | 类型 | 默认值 | 说明 | 提示 |
