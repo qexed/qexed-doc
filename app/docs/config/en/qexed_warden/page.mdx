@@ -1,14 +1,14 @@
 # qexed_warden
 
-- Commit: `a56ed29cb901395d1f2141cbe8f6febc93bbd174`
+- Commit: `1907577e25de8157f122bd43c232eaef3d8e519e`
 - Language: `en`
 - Config file: `config/qexed_warden.toml`
 - Field count: `49`
 
 | Path | Type | Default | Description | Notice |
 | --- | --- | --- | --- | --- |
-| `data` | `object` | `{"mongodb":{"app_name":"my_rust_app","auth_source":null,"connect_timeout":"10s","database":"","host":"127.0.0.1","max_idle_time":"1m","max_pool_size":100,"min_pool_size":0,"password":"aITGviDk6VG8gqNblBcGn","port":27017,"replica_set":null,"socket_timeout":"5s","use_tls":false,"username":"qexed"},"mysql":{"charset":"utf...` | Warden data storage settings | None |
-| `data.mongodb` | `object` | `{"app_name":"my_rust_app","auth_source":null,"connect_timeout":"10s","database":"","host":"127.0.0.1","max_idle_time":"1m","max_pool_size":100,"min_pool_size":0,"password":"aITGviDk6VG8gqNblBcGn","port":27017,"replica_set":null,"socket_timeout":"5s","use_tls":false,"username":"qexed"}` | Warden MongoDB storage | None |
+| `data` | `object` | `{"mongodb":{"app_name":"my_rust_app","auth_source":null,"connect_timeout":"10s","database":"","host":"127.0.0.1","max_idle_time":"1m","max_pool_size":100,"min_pool_size":0,"password":"OIDUPUdXsofxz7n9QMqRs","port":27017,"replica_set":null,"socket_timeout":"5s","use_tls":false,"username":"qexed"},"mysql":{"charset":"utf...` | Warden data storage settings | None |
+| `data.mongodb` | `object` | `{"app_name":"my_rust_app","auth_source":null,"connect_timeout":"10s","database":"","host":"127.0.0.1","max_idle_time":"1m","max_pool_size":100,"min_pool_size":0,"password":"OIDUPUdXsofxz7n9QMqRs","port":27017,"replica_set":null,"socket_timeout":"5s","use_tls":false,"username":"qexed"}` | Warden MongoDB storage | None |
 | `data.mongodb.app_name` | `string` | `"my_rust_app"` | MongoDB application name | None |
 | `data.mongodb.auth_source` | `null` | None | MongoDB authentication database | None |
 | `data.mongodb.connect_timeout` | `string` | `"10s"` | MongoDB connection timeout | None |
@@ -23,7 +23,7 @@
 | `data.mongodb.socket_timeout` | `string` | `"5s"` | MongoDB socket timeout | None |
 | `data.mongodb.use_tls` | `boolean` | `false` | Enable TLS for MongoDB connections | None |
 | `data.mongodb.username` | `string` | `"qexed"` | MongoDB username | None |
-| `data.mysql` | `object` | `{"charset":"utf8mb4","connection_timeout":"30s","database":"","idle_timeout":"5m","ip":"127.0.0.1","options":[],"password":"mjQ9h5LaXKFCk6KyXfDDX","pool_max_size":10,"pool_min_idle":2,"port":3306,"table_prefix":"wardon","use_ssl":false,"username":""}` | Warden MySQL storage | None |
+| `data.mysql` | `object` | `{"charset":"utf8mb4","connection_timeout":"30s","database":"","idle_timeout":"5m","ip":"127.0.0.1","options":[],"password":"1W0-Bc_TkUHj6ddAOn2Gl","pool_max_size":10,"pool_min_idle":2,"port":3306,"table_prefix":"wardon","use_ssl":false,"username":""}` | Warden MySQL storage | None |
 | `data.mysql.charset` | `string` | `"utf8mb4"` | MySQL connection charset | None |
 | `data.mysql.connection_timeout` | `string` | `"30s"` | MySQL connection timeout | None |
 | `data.mysql.database` | `string` | `""` | MySQL database name | None |
@@ -37,7 +37,7 @@
 | `data.mysql.table_prefix` | `string` | `"wardon"` | Table prefix for Warden MySQL tables | None |
 | `data.mysql.use_ssl` | `boolean` | `false` | Enable SSL for MySQL connections | None |
 | `data.mysql.username` | `string` | `""` | MySQL username | None |
-| `data.pika` | `object` | `{"connection_timeout":"1s","database":0,"host":"127.0.0.1","key_prefix":"wardon","master_name":null,"mode":"Standalone","nodes":[],"password":"_-wedwg6ku5V_OFOE2KgS","pool_max_size":10,"pool_min_idle":2,"port":9221,"timeout":"5s","use_tls":false}` | Warden Pika storage | None |
+| `data.pika` | `object` | `{"connection_timeout":"1s","database":0,"host":"127.0.0.1","key_prefix":"wardon","master_name":null,"mode":"Standalone","nodes":[],"password":"ABts-PMx-_kORhoOWIOJ-","pool_max_size":10,"pool_min_idle":2,"port":9221,"timeout":"5s","use_tls":false}` | Warden Pika storage | None |
 | `data.pika.connection_timeout` | `string` | `"1s"` | Pika connection timeout | None |
 | `data.pika.database` | `integer` | `0` | Pika database index | None |
 | `data.pika.host` | `string` | `"127.0.0.1"` | Pika server address | None |
@@ -62,14 +62,14 @@
 ### `data`
 
 - Type: `object`
-- Default: `{"mongodb":{"app_name":"my_rust_app","auth_source":null,"connect_timeout":"10s","database":"","host":"127.0.0.1","max_idle_time":"1m","max_pool_size":100,"min_pool_size":0,"password":"aITGviDk6VG8gqNblBcGn","port":27017,"replica_set":null,"socket_timeout":"5s","use_tls":false,"username":"qexed"},"mysql":{"charset":"utf...`
+- Default: `{"mongodb":{"app_name":"my_rust_app","auth_source":null,"connect_timeout":"10s","database":"","host":"127.0.0.1","max_idle_time":"1m","max_pool_size":100,"min_pool_size":0,"password":"OIDUPUdXsofxz7n9QMqRs","port":27017,"replica_set":null,"socket_timeout":"5s","use_tls":false,"username":"qexed"},"mysql":{"charset":"utf...`
 - Description: Warden data storage settings
 
 | Path | Type | Default | Description | Notice |
 | --- | --- | --- | --- | --- |
-| `data.mongodb` | `object` | `{"app_name":"my_rust_app","auth_source":null,"connect_timeout":"10s","database":"","host":"127.0.0.1","max_idle_time":"1m","max_pool_size":100,"min_pool_size":0,"password":"aITGviDk6VG8gqNblBcGn","port":27017,"replica_set":null,"socket_timeout":"5s","use_tls":false,"username":"qexed"}` | Warden MongoDB storage | None |
-| `data.mysql` | `object` | `{"charset":"utf8mb4","connection_timeout":"30s","database":"","idle_timeout":"5m","ip":"127.0.0.1","options":[],"password":"mjQ9h5LaXKFCk6KyXfDDX","pool_max_size":10,"pool_min_idle":2,"port":3306,"table_prefix":"wardon","use_ssl":false,"username":""}` | Warden MySQL storage | None |
-| `data.pika` | `object` | `{"connection_timeout":"1s","database":0,"host":"127.0.0.1","key_prefix":"wardon","master_name":null,"mode":"Standalone","nodes":[],"password":"_-wedwg6ku5V_OFOE2KgS","pool_max_size":10,"pool_min_idle":2,"port":9221,"timeout":"5s","use_tls":false}` | Warden Pika storage | None |
+| `data.mongodb` | `object` | `{"app_name":"my_rust_app","auth_source":null,"connect_timeout":"10s","database":"","host":"127.0.0.1","max_idle_time":"1m","max_pool_size":100,"min_pool_size":0,"password":"OIDUPUdXsofxz7n9QMqRs","port":27017,"replica_set":null,"socket_timeout":"5s","use_tls":false,"username":"qexed"}` | Warden MongoDB storage | None |
+| `data.mysql` | `object` | `{"charset":"utf8mb4","connection_timeout":"30s","database":"","idle_timeout":"5m","ip":"127.0.0.1","options":[],"password":"1W0-Bc_TkUHj6ddAOn2Gl","pool_max_size":10,"pool_min_idle":2,"port":3306,"table_prefix":"wardon","use_ssl":false,"username":""}` | Warden MySQL storage | None |
+| `data.pika` | `object` | `{"connection_timeout":"1s","database":0,"host":"127.0.0.1","key_prefix":"wardon","master_name":null,"mode":"Standalone","nodes":[],"password":"ABts-PMx-_kORhoOWIOJ-","pool_max_size":10,"pool_min_idle":2,"port":9221,"timeout":"5s","use_tls":false}` | Warden Pika storage | None |
 | `data.simple` | `object` | `{"player_list":[]}` | In-memory Warden storage | None |
 | `data.storage_engine` | `string` | `"Simple"` | Storage engine used by Warden | None |
 | `data.version` | `integer` | `0` | Warden data configuration version | None |
@@ -77,7 +77,7 @@
 ### `data.mongodb`
 
 - Type: `object`
-- Default: `{"app_name":"my_rust_app","auth_source":null,"connect_timeout":"10s","database":"","host":"127.0.0.1","max_idle_time":"1m","max_pool_size":100,"min_pool_size":0,"password":"aITGviDk6VG8gqNblBcGn","port":27017,"replica_set":null,"socket_timeout":"5s","use_tls":false,"username":"qexed"}`
+- Default: `{"app_name":"my_rust_app","auth_source":null,"connect_timeout":"10s","database":"","host":"127.0.0.1","max_idle_time":"1m","max_pool_size":100,"min_pool_size":0,"password":"OIDUPUdXsofxz7n9QMqRs","port":27017,"replica_set":null,"socket_timeout":"5s","use_tls":false,"username":"qexed"}`
 - Description: Warden MongoDB storage
 
 | Path | Type | Default | Description | Notice |
@@ -100,7 +100,7 @@
 ### `data.mysql`
 
 - Type: `object`
-- Default: `{"charset":"utf8mb4","connection_timeout":"30s","database":"","idle_timeout":"5m","ip":"127.0.0.1","options":[],"password":"mjQ9h5LaXKFCk6KyXfDDX","pool_max_size":10,"pool_min_idle":2,"port":3306,"table_prefix":"wardon","use_ssl":false,"username":""}`
+- Default: `{"charset":"utf8mb4","connection_timeout":"30s","database":"","idle_timeout":"5m","ip":"127.0.0.1","options":[],"password":"1W0-Bc_TkUHj6ddAOn2Gl","pool_max_size":10,"pool_min_idle":2,"port":3306,"table_prefix":"wardon","use_ssl":false,"username":""}`
 - Description: Warden MySQL storage
 
 | Path | Type | Default | Description | Notice |
@@ -128,7 +128,7 @@
 ### `data.pika`
 
 - Type: `object`
-- Default: `{"connection_timeout":"1s","database":0,"host":"127.0.0.1","key_prefix":"wardon","master_name":null,"mode":"Standalone","nodes":[],"password":"_-wedwg6ku5V_OFOE2KgS","pool_max_size":10,"pool_min_idle":2,"port":9221,"timeout":"5s","use_tls":false}`
+- Default: `{"connection_timeout":"1s","database":0,"host":"127.0.0.1","key_prefix":"wardon","master_name":null,"mode":"Standalone","nodes":[],"password":"ABts-PMx-_kORhoOWIOJ-","pool_max_size":10,"pool_min_idle":2,"port":9221,"timeout":"5s","use_tls":false}`
 - Description: Warden Pika storage
 
 | Path | Type | Default | Description | Notice |

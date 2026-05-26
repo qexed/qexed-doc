@@ -1,6 +1,6 @@
 # qexed
 
-- Commit: `a56ed29cb901395d1f2141cbe8f6febc93bbd174`
+- Commit: `1907577e25de8157f122bd43c232eaef3d8e519e`
 - Language: `en`
 - Config file: `config/qexed.toml`
 - Field count: `146`
@@ -8,7 +8,7 @@
 | Path | Type | Default | Description | Notice |
 | --- | --- | --- | --- | --- |
 | `language` | `string` | `"C"` | Runtime language | None |
-| `plugin_download` | `object` | `{"download":"https://api.example.com/plugins/","download_token":"xXtZQzr4rsCIO-TnsBd6E","enable":false}` | Plugin download settings | None |
+| `plugin_download` | `object` | `{"download":"https://api.example.com/plugins/","download_token":"W3huqZrL67M2AoEPSflER","enable":false}` | Plugin download settings | None |
 | `plugin_download.download` | `string` | `"https://api.example.com/plugins/"` | Plugin download URL | **Warning:** Use a trusted download server. This URL is used when fetching plugin metadata or plugin packages. |
 | `plugin_download.download_token` | `string` | `<stored in .secrets>` | Plugin download authentication token | **Warning:** This token is sensitive. Do not share generated configuration files publicly without rotating it. |
 | `plugin_download.enable` | `boolean` | `false` | Enable plugin downloads | **Migration:** The field name is kept compatible with the old qexed_config crate. |
@@ -45,7 +45,7 @@
 | `server.permissions.denied_message` | `string` | `"You do not have permission to use this command."` | Message shown when a command is denied | None |
 | `server.permissions.engine` | `string` | `"local"` | Permission storage engine: local or luckperms_mysql. | None |
 | `server.permissions.local_path` | `string` | `"config/qexed_permissions.toml"` | Local permission file path used by the local engine | None |
-| `server.permissions.mysql` | `object` | `{"charset":"utf8mb4","connection_timeout":"30s","database":"minecraft","idle_timeout":"5m","ip":"127.0.0.1","options":[],"password":"qArDVyARrxTIOHcn4_XnF","pool_max_size":10,"pool_min_idle":2,"port":3306,"use_ssl":false,"username":"luckperms"}` | MySQL settings for LuckPerms storage | None |
+| `server.permissions.mysql` | `object` | `{"charset":"utf8mb4","connection_timeout":"30s","database":"minecraft","idle_timeout":"5m","ip":"127.0.0.1","options":[],"password":"SW_ub2VfIUz0PIZS1-p_5","pool_max_size":10,"pool_min_idle":2,"port":3306,"use_ssl":false,"username":"luckperms"}` | MySQL settings for LuckPerms storage | None |
 | `server.permissions.mysql.charset` | `string` | `"utf8mb4"` | MySQL connection charset | None |
 | `server.permissions.mysql.connection_timeout` | `string` | `"30s"` | MySQL connection timeout | None |
 | `server.permissions.mysql.database` | `string` | `"minecraft"` | MySQL database name | None |
@@ -61,11 +61,11 @@
 | `server.permissions.server` | `string` | `"global"` | LuckPerms server context used by Qexed. global accepts globally assigned permissions. | None |
 | `server.permissions.table_prefix` | `string` | `"luckperms_"` | LuckPerms SQL table prefix, usually luckperms_ | None |
 | `server.permissions.world` | `string` | `"global"` | LuckPerms world context used by Qexed. global accepts globally assigned permissions. | None |
-| `server.player_data` | `object` | `{"collection":"players","enable":true,"engine":"vanilla","mongodb":{"app_name":"qexed","auth_source":"admin","connect_timeout":"10s","database":"qexed","host":"127.0.0.1","max_idle_time":"1m","max_pool_size":100,"min_pool_size":0,"password":"RH5bN0UiSFPocirXgq9KG","port":27017,"replica_set":null,"socket_timeout":"5s","...` | Player save data settings | None |
+| `server.player_data` | `object` | `{"collection":"players","enable":true,"engine":"vanilla","mongodb":{"app_name":"qexed","auth_source":"admin","connect_timeout":"10s","database":"qexed","host":"127.0.0.1","max_idle_time":"1m","max_pool_size":100,"min_pool_size":0,"password":"xXH6cOyc1_rOXSNhlD8j6","port":27017,"replica_set":null,"socket_timeout":"5s","...` | Player save data settings | None |
 | `server.player_data.collection` | `string` | `"players"` | MongoDB collection name for player data | None |
 | `server.player_data.enable` | `boolean` | `true` | Enable player data saving and loading | None |
 | `server.player_data.engine` | `string` | `"vanilla"` | Player data storage engine: vanilla, mongodb, or mysql | None |
-| `server.player_data.mongodb` | `object` | `{"app_name":"qexed","auth_source":"admin","connect_timeout":"10s","database":"qexed","host":"127.0.0.1","max_idle_time":"1m","max_pool_size":100,"min_pool_size":0,"password":"RH5bN0UiSFPocirXgq9KG","port":27017,"replica_set":null,"socket_timeout":"5s","use_tls":false,"username":"qexed"}` | MongoDB settings for player data | None |
+| `server.player_data.mongodb` | `object` | `{"app_name":"qexed","auth_source":"admin","connect_timeout":"10s","database":"qexed","host":"127.0.0.1","max_idle_time":"1m","max_pool_size":100,"min_pool_size":0,"password":"xXH6cOyc1_rOXSNhlD8j6","port":27017,"replica_set":null,"socket_timeout":"5s","use_tls":false,"username":"qexed"}` | MongoDB settings for player data | None |
 | `server.player_data.mongodb.app_name` | `string` | `"qexed"` | MongoDB application name | None |
 | `server.player_data.mongodb.auth_source` | `string` | `"admin"` | MongoDB authentication database | None |
 | `server.player_data.mongodb.connect_timeout` | `string` | `"10s"` | MongoDB connection timeout | None |
@@ -80,7 +80,7 @@
 | `server.player_data.mongodb.socket_timeout` | `string` | `"5s"` | MongoDB socket timeout | None |
 | `server.player_data.mongodb.use_tls` | `boolean` | `false` | Enable TLS for MongoDB connections | None |
 | `server.player_data.mongodb.username` | `string` | `"qexed"` | MongoDB username | None |
-| `server.player_data.mysql` | `object` | `{"charset":"utf8mb4","connection_timeout":"30s","database":"qexed","idle_timeout":"5m","ip":"127.0.0.1","options":[],"password":"3km9elg5mcqitxUNSV-Ya","pool_max_size":10,"pool_min_idle":2,"port":3306,"use_ssl":false,"username":"qexed"}` | MySQL settings for player data | None |
+| `server.player_data.mysql` | `object` | `{"charset":"utf8mb4","connection_timeout":"30s","database":"qexed","idle_timeout":"5m","ip":"127.0.0.1","options":[],"password":"wNuxCqJpVWPm8x_90Minv","pool_max_size":10,"pool_min_idle":2,"port":3306,"use_ssl":false,"username":"qexed"}` | MySQL settings for player data | None |
 | `server.player_data.mysql.charset` | `string` | `"utf8mb4"` | MySQL connection charset | None |
 | `server.player_data.mysql.connection_timeout` | `string` | `"30s"` | MySQL connection timeout | None |
 | `server.player_data.mysql.database` | `string` | `"qexed"` | MySQL database name | None |
@@ -159,7 +159,7 @@
 ### `plugin_download`
 
 - Type: `object`
-- Default: `{"download":"https://api.example.com/plugins/","download_token":"xXtZQzr4rsCIO-TnsBd6E","enable":false}`
+- Default: `{"download":"https://api.example.com/plugins/","download_token":"W3huqZrL67M2AoEPSflER","enable":false}`
 - Description: Plugin download settings
 
 | Path | Type | Default | Description | Notice |
@@ -190,7 +190,7 @@
 | `server.online` | `boolean` | `false` | Enable public server mode | **Warning:** When disabled, clients may be accepted without the expected public-server checks. |
 | `server.online_mode` | `boolean` | `true` | Enable Mojang online authentication | **Warning:** Disabling online mode allows offline usernames and increases impersonation risk. |
 | `server.permissions` | `object` | `{"allow_by_default":true,"default_group":"default","denied_message":"You do not have permission to use this command.","engine":"local","local_path":"config/qexed_permissions.toml","mysql":{"charset":"utf8mb4","connection_timeout":"30s","database":"minecraft","idle_timeout":"5m","ip":"127.0.0.1","options":[],"password":...` | Command permission settings. The permission system is always active; the local engine has no database dependency. | None |
-| `server.player_data` | `object` | `{"collection":"players","enable":true,"engine":"vanilla","mongodb":{"app_name":"qexed","auth_source":"admin","connect_timeout":"10s","database":"qexed","host":"127.0.0.1","max_idle_time":"1m","max_pool_size":100,"min_pool_size":0,"password":"RH5bN0UiSFPocirXgq9KG","port":27017,"replica_set":null,"socket_timeout":"5s","...` | Player save data settings | None |
+| `server.player_data` | `object` | `{"collection":"players","enable":true,"engine":"vanilla","mongodb":{"app_name":"qexed","auth_source":"admin","connect_timeout":"10s","database":"qexed","host":"127.0.0.1","max_idle_time":"1m","max_pool_size":100,"min_pool_size":0,"password":"xXH6cOyc1_rOXSNhlD8j6","port":27017,"replica_set":null,"socket_timeout":"5s","...` | Player save data settings | None |
 | `server.player_messages` | `object` | `{"enable":true,"join":"{player} joined the server","leave":"{player} left the server"}` | Player join and leave announcement settings | None |
 | `server.proxy` | `boolean` | `false` | Enable proxy forwarding | None |
 | `server.proxy_protocol` | `string` | `"QTunnel"` | Proxy forwarding protocol | None |
@@ -266,7 +266,7 @@
 | `server.permissions.denied_message` | `string` | `"You do not have permission to use this command."` | Message shown when a command is denied | None |
 | `server.permissions.engine` | `string` | `"local"` | Permission storage engine: local or luckperms_mysql. | None |
 | `server.permissions.local_path` | `string` | `"config/qexed_permissions.toml"` | Local permission file path used by the local engine | None |
-| `server.permissions.mysql` | `object` | `{"charset":"utf8mb4","connection_timeout":"30s","database":"minecraft","idle_timeout":"5m","ip":"127.0.0.1","options":[],"password":"qArDVyARrxTIOHcn4_XnF","pool_max_size":10,"pool_min_idle":2,"port":3306,"use_ssl":false,"username":"luckperms"}` | MySQL settings for LuckPerms storage | None |
+| `server.permissions.mysql` | `object` | `{"charset":"utf8mb4","connection_timeout":"30s","database":"minecraft","idle_timeout":"5m","ip":"127.0.0.1","options":[],"password":"SW_ub2VfIUz0PIZS1-p_5","pool_max_size":10,"pool_min_idle":2,"port":3306,"use_ssl":false,"username":"luckperms"}` | MySQL settings for LuckPerms storage | None |
 | `server.permissions.server` | `string` | `"global"` | LuckPerms server context used by Qexed. global accepts globally assigned permissions. | None |
 | `server.permissions.table_prefix` | `string` | `"luckperms_"` | LuckPerms SQL table prefix, usually luckperms_ | None |
 | `server.permissions.world` | `string` | `"global"` | LuckPerms world context used by Qexed. global accepts globally assigned permissions. | None |
@@ -274,7 +274,7 @@
 ### `server.permissions.mysql`
 
 - Type: `object`
-- Default: `{"charset":"utf8mb4","connection_timeout":"30s","database":"minecraft","idle_timeout":"5m","ip":"127.0.0.1","options":[],"password":"qArDVyARrxTIOHcn4_XnF","pool_max_size":10,"pool_min_idle":2,"port":3306,"use_ssl":false,"username":"luckperms"}`
+- Default: `{"charset":"utf8mb4","connection_timeout":"30s","database":"minecraft","idle_timeout":"5m","ip":"127.0.0.1","options":[],"password":"SW_ub2VfIUz0PIZS1-p_5","pool_max_size":10,"pool_min_idle":2,"port":3306,"use_ssl":false,"username":"luckperms"}`
 - Description: MySQL settings for LuckPerms storage
 
 | Path | Type | Default | Description | Notice |
@@ -301,7 +301,7 @@
 ### `server.player_data`
 
 - Type: `object`
-- Default: `{"collection":"players","enable":true,"engine":"vanilla","mongodb":{"app_name":"qexed","auth_source":"admin","connect_timeout":"10s","database":"qexed","host":"127.0.0.1","max_idle_time":"1m","max_pool_size":100,"min_pool_size":0,"password":"RH5bN0UiSFPocirXgq9KG","port":27017,"replica_set":null,"socket_timeout":"5s","...`
+- Default: `{"collection":"players","enable":true,"engine":"vanilla","mongodb":{"app_name":"qexed","auth_source":"admin","connect_timeout":"10s","database":"qexed","host":"127.0.0.1","max_idle_time":"1m","max_pool_size":100,"min_pool_size":0,"password":"xXH6cOyc1_rOXSNhlD8j6","port":27017,"replica_set":null,"socket_timeout":"5s","...`
 - Description: Player save data settings
 
 | Path | Type | Default | Description | Notice |
@@ -309,14 +309,14 @@
 | `server.player_data.collection` | `string` | `"players"` | MongoDB collection name for player data | None |
 | `server.player_data.enable` | `boolean` | `true` | Enable player data saving and loading | None |
 | `server.player_data.engine` | `string` | `"vanilla"` | Player data storage engine: vanilla, mongodb, or mysql | None |
-| `server.player_data.mongodb` | `object` | `{"app_name":"qexed","auth_source":"admin","connect_timeout":"10s","database":"qexed","host":"127.0.0.1","max_idle_time":"1m","max_pool_size":100,"min_pool_size":0,"password":"RH5bN0UiSFPocirXgq9KG","port":27017,"replica_set":null,"socket_timeout":"5s","use_tls":false,"username":"qexed"}` | MongoDB settings for player data | None |
-| `server.player_data.mysql` | `object` | `{"charset":"utf8mb4","connection_timeout":"30s","database":"qexed","idle_timeout":"5m","ip":"127.0.0.1","options":[],"password":"3km9elg5mcqitxUNSV-Ya","pool_max_size":10,"pool_min_idle":2,"port":3306,"use_ssl":false,"username":"qexed"}` | MySQL settings for player data | None |
+| `server.player_data.mongodb` | `object` | `{"app_name":"qexed","auth_source":"admin","connect_timeout":"10s","database":"qexed","host":"127.0.0.1","max_idle_time":"1m","max_pool_size":100,"min_pool_size":0,"password":"xXH6cOyc1_rOXSNhlD8j6","port":27017,"replica_set":null,"socket_timeout":"5s","use_tls":false,"username":"qexed"}` | MongoDB settings for player data | None |
+| `server.player_data.mysql` | `object` | `{"charset":"utf8mb4","connection_timeout":"30s","database":"qexed","idle_timeout":"5m","ip":"127.0.0.1","options":[],"password":"wNuxCqJpVWPm8x_90Minv","pool_max_size":10,"pool_min_idle":2,"port":3306,"use_ssl":false,"username":"qexed"}` | MySQL settings for player data | None |
 | `server.player_data.table` | `string` | `"qexed_players"` | MySQL table name for player data | None |
 
 ### `server.player_data.mongodb`
 
 - Type: `object`
-- Default: `{"app_name":"qexed","auth_source":"admin","connect_timeout":"10s","database":"qexed","host":"127.0.0.1","max_idle_time":"1m","max_pool_size":100,"min_pool_size":0,"password":"RH5bN0UiSFPocirXgq9KG","port":27017,"replica_set":null,"socket_timeout":"5s","use_tls":false,"username":"qexed"}`
+- Default: `{"app_name":"qexed","auth_source":"admin","connect_timeout":"10s","database":"qexed","host":"127.0.0.1","max_idle_time":"1m","max_pool_size":100,"min_pool_size":0,"password":"xXH6cOyc1_rOXSNhlD8j6","port":27017,"replica_set":null,"socket_timeout":"5s","use_tls":false,"username":"qexed"}`
 - Description: MongoDB settings for player data
 
 | Path | Type | Default | Description | Notice |
@@ -339,7 +339,7 @@
 ### `server.player_data.mysql`
 
 - Type: `object`
-- Default: `{"charset":"utf8mb4","connection_timeout":"30s","database":"qexed","idle_timeout":"5m","ip":"127.0.0.1","options":[],"password":"3km9elg5mcqitxUNSV-Ya","pool_max_size":10,"pool_min_idle":2,"port":3306,"use_ssl":false,"username":"qexed"}`
+- Default: `{"charset":"utf8mb4","connection_timeout":"30s","database":"qexed","idle_timeout":"5m","ip":"127.0.0.1","options":[],"password":"wNuxCqJpVWPm8x_90Minv","pool_max_size":10,"pool_min_idle":2,"port":3306,"use_ssl":false,"username":"qexed"}`
 - Description: MySQL settings for player data
 
 | Path | Type | Default | Description | Notice |

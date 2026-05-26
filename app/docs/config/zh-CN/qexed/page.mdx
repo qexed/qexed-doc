@@ -1,6 +1,6 @@
 # qexed
 
-- 提交: `a56ed29cb901395d1f2141cbe8f6febc93bbd174`
+- 提交: `1907577e25de8157f122bd43c232eaef3d8e519e`
 - 语言: `zh-CN`
 - 配置文件: `config/qexed.toml`
 - 字段数量: `146`
@@ -8,7 +8,7 @@
 | 配置项 | 类型 | 默认值 | 说明 | 提示 |
 | --- | --- | --- | --- | --- |
 | `language` | `string` | `"C"` | 运行时语言 | 无 |
-| `plugin_download` | `object` | `{"download":"https://api.example.com/plugins/","download_token":"_jjy_aa6_jxPmPhqZIi3T","enable":false}` | 插件下载设置 | 无 |
+| `plugin_download` | `object` | `{"download":"https://api.example.com/plugins/","download_token":"kFaM_YHPSdcluvJvzGwSr","enable":false}` | 插件下载设置 | 无 |
 | `plugin_download.download` | `string` | `"https://api.example.com/plugins/"` | 插件下载地址 | **警告:** 请使用可信的下载服务器。该地址会用于获取插件元数据或插件包。 |
 | `plugin_download.download_token` | `string` | `<stored in .secrets>` | 插件下载认证 token | **警告:** 该 token 属于敏感信息。公开配置文件前请先更换或移除。 |
 | `plugin_download.enable` | `boolean` | `false` | 启用插件下载功能 | **迁移:** 字段名保持与旧 qexed_config crate 兼容。 |
@@ -45,7 +45,7 @@
 | `server.permissions.denied_message` | `string` | `"You do not have permission to use this command."` | 指令被拒绝时发送给玩家的提示 | 无 |
 | `server.permissions.engine` | `string` | `"local"` | 权限存储引擎：local 或 luckperms_mysql。 | 无 |
 | `server.permissions.local_path` | `string` | `"config/qexed_permissions.toml"` | local 引擎使用的本地权限文件路径 | 无 |
-| `server.permissions.mysql` | `object` | `{"charset":"utf8mb4","connection_timeout":"30s","database":"minecraft","idle_timeout":"5m","ip":"127.0.0.1","options":[],"password":"b3Q8lZ5cgPD6yUqvPLdvq","pool_max_size":10,"pool_min_idle":2,"port":3306,"use_ssl":false,"username":"luckperms"}` | LuckPerms 存储使用的 MySQL 设置 | 无 |
+| `server.permissions.mysql` | `object` | `{"charset":"utf8mb4","connection_timeout":"30s","database":"minecraft","idle_timeout":"5m","ip":"127.0.0.1","options":[],"password":"yUGI3N7_Mt3jFoWhi7SNK","pool_max_size":10,"pool_min_idle":2,"port":3306,"use_ssl":false,"username":"luckperms"}` | LuckPerms 存储使用的 MySQL 设置 | 无 |
 | `server.permissions.mysql.charset` | `string` | `"utf8mb4"` | MySQL 连接字符集 | 无 |
 | `server.permissions.mysql.connection_timeout` | `string` | `"30s"` | MySQL 连接超时时间 | 无 |
 | `server.permissions.mysql.database` | `string` | `"minecraft"` | MySQL 数据库名 | 无 |
@@ -61,11 +61,11 @@
 | `server.permissions.server` | `string` | `"global"` | Qexed 使用的 LuckPerms server 上下文。global 表示接受全局权限。 | 无 |
 | `server.permissions.table_prefix` | `string` | `"luckperms_"` | LuckPerms SQL 表前缀，通常为 luckperms_ | 无 |
 | `server.permissions.world` | `string` | `"global"` | Qexed 使用的 LuckPerms world 上下文。global 表示接受全局权限。 | 无 |
-| `server.player_data` | `object` | `{"collection":"players","enable":true,"engine":"vanilla","mongodb":{"app_name":"qexed","auth_source":"admin","connect_timeout":"10s","database":"qexed","host":"127.0.0.1","max_idle_time":"1m","max_pool_size":100,"min_pool_size":0,"password":"5yl1XZ3va1lpTXKLCQhDd","port":27017,"replica_set":null,"socket_timeout":"5s","...` | 玩家存档设置 | 无 |
+| `server.player_data` | `object` | `{"collection":"players","enable":true,"engine":"vanilla","mongodb":{"app_name":"qexed","auth_source":"admin","connect_timeout":"10s","database":"qexed","host":"127.0.0.1","max_idle_time":"1m","max_pool_size":100,"min_pool_size":0,"password":"QIGPF8gPzWjGJH9c-7-2w","port":27017,"replica_set":null,"socket_timeout":"5s","...` | 玩家存档设置 | 无 |
 | `server.player_data.collection` | `string` | `"players"` | MongoDB 玩家数据集合名 | 无 |
 | `server.player_data.enable` | `boolean` | `true` | 启用玩家数据保存与加载 | 无 |
 | `server.player_data.engine` | `string` | `"vanilla"` | 玩家数据存储引擎：vanilla、mongodb 或 mysql | 无 |
-| `server.player_data.mongodb` | `object` | `{"app_name":"qexed","auth_source":"admin","connect_timeout":"10s","database":"qexed","host":"127.0.0.1","max_idle_time":"1m","max_pool_size":100,"min_pool_size":0,"password":"5yl1XZ3va1lpTXKLCQhDd","port":27017,"replica_set":null,"socket_timeout":"5s","use_tls":false,"username":"qexed"}` | 玩家数据 MongoDB 设置 | 无 |
+| `server.player_data.mongodb` | `object` | `{"app_name":"qexed","auth_source":"admin","connect_timeout":"10s","database":"qexed","host":"127.0.0.1","max_idle_time":"1m","max_pool_size":100,"min_pool_size":0,"password":"QIGPF8gPzWjGJH9c-7-2w","port":27017,"replica_set":null,"socket_timeout":"5s","use_tls":false,"username":"qexed"}` | 玩家数据 MongoDB 设置 | 无 |
 | `server.player_data.mongodb.app_name` | `string` | `"qexed"` | MongoDB 应用名称 | 无 |
 | `server.player_data.mongodb.auth_source` | `string` | `"admin"` | MongoDB 认证数据库 | 无 |
 | `server.player_data.mongodb.connect_timeout` | `string` | `"10s"` | MongoDB 连接超时时间 | 无 |
@@ -80,7 +80,7 @@
 | `server.player_data.mongodb.socket_timeout` | `string` | `"5s"` | MongoDB Socket 超时时间 | 无 |
 | `server.player_data.mongodb.use_tls` | `boolean` | `false` | 启用 MongoDB TLS 连接 | 无 |
 | `server.player_data.mongodb.username` | `string` | `"qexed"` | MongoDB 用户名 | 无 |
-| `server.player_data.mysql` | `object` | `{"charset":"utf8mb4","connection_timeout":"30s","database":"qexed","idle_timeout":"5m","ip":"127.0.0.1","options":[],"password":"IFq2GZNfNu5si3ln8tTyM","pool_max_size":10,"pool_min_idle":2,"port":3306,"use_ssl":false,"username":"qexed"}` | 玩家数据 MySQL 设置 | 无 |
+| `server.player_data.mysql` | `object` | `{"charset":"utf8mb4","connection_timeout":"30s","database":"qexed","idle_timeout":"5m","ip":"127.0.0.1","options":[],"password":"R5M72o9bme6UwcORsklq2","pool_max_size":10,"pool_min_idle":2,"port":3306,"use_ssl":false,"username":"qexed"}` | 玩家数据 MySQL 设置 | 无 |
 | `server.player_data.mysql.charset` | `string` | `"utf8mb4"` | MySQL 连接字符集 | 无 |
 | `server.player_data.mysql.connection_timeout` | `string` | `"30s"` | MySQL 连接超时时间 | 无 |
 | `server.player_data.mysql.database` | `string` | `"qexed"` | MySQL 数据库名 | 无 |
@@ -159,7 +159,7 @@
 ### `plugin_download`
 
 - 类型: `object`
-- 默认值: `{"download":"https://api.example.com/plugins/","download_token":"_jjy_aa6_jxPmPhqZIi3T","enable":false}`
+- 默认值: `{"download":"https://api.example.com/plugins/","download_token":"kFaM_YHPSdcluvJvzGwSr","enable":false}`
 - 说明: 插件下载设置
 
 | 配置项 | 类型 | 默认值 | 说明 | 提示 |
@@ -190,7 +190,7 @@
 | `server.online` | `boolean` | `false` | 启用公网服务模式 | **警告:** 关闭后，客户端可能不会经过预期的公网服务检查。 |
 | `server.online_mode` | `boolean` | `true` | 启用 Mojang 正版验证 | **警告:** 关闭正版验证会允许离线用户名，并增加身份冒用风险。 |
 | `server.permissions` | `object` | `{"allow_by_default":true,"default_group":"default","denied_message":"You do not have permission to use this command.","engine":"local","local_path":"config/qexed_permissions.toml","mysql":{"charset":"utf8mb4","connection_timeout":"30s","database":"minecraft","idle_timeout":"5m","ip":"127.0.0.1","options":[],"password":...` | 指令权限设置。权限系统始终启用；local 引擎不依赖数据库。 | 无 |
-| `server.player_data` | `object` | `{"collection":"players","enable":true,"engine":"vanilla","mongodb":{"app_name":"qexed","auth_source":"admin","connect_timeout":"10s","database":"qexed","host":"127.0.0.1","max_idle_time":"1m","max_pool_size":100,"min_pool_size":0,"password":"5yl1XZ3va1lpTXKLCQhDd","port":27017,"replica_set":null,"socket_timeout":"5s","...` | 玩家存档设置 | 无 |
+| `server.player_data` | `object` | `{"collection":"players","enable":true,"engine":"vanilla","mongodb":{"app_name":"qexed","auth_source":"admin","connect_timeout":"10s","database":"qexed","host":"127.0.0.1","max_idle_time":"1m","max_pool_size":100,"min_pool_size":0,"password":"QIGPF8gPzWjGJH9c-7-2w","port":27017,"replica_set":null,"socket_timeout":"5s","...` | 玩家存档设置 | 无 |
 | `server.player_messages` | `object` | `{"enable":true,"join":"{player} joined the server","leave":"{player} left the server"}` | 玩家进退服提示设置 | 无 |
 | `server.proxy` | `boolean` | `false` | 启用代理转发 | 无 |
 | `server.proxy_protocol` | `string` | `"QTunnel"` | 代理端协议 | 无 |
@@ -266,7 +266,7 @@
 | `server.permissions.denied_message` | `string` | `"You do not have permission to use this command."` | 指令被拒绝时发送给玩家的提示 | 无 |
 | `server.permissions.engine` | `string` | `"local"` | 权限存储引擎：local 或 luckperms_mysql。 | 无 |
 | `server.permissions.local_path` | `string` | `"config/qexed_permissions.toml"` | local 引擎使用的本地权限文件路径 | 无 |
-| `server.permissions.mysql` | `object` | `{"charset":"utf8mb4","connection_timeout":"30s","database":"minecraft","idle_timeout":"5m","ip":"127.0.0.1","options":[],"password":"b3Q8lZ5cgPD6yUqvPLdvq","pool_max_size":10,"pool_min_idle":2,"port":3306,"use_ssl":false,"username":"luckperms"}` | LuckPerms 存储使用的 MySQL 设置 | 无 |
+| `server.permissions.mysql` | `object` | `{"charset":"utf8mb4","connection_timeout":"30s","database":"minecraft","idle_timeout":"5m","ip":"127.0.0.1","options":[],"password":"yUGI3N7_Mt3jFoWhi7SNK","pool_max_size":10,"pool_min_idle":2,"port":3306,"use_ssl":false,"username":"luckperms"}` | LuckPerms 存储使用的 MySQL 设置 | 无 |
 | `server.permissions.server` | `string` | `"global"` | Qexed 使用的 LuckPerms server 上下文。global 表示接受全局权限。 | 无 |
 | `server.permissions.table_prefix` | `string` | `"luckperms_"` | LuckPerms SQL 表前缀，通常为 luckperms_ | 无 |
 | `server.permissions.world` | `string` | `"global"` | Qexed 使用的 LuckPerms world 上下文。global 表示接受全局权限。 | 无 |
@@ -274,7 +274,7 @@
 ### `server.permissions.mysql`
 
 - 类型: `object`
-- 默认值: `{"charset":"utf8mb4","connection_timeout":"30s","database":"minecraft","idle_timeout":"5m","ip":"127.0.0.1","options":[],"password":"b3Q8lZ5cgPD6yUqvPLdvq","pool_max_size":10,"pool_min_idle":2,"port":3306,"use_ssl":false,"username":"luckperms"}`
+- 默认值: `{"charset":"utf8mb4","connection_timeout":"30s","database":"minecraft","idle_timeout":"5m","ip":"127.0.0.1","options":[],"password":"yUGI3N7_Mt3jFoWhi7SNK","pool_max_size":10,"pool_min_idle":2,"port":3306,"use_ssl":false,"username":"luckperms"}`
 - 说明: LuckPerms 存储使用的 MySQL 设置
 
 | 配置项 | 类型 | 默认值 | 说明 | 提示 |
@@ -301,7 +301,7 @@
 ### `server.player_data`
 
 - 类型: `object`
-- 默认值: `{"collection":"players","enable":true,"engine":"vanilla","mongodb":{"app_name":"qexed","auth_source":"admin","connect_timeout":"10s","database":"qexed","host":"127.0.0.1","max_idle_time":"1m","max_pool_size":100,"min_pool_size":0,"password":"5yl1XZ3va1lpTXKLCQhDd","port":27017,"replica_set":null,"socket_timeout":"5s","...`
+- 默认值: `{"collection":"players","enable":true,"engine":"vanilla","mongodb":{"app_name":"qexed","auth_source":"admin","connect_timeout":"10s","database":"qexed","host":"127.0.0.1","max_idle_time":"1m","max_pool_size":100,"min_pool_size":0,"password":"QIGPF8gPzWjGJH9c-7-2w","port":27017,"replica_set":null,"socket_timeout":"5s","...`
 - 说明: 玩家存档设置
 
 | 配置项 | 类型 | 默认值 | 说明 | 提示 |
@@ -309,14 +309,14 @@
 | `server.player_data.collection` | `string` | `"players"` | MongoDB 玩家数据集合名 | 无 |
 | `server.player_data.enable` | `boolean` | `true` | 启用玩家数据保存与加载 | 无 |
 | `server.player_data.engine` | `string` | `"vanilla"` | 玩家数据存储引擎：vanilla、mongodb 或 mysql | 无 |
-| `server.player_data.mongodb` | `object` | `{"app_name":"qexed","auth_source":"admin","connect_timeout":"10s","database":"qexed","host":"127.0.0.1","max_idle_time":"1m","max_pool_size":100,"min_pool_size":0,"password":"5yl1XZ3va1lpTXKLCQhDd","port":27017,"replica_set":null,"socket_timeout":"5s","use_tls":false,"username":"qexed"}` | 玩家数据 MongoDB 设置 | 无 |
-| `server.player_data.mysql` | `object` | `{"charset":"utf8mb4","connection_timeout":"30s","database":"qexed","idle_timeout":"5m","ip":"127.0.0.1","options":[],"password":"IFq2GZNfNu5si3ln8tTyM","pool_max_size":10,"pool_min_idle":2,"port":3306,"use_ssl":false,"username":"qexed"}` | 玩家数据 MySQL 设置 | 无 |
+| `server.player_data.mongodb` | `object` | `{"app_name":"qexed","auth_source":"admin","connect_timeout":"10s","database":"qexed","host":"127.0.0.1","max_idle_time":"1m","max_pool_size":100,"min_pool_size":0,"password":"QIGPF8gPzWjGJH9c-7-2w","port":27017,"replica_set":null,"socket_timeout":"5s","use_tls":false,"username":"qexed"}` | 玩家数据 MongoDB 设置 | 无 |
+| `server.player_data.mysql` | `object` | `{"charset":"utf8mb4","connection_timeout":"30s","database":"qexed","idle_timeout":"5m","ip":"127.0.0.1","options":[],"password":"R5M72o9bme6UwcORsklq2","pool_max_size":10,"pool_min_idle":2,"port":3306,"use_ssl":false,"username":"qexed"}` | 玩家数据 MySQL 设置 | 无 |
 | `server.player_data.table` | `string` | `"qexed_players"` | MySQL 玩家数据表名 | 无 |
 
 ### `server.player_data.mongodb`
 
 - 类型: `object`
-- 默认值: `{"app_name":"qexed","auth_source":"admin","connect_timeout":"10s","database":"qexed","host":"127.0.0.1","max_idle_time":"1m","max_pool_size":100,"min_pool_size":0,"password":"5yl1XZ3va1lpTXKLCQhDd","port":27017,"replica_set":null,"socket_timeout":"5s","use_tls":false,"username":"qexed"}`
+- 默认值: `{"app_name":"qexed","auth_source":"admin","connect_timeout":"10s","database":"qexed","host":"127.0.0.1","max_idle_time":"1m","max_pool_size":100,"min_pool_size":0,"password":"QIGPF8gPzWjGJH9c-7-2w","port":27017,"replica_set":null,"socket_timeout":"5s","use_tls":false,"username":"qexed"}`
 - 说明: 玩家数据 MongoDB 设置
 
 | 配置项 | 类型 | 默认值 | 说明 | 提示 |
@@ -339,7 +339,7 @@
 ### `server.player_data.mysql`
 
 - 类型: `object`
-- 默认值: `{"charset":"utf8mb4","connection_timeout":"30s","database":"qexed","idle_timeout":"5m","ip":"127.0.0.1","options":[],"password":"IFq2GZNfNu5si3ln8tTyM","pool_max_size":10,"pool_min_idle":2,"port":3306,"use_ssl":false,"username":"qexed"}`
+- 默认值: `{"charset":"utf8mb4","connection_timeout":"30s","database":"qexed","idle_timeout":"5m","ip":"127.0.0.1","options":[],"password":"R5M72o9bme6UwcORsklq2","pool_max_size":10,"pool_min_idle":2,"port":3306,"use_ssl":false,"username":"qexed"}`
 - 说明: 玩家数据 MySQL 设置
 
 | 配置项 | 类型 | 默认值 | 说明 | 提示 |
