@@ -248,6 +248,28 @@ const zhStages: RoadmapStage[] = [
         done: false,
       },
       {
+        title: "小游戏基础玩法能力",
+        description:
+          "未完成。小游戏服需要场地配置、队伍、出生点、资源点、观战、重连和胜负结算等核心能力，当前尚未形成通用框架。",
+        details: [
+          "当前没有 arena config、team spawn、resource generator、spectator 或 room scoreboard 抽象。",
+          "已有配置实体、掉落物、计分板和插件事件可以作为底座，但缺少房间级状态与玩法规则 API。",
+          "后续需要支持不同游戏以数据配置和插件扩展组合，而不是每个玩法写死在核心。",
+        ],
+        done: false,
+      },
+      {
+        title: "对局公平性与反作弊",
+        description:
+          "未完成。小游戏服常见需求包括移动校验、点击/攻击频率限制、地图边界、出生保护、禁用物品、断线重连窗口、旁观隔离和异常对局裁决。",
+        details: [
+          "当前移动同步和基础死亡流程不能替代反作弊、边界约束或对局规则裁决。",
+          "需要按房间隔离速率限制、物品白名单、命令白名单、观战权限和重连资格。",
+          "后续应把违规处理、日志、回放线索和管理员介入能力纳入小游戏阶段。",
+        ],
+        done: false,
+      },
+      {
         title: "地图快速重置",
         description:
           "未完成。服务端有区块读取、生成和 placed_blocks overlay，但没有用于小游戏的模板地图、差量回滚或临时世界实例管理。",
@@ -275,7 +297,7 @@ const zhStages: RoadmapStage[] = [
           "未完成。当前没有胜负排名、击杀助攻、目标完成度、奖励发放或重复结算保护。",
         details: [
           "player_data.rs 已有持久化后端，可作为未来奖励落库的一部分。",
-          "尚未发现经济、积分、成就或奖励配置模块。",
+          "尚未发现对局结果、奖励发放和重复结算保护模块。",
           "后续需要处理玩家离线后的补发、失败重试和结算展示。",
         ],
         done: false,
@@ -324,11 +346,11 @@ const zhStages: RoadmapStage[] = [
       {
         title: "玩家数据持久化",
         description:
-          "已实现玩家数据管理器，支持 vanilla playerdata、MongoDB 和 MySQL，能保存位置、维度、hotbar/equipment、生存生命值/饥饿值与 Qexed payload。",
+          "已实现玩家数据管理器，支持 vanilla playerdata、MongoDB 和 MySQL，能保存位置、维度、hotbar/equipment、生存生命值/饥饿值与 Qexed payload；跨服背包仍需要完整存档语义。",
         details: [
           "player_data.rs 提供 PlayerDataManager，并有 vanilla、MongoDB、MySQL 三类存储后端。",
           "可读取部分 vanilla playerdata，并写入 Qexed 自有 payload。",
-          "经验、药水、统计和完整原版背包状态仍未覆盖。",
+          "经验、药水、统计、完整原版背包状态与跨服背包一致性仍未覆盖，后续需要统一 schema、版本迁移、并发写入保护和跨服加载规则。",
         ],
         done: true,
       },
@@ -372,9 +394,31 @@ const zhStages: RoadmapStage[] = [
         details: [
           "permissions.rs 支持 local 与 LuckPerms MySQL 两类权限源。",
           "can_modify_world 会限制 read_only、非创造模式和 spawn protection 范围内的编辑。",
-          "领地、世界边界、容器访问、实体伤害和危险物品策略仍未完成。",
+          "区域规则、世界边界、容器访问、实体伤害和危险物品策略仍未完成。",
         ],
         done: true,
+      },
+      {
+        title: "区域保护规则",
+        description:
+          "未完成。需要支持可配置区域保护：既可以只保护指定区域，也可以反向配置为只有指定区域允许破坏，并按维度、权限组和动作类型控制破坏、放置、交互、容器与实体行为。",
+        details: [
+          "当前源码仅确认 read_only、game_mode 和 spawn_protection 的全局/出生点判断，尚无任意区域规则。",
+          "后续需要 cuboid/polygon region、allow/deny 模式、优先级、权限节点、提示与回滚。",
+          "区域规则应覆盖 break/place/use/container/entity damage/explosion/liquid/fire/redstone 等动作边界。",
+        ],
+        done: false,
+      },
+      {
+        title: "基础传送命令",
+        description:
+          "未完成。生存服需要基础传送能力，包括返回出生点、管理员传送、跨维度传送和传送安全落点检查。",
+        details: [
+          "commands.rs 当前仍只有 help/list，play.rs 也没有完整传送命令与安全落点流程。",
+          "传送需要结合区域保护、战斗状态、权限和目标区块预加载。",
+          "后续应支持传送失败回退，并把可扩展的传送入口留给插件层实现。",
+        ],
+        done: false,
       },
       {
         title: "方块破坏与放置",
@@ -390,11 +434,44 @@ const zhStages: RoadmapStage[] = [
       {
         title: "背包与物品",
         description:
-          "部分实现。hotbar、equipment、creative slot、pick block、held slot、死亡掉落和附近掉落物拾取已存在，但完整背包窗口、容器、耐久、附魔效果和事务回滚仍未完成。",
+          "部分实现。hotbar、equipment、creative slot、pick block、held slot、死亡掉落和附近掉落物拾取已存在，但完整背包窗口、容器、耐久、附魔效果、跨服背包同步和事务回滚仍未完成。",
         details: [
           "inventory.rs 已处理 hotbar/equipment、SetCreativeModeSlot、PickItemFromBlock、held slot 和 droppable item 清理。",
           "entities/manager.rs 与 play/drops.rs 支持 dropped item 生成、拾取范围判断和拾取后背包同步。",
-          "箱子、熔炉、工作台、铁砧、拖拽、快捷键交换和服务端事务确认仍未完成。",
+          "箱子、熔炉、工作台、铁砧、拖拽、快捷键交换、跨服背包冲突解决和服务端事务确认仍未完成。",
+        ],
+        done: false,
+      },
+      {
+        title: "经济、商店与交易事务",
+        description:
+          "未完成。生存服需要经济账户、商店库存、玩家交易、离线结算和货币变更流水，但这些应作为稳定的数据模型与事务边界，而不是写死具体玩法插件。",
+        details: [
+          "当前源码未确认经济账户、余额、订单、玩家交易或商店数据模型。",
+          "后续需要余额变更幂等、交易锁、库存扣减、失败回滚、离线结算和跨服一致性。",
+          "所有经济与交易动作都应产生可查询流水，并能被权限、审计和风控系统复用。",
+        ],
+        done: false,
+      },
+      {
+        title: "成就与统计",
+        description:
+          "未完成。需要服务端级事件统计、成就进度持久化、跨服累计和奖励发放边界，为生存服与小游戏服提供统一进度数据。",
+        details: [
+          "当前源码未确认玩家统计、成就进度、奖励发放或跨服累计模型。",
+          "后续需要把挖掘、击杀、移动、交互、交易和在线时长等事件收敛为稳定统计事件。",
+          "奖励发放应具备幂等保护和失败重试，展示层可由插件或前端消费统计数据源。",
+        ],
+        done: false,
+      },
+      {
+        title: "运营审计与风控",
+        description:
+          "未完成。需要记录方块、容器、交易、命令、聊天、权限变更和后台操作等结构化审计事件，用于追踪、查询、回滚和风险控制。",
+        details: [
+          "当前只看到基础权限与部分世界交互判断，尚无统一审计事件管线。",
+          "后续需要按玩家、世界、区域、时间和动作类型查询审计记录，并支持敏感操作权限隔离。",
+          "审计数据应服务于误操作恢复、违规追踪、经济风控和跨服运营排障。",
         ],
         done: false,
       },
@@ -822,6 +899,28 @@ const enStages: RoadmapStage[] = [
         done: false,
       },
       {
+        title: "Mini-game Core Gameplay",
+        description:
+          "Not implemented. Mini-game servers need arena config, teams, spawns, generators, spectators, reconnect, and win/loss settlement as core reusable capabilities.",
+        details: [
+          "Arena config, team spawn, resource generator, spectator, and room scoreboard abstractions are not present.",
+          "Configured entities, dropped items, scoreboards, and plugin events can become foundations, but room-level state and gameplay APIs are missing.",
+          "Future support should let games be composed from data config and plugin extensions instead of hardcoding every mode into core.",
+        ],
+        done: false,
+      },
+      {
+        title: "Match Fairness and Anti-cheat",
+        description:
+          "Not implemented. Mini-game servers commonly need movement validation, click/attack rate limits, map boundaries, spawn protection, item bans, reconnect windows, spectator isolation, and abnormal-match adjudication.",
+        details: [
+          "Current movement sync and basic death flow do not replace anti-cheat, boundary constraints, or match-rule adjudication.",
+          "Rate limits, item allowlists, command allowlists, spectator permissions, and reconnect eligibility need room-level isolation.",
+          "Future work should include violation handling, logs, replay clues, and moderator intervention.",
+        ],
+        done: false,
+      },
+      {
         title: "Fast Map Reset",
         description:
           "Not implemented. The server has chunk IO, generation, and placed_blocks overlay, but no mini-game template maps, delta rollback, or temporary world instance management.",
@@ -849,7 +948,7 @@ const enStages: RoadmapStage[] = [
           "Not implemented. There is no win/loss ranking, kills/assists, objective progress, reward payout, or duplicate-settlement protection.",
         details: [
           "player_data.rs provides storage backends that can later be used for reward persistence.",
-          "No economy, points, achievements, or reward configuration module is confirmed.",
+          "Match results, reward payout, and duplicate-settlement protection modules are not confirmed.",
           "Future work must handle offline payouts, retries, and settlement display.",
         ],
         done: false,
@@ -898,11 +997,11 @@ const enStages: RoadmapStage[] = [
       {
         title: "Player Data Persistence",
         description:
-          "Implemented PlayerDataManager with vanilla playerdata, MongoDB, and MySQL backends, saving position, dimension, hotbar/equipment, survival health/food, and Qexed payload.",
+          "Implemented PlayerDataManager with vanilla playerdata, MongoDB, and MySQL backends, saving position, dimension, hotbar/equipment, survival health/food, and Qexed payload; cross-server inventory still needs complete persistence semantics.",
         details: [
           "player_data.rs provides PlayerDataManager and vanilla, MongoDB, and MySQL storage backends.",
           "It can read part of vanilla playerdata and write Qexed's own payload.",
-          "Experience, effects, statistics, and full vanilla inventory state are not covered yet.",
+          "Experience, effects, statistics, full vanilla inventory state, and cross-server inventory consistency are not covered yet; future work needs a unified schema, migrations, concurrent-write protection, and cross-server load rules.",
         ],
         done: true,
       },
@@ -946,9 +1045,31 @@ const enStages: RoadmapStage[] = [
         details: [
           "permissions.rs supports local files and LuckPerms MySQL permission sources.",
           "can_modify_world restricts editing in read-only worlds, non-creative mode, and spawn protection.",
-          "Claims, world border enforcement, container access, entity damage, and dangerous-item strategies are not complete.",
+          "Region rules, world border enforcement, container access, entity damage, and dangerous-item strategies are not complete.",
         ],
         done: true,
+      },
+      {
+        title: "Region Protection Rules",
+        description:
+          "Not implemented. Configurable region protection is needed: either protect only selected regions or invert the rule so only selected regions are breakable, with dimension, permission group, and action-type controls.",
+        details: [
+          "Current source only confirms read_only, game_mode, and spawn_protection checks; arbitrary region rules are not present.",
+          "Future support needs cuboid/polygon regions, allow/deny modes, priorities, permission nodes, prompts, and rollback.",
+          "Region rules should cover break, place, use, containers, entity damage, explosions, liquids, fire, and redstone boundaries.",
+        ],
+        done: false,
+      },
+      {
+        title: "Basic Teleport Commands",
+        description:
+          "Not implemented. Survival servers need basic teleport support, including spawn return, admin teleport, cross-dimension teleport, and safe destination checks.",
+        details: [
+          "commands.rs still only includes help/list, and play.rs does not have a complete teleport-command or safe-destination flow.",
+          "Teleporting needs to combine region protection, combat state, permissions, and target chunk preloading.",
+          "Future support should include rollback on failure and leave extensible teleport entrances to plugins.",
+        ],
+        done: false,
       },
       {
         title: "Block Break and Place",
@@ -964,11 +1085,44 @@ const enStages: RoadmapStage[] = [
       {
         title: "Inventory and Items",
         description:
-          "Partially implemented. Hotbar, equipment, creative slot, pick block, held slot, death drops, and nearby dropped-item pickup exist, but full inventory windows, containers, durability, enchantment effects, and transaction rollback are missing.",
+          "Partially implemented. Hotbar, equipment, creative slot, pick block, held slot, death drops, and nearby dropped-item pickup exist, but full inventory windows, containers, durability, enchantment effects, cross-server inventory sync, and transaction rollback are missing.",
         details: [
           "inventory.rs handles hotbar/equipment, SetCreativeModeSlot, PickItemFromBlock, held slot, and droppable item draining.",
           "entities/manager.rs and play/drops.rs support dropped-item spawn, pickup reach checks, and inventory sync after pickup.",
-          "Chests, furnaces, crafting tables, anvils, drag actions, hotbar swaps, and server transaction confirmation are not implemented.",
+          "Chests, furnaces, crafting tables, anvils, drag actions, hotbar swaps, cross-server inventory conflict resolution, and server transaction confirmation are not implemented.",
+        ],
+        done: false,
+      },
+      {
+        title: "Economy, Shops, and Transaction Boundaries",
+        description:
+          "Not implemented. Survival servers need economy accounts, shop inventory, player trading, offline settlement, and currency ledgers as stable data models and transaction boundaries, not hard-coded gameplay plugins.",
+        details: [
+          "Current source does not confirm economy accounts, balances, orders, player trading, or shop data models.",
+          "Future support needs idempotent balance changes, trade locks, inventory deduction, failure rollback, offline settlement, and cross-server consistency.",
+          "Every economy and trade action should produce queryable ledgers reusable by permission, audit, and risk-control systems.",
+        ],
+        done: false,
+      },
+      {
+        title: "Achievements and Statistics",
+        description:
+          "Not implemented. Server-level event statistics, achievement progress persistence, cross-server accumulation, and reward-delivery boundaries are needed for shared Survival and mini-game progress data.",
+        details: [
+          "Current source does not confirm player statistics, achievement progress, reward delivery, or cross-server accumulation models.",
+          "Future support should normalize mining, kills, movement, interactions, trading, and playtime into stable statistic events.",
+          "Reward delivery needs idempotency and retry protection, while plugins or frontends can consume the statistic data source for presentation.",
+        ],
+        done: false,
+      },
+      {
+        title: "Operations Audit and Risk Control",
+        description:
+          "Not implemented. Structured audit events are needed for blocks, containers, trades, commands, chat, permission changes, and backend operations, supporting traceability, querying, rollback, and risk control.",
+        details: [
+          "Current source only shows basic permissions and part of world-interaction checks; there is no unified audit-event pipeline.",
+          "Future support needs audit queries by player, world, region, time, and action type, plus permission isolation for sensitive operations.",
+          "Audit data should support mistake recovery, violation tracing, economy risk control, and cross-server operations debugging.",
         ],
         done: false,
       },
