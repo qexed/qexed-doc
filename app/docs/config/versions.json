@@ -4,6 +4,14 @@
   "dev": [
     {
       "channel": "dev",
+      "id": "c5b8c2d86c1f",
+      "label": "c5b8c2d86c1f",
+      "sourceRef": "v4",
+      "sourceSha": "c5b8c2d86c1fc33bed49e70088bef16b32e303d8",
+      "title": "Merge pull request #15 from qexed/alert-autofix-7"
+    },
+    {
+      "channel": "dev",
       "id": "a56ed29cb901",
       "label": "a56ed29cb901",
       "sourceRef": "v4",
