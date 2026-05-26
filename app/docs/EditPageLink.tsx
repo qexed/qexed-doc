@@ -4,7 +4,7 @@ import { usePathname } from "next/navigation";
 import { PencilSquare } from "react-bootstrap-icons";
 import { getDocsSourcePath } from "@/lib/docs";
 
-const EDIT_BASE_URL = "https://github.com/qexed/website/edit/main";
+const EDIT_BASE_URL = "https://github.com/qexed/qexed-doc/edit/main";
 
 function encodePath(path: string): string {
   return path.split("/").map(encodeURIComponent).join("/");
