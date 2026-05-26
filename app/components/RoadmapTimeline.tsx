@@ -38,7 +38,7 @@ const zhStages: RoadmapStage[] = [
   {
     title: "大厅服",
     description:
-      "当前服务端已经具备玩家接入、世界加载、初始 Play 态、移动同步、基础命令、权限、资源包和配置下发等大厅底座。NPC、菜单入口、跨服调度和完整大厅交互仍未在服务端闭环。",
+      "当前服务端已经具备玩家接入、世界加载、初始 Play 态、移动同步、基础命令、权限、资源包、配置下发、NPC/实体展示和计分板侧栏等大厅底座。菜单入口、跨服调度和完整大厅交互仍未在服务端闭环。",
     icon: DoorOpen,
     features: [
       {
@@ -154,10 +154,10 @@ const zhStages: RoadmapStage[] = [
       {
         title: "NPC 展示与交互",
         description:
-          "未完成。当前源码有在线玩家广播和玩家生成包，但未发现固定 NPC、假玩家 NPC、点击事件路由或 NPC 行为配置系统。",
+          "部分实现。服务端已支持从配置生成 NPC、普通实体和悬浮文字，并在玩家进入 Play 后下发对应生成包；点击事件路由和 NPC 行为系统仍未完成。",
         details: [
-          "players.rs 负责真实在线玩家的加入、离开、移动和生成广播。",
-          "未确认 NPC 皮肤、名称、装备、头部朝向、可见范围和点击冷却等能力。",
+          "entities/manager.rs 会读取 server.entities，并支持 npc、entity、hologram 三类配置实体。",
+          "entities/packets.rs 会为 NPC 发送 PlayerInfo 与 player entity 生成包，为普通实体和悬浮文字发送 AddEntity。",
           "NPC 绑定菜单、公告、队列或跨服动作仍应作为大厅阶段后续目标。",
         ],
         done: false,
@@ -176,10 +176,10 @@ const zhStages: RoadmapStage[] = [
       {
         title: "跨服连接调度",
         description:
-          "未完成。当前源码可作为单服 Minecraft 服务端运行，未发现后端服务器注册、健康检查、玩家转移、失败回退或代理转发调度。",
+          "部分实现。服务端已支持 BungeeCord 与 Velocity 的代理转发登录信息解析，但后端服务器注册、健康检查、玩家转移和失败回退仍未实现。",
         details: [
-          "server.rs 已有 TCP listener、最大连接数 semaphore 和 LAN discovery。",
-          "未确认 server registry、目标选择、队列、按玩法调度、满员处理和跨服失败提示。",
+          "proxy_forwarding.rs 已实现 BungeeCord forwarded host 解析和 Velocity HMAC 校验。",
+          "connection/login.rs 会按配置的 forwarding mode 接收代理侧玩家资料。",
           "大厅到小游戏服、生存服、模组服的调度仍属于后续阶段能力。",
         ],
         done: false,
@@ -187,10 +187,10 @@ const zhStages: RoadmapStage[] = [
       {
         title: "大厅状态广播",
         description:
-          "部分实现。服务端已支持 status ping、MOTD、玩家加入/离开消息、聊天和 Tab 相关同步；但后端服务器状态、队列、公告轮播、BossBar/计分板等大厅广播未闭环。",
+          "部分实现。服务端已支持 status ping、MOTD、玩家加入/离开消息、聊天、Tab 同步和配置驱动的侧边栏计分板；但后端状态、队列、公告轮播和 BossBar 未闭环。",
         details: [
           "connection.rs 已支持状态查询，players.rs 和 play.rs 已处理加入/离开与基础聊天路径。",
-          "当前可确认在线玩家列表和基础消息能力，不能写成完整大厅状态中心。",
+          "play/scoreboard.rs 会按 server.scoreboard 配置发送 objective、display slot 和 score 行。",
           "后续仍需要周期刷新后端人数、维护状态、队列长度和入口可用性。",
         ],
         done: false,
@@ -239,10 +239,10 @@ const zhStages: RoadmapStage[] = [
       {
         title: "局内状态同步",
         description:
-          "未完成。移动、聊天和基础玩家同步已存在，但没有队伍、分数、倒计时、目标进度、旁观和胜负条件等对局状态。",
+          "部分底座存在。移动、聊天、基础玩家同步和配置驱动侧边栏已存在，但没有队伍、倒计时、目标进度、旁观和胜负条件等对局状态。",
         details: [
           "play.rs 已能同步玩家位置和基础聊天，不代表小游戏规则状态已实现。",
-          "当前没有 per-room scoreboard、BossBar、Title、粒子或音效绑定房间状态的抽象。",
+          "play/scoreboard.rs 只支持全局配置侧边栏，不是 per-room scoreboard 或动态对局状态系统。",
           "胜负判断和得分事件仍需要服务端权威规则层。",
         ],
         done: false,
@@ -283,10 +283,10 @@ const zhStages: RoadmapStage[] = [
       {
         title: "玩法脚本边界",
         description:
-          "部分底座存在，但小游戏脚本边界未完成。WASM 插件可以接收少量事件，尚不足以承载完整小游戏玩法。",
+          "部分底座存在，但小游戏脚本边界未完成。WASM 插件已能影响挖掘速度和方块掉落，仍不足以承载完整小游戏玩法。",
         details: [
           "plugins.rs 已支持 WASM 插件加载、优先级、payload 大小限制和宿主 log API。",
-          "当前事件包含 Init、PlayerJoin、PlayerLeave、ChunkLoad、ChunkUnload、ConfigReload 和 LanguageChange。",
+          "当前事件包含 Init、PlayerJoin、PlayerLeave、ChunkLoad、ChunkUnload、ConfigReload、LanguageChange、MiningSpeed 和 BlockDrops。",
           "缺少 onTick、onDamage、onScore、onBlockInteract、onRoomStart、onRoomEnd 等玩法级事件。",
         ],
         done: false,
@@ -294,10 +294,10 @@ const zhStages: RoadmapStage[] = [
       {
         title: "玩法内实体与投射物",
         description:
-          "未完成。当前未确认掉落物、投射物、TNT、临时怪物或房间归属实体系统。",
+          "部分实现。服务端已有配置实体、NPC、悬浮文字和掉落物生成/拾取底座，但投射物、TNT、临时怪物和房间归属实体系统仍未完成。",
         details: [
-          "现有 players.rs 主要覆盖在线玩家广播，不是通用实体系统。",
-          "未确认实体生成、移动、碰撞、命中、销毁、爆炸限制和按房间清理。",
+          "entities/manager.rs 可管理配置实体和 dropped item，并会向可见玩家广播生成、移动、删除和拾取相关包。",
+          "未确认投射物碰撞、命中、爆炸限制、怪物 AI 或按房间清理。",
           "后续需要把实体 tick、可见范围和数量预算绑定到房间。",
         ],
         done: false,
@@ -318,17 +318,17 @@ const zhStages: RoadmapStage[] = [
   {
     title: "生存服",
     description:
-      "当前服务端已经覆盖世界读取、区块发送、光照、生成器、玩家数据、基础移动、聊天、权限保护和少量物品/方块交互。完整原版生存仍缺实体、容器、合成、伤害、红石、流体、天气、维度传送和完整持久化语义。",
+      "当前服务端已经覆盖世界读取、区块发送、光照、生成器、玩家数据、基础移动、聊天、权限保护、方块挖掘、掉落物、基础生命/死亡和初始配方书。完整原版生存仍缺容器、完整合成执行、战斗、红石、运行时流体、天气、维度传送和完整持久化语义。",
     icon: Tree,
     features: [
       {
         title: "玩家数据持久化",
         description:
-          "已实现玩家数据管理器，支持 vanilla playerdata、MongoDB 和 MySQL，能保存位置、维度、hotbar/equipment 与 Qexed payload。",
+          "已实现玩家数据管理器，支持 vanilla playerdata、MongoDB 和 MySQL，能保存位置、维度、hotbar/equipment、生存生命值/饥饿值与 Qexed payload。",
         details: [
           "player_data.rs 提供 PlayerDataManager，并有 vanilla、MongoDB、MySQL 三类存储后端。",
           "可读取部分 vanilla playerdata，并写入 Qexed 自有 payload。",
-          "经验、生命、饥饿、药水、统计和完整原版背包状态仍未覆盖。",
+          "经验、药水、统计和完整原版背包状态仍未覆盖。",
         ],
         done: true,
       },
@@ -346,9 +346,9 @@ const zhStages: RoadmapStage[] = [
       {
         title: "世界生成与光照",
         description:
-          "已实现较完整的基础生成和光照底座，包括 vanilla flat、vanilla noise、biome/structure/vegetation、静态/动态/固定光照和可选 GPU 光照。",
+          "已实现较完整的基础生成和光照底座，包括 vanilla flat、vanilla noise、biome/structure/vegetation、洞穴、水体、地表特征、静态/动态/固定光照和可选 GPU 光照。",
         details: [
-          "generator.rs 包含大量生成逻辑和测试，缺失 chunk 可通过生成器补齐。",
+          "world/generator 已拆分 terrain、features、carvers、trees、aquatic 等模块，并有大量生成逻辑和测试。",
           "world/mod.rs 支持 LightUpdate、静态光照、动态光照、固定光照、fast/ray_trace 光照模式。",
           "该项覆盖世界生成与展示底座，不代表完整原版世界机制已经完成。",
         ],
@@ -379,21 +379,21 @@ const zhStages: RoadmapStage[] = [
       {
         title: "方块破坏与放置",
         description:
-          "部分实现。服务端已接收 UseItemOn/UseItem 并能做少量方块放置和 BlockUpdate，但完整破坏、掉落、多状态方块、工具硬度和回滚仍未完成。",
+          "部分实现。服务端已接收 UseItemOn/UseItem，并支持生存/创造模式下的基础挖掘、工具速度、部分掉落、有限方块放置和 BlockUpdate；完整方块规则仍未完成。",
         details: [
-          "inventory.rs 维护 held slot、creative slot、pick block，并有 stone item 到 stone block 的基础映射。",
-          "world/mod.rs 有 placed_blocks overlay 和 BlockUpdate，用于把局部方块变化发给客户端。",
-          "门、床、台阶、楼梯、含水方块、雪层、藤蔓、掉落和邻居更新尚未形成完整规则。",
+          "play/mining.rs 已计算基础挖掘耗时，支持部分工具、效率、时运、精准采集和插件修正挖掘速度。",
+          "play.rs 会处理开始/完成破坏、方块回滚、双格方块联动清除、掉落物生成和局部 BlockUpdate。",
+          "门、床、台阶、楼梯、含水方块、雪层、藤蔓、完整掉落表和邻居更新尚未形成完整规则。",
         ],
         done: false,
       },
       {
         title: "背包与物品",
         description:
-          "部分实现。hotbar、equipment、creative slot、pick block 和 held slot 已存在，但完整背包窗口、容器、掉落、拾取、耐久、附魔和事务回滚仍未完成。",
+          "部分实现。hotbar、equipment、creative slot、pick block、held slot、死亡掉落和附近掉落物拾取已存在，但完整背包窗口、容器、耐久、附魔效果和事务回滚仍未完成。",
         details: [
-          "inventory.rs 已处理 hotbar/equipment、SetCreativeModeSlot、PickItemFromBlock 和 held slot。",
-          "player_data.rs 可保存 hotbar/equipment。",
+          "inventory.rs 已处理 hotbar/equipment、SetCreativeModeSlot、PickItemFromBlock、held slot 和 droppable item 清理。",
+          "entities/manager.rs 与 play/drops.rs 支持 dropped item 生成、拾取范围判断和拾取后背包同步。",
           "箱子、熔炉、工作台、铁砧、拖拽、快捷键交换和服务端事务确认仍未完成。",
         ],
         done: false,
@@ -412,10 +412,10 @@ const zhStages: RoadmapStage[] = [
       {
         title: "实体系统",
         description:
-          "未完成。当前没有可确认的通用掉落物、怪物、投射物、骑乘、实体持久化和按 tracking range 同步的实体系统。",
+          "部分实现。源码已有配置实体、NPC、悬浮文字和掉落物实体的生成、移动、删除与拾取底座，但怪物、投射物、骑乘、实体持久化和完整 tracking range 仍未完成。",
         details: [
-          "players.rs 主要处理在线玩家实体相关广播。",
-          "未确认 dropped item、mob、projectile、vehicle 等实体生命周期。",
+          "entities/manager.rs 管理配置实体和 dropped item，entities/packets.rs 构建 AddEntity、PlayerInfo、RemoveEntities 和 TakeItemEntity 等包。",
+          "掉落物可由死亡和挖掘产生，并在玩家靠近时尝试进入背包。",
           "后续需要实体与 chunk load/unload、AI、伤害、掉落和保存系统协作。",
         ],
         done: false,
@@ -423,10 +423,10 @@ const zhStages: RoadmapStage[] = [
       {
         title: "合成与熔炉",
         description:
-          "未完成。当前没有配方加载、合成表、熔炉燃料、熔炼进度、经验产出或 recipe book 同步。",
+          "部分实现。客户端初始配方书和少量基础配方已下发，但服务端合成执行、工作台窗口、熔炉燃料、熔炼进度和经验产出仍未完成。",
         details: [
-          "registry_sync.rs 已有注册表与 tags 底座，但不是配方系统。",
-          "未确认 shaped/shapeless recipe、special recipe 或数据驱动配方加载。",
+          "play/recipes.rs 会发送 UpdateRecipes、RecipeBookSettings 和 RecipeBookAdd，并包含木板、木棍、工作台、木台阶等基础配方显示。",
+          "当前不是完整数据驱动 recipe loader，也未确认 PlaceRecipe 后的服务端合成事务。",
           "熔炉状态跨断线和区块卸载的保存逻辑仍待实现。",
         ],
         done: false,
@@ -434,20 +434,20 @@ const zhStages: RoadmapStage[] = [
       {
         title: "伤害、生命与死亡",
         description:
-          "未完成。Play 初始化会发送 Health，但未确认攻击、摔落、饥饿、火焰、溺水、虚空、死亡掉落和重生流程。",
+          "部分实现。服务端已有生命值、饥饿/饱和度、摔落伤害、虚空伤害、饥饿扣血、自然恢复、死亡消息、死亡掉落和重生流程，但战斗与多数环境伤害仍未完成。",
         details: [
-          "play.rs 在进入 Play 态发送初始 Health。",
-          "未确认伤害来源、护甲/附魔计算、击退、无敌帧、死亡消息和统计。",
-          "床、重生锚、经验掉落和死亡后状态恢复仍未实现。",
+          "play/survival.rs 维护 SurvivalState，并处理 fall、outOfWorld、starve、自然恢复和 respawn 默认值。",
+          "play.rs 会在死亡时广播死亡消息、丢弃可掉落物品，并响应 ClientCommand 的重生请求。",
+          "攻击、护甲/附魔计算、击退、无敌帧、火焰、溺水、经验掉落、床和重生锚仍未完成。",
         ],
         done: false,
       },
       {
         title: "流体、红石与方块 Tick",
         description:
-          "未完成。当前世界更接近静态方块展示与局部方块更新，尚未实现水/岩浆流动、红石更新、随机 tick 和计划 tick。",
+          "部分实现。世界生成已能生成水体、岩浆、洞穴注水和水生植被等静态内容，但运行时水/岩浆流动、红石更新、随机 tick 和计划 tick 仍未完成。",
         details: [
-          "已有 BlockUpdate 与光照更新底座，但没有完整邻居更新队列。",
+          "world/generator/core、carvers 和 features_aquatic 已包含水位、含水植被、湖泊、泉水和岩浆相关生成逻辑。",
           "未确认红石粉、中继器、比较器、按钮、压力板、活塞等规则。",
           "作物生长、树叶腐烂、火焰蔓延、冰雪变化等随机 tick 尚未完成。",
         ],
@@ -497,10 +497,10 @@ const zhStages: RoadmapStage[] = [
       {
         title: "WASM 插件基础事件",
         description:
-          "已实现 WASM 插件加载、优先级、事件派发、payload 限制和宿主日志 API，可作为后续扩展机制底座。",
+          "已实现 WASM 插件加载、优先级、事件派发、payload 限制、宿主日志 API，以及挖掘速度和方块掉落的插件查询钩子，可作为后续扩展机制底座。",
         details: [
           "plugins.rs 只加载 .wasm 文件，并按 priority 稳定排序。",
-          "事件包含 Init、PlayerJoin、PlayerLeave、ChunkLoad、ChunkUnload、ConfigReload 和 LanguageChange。",
+          "事件包含 Init、PlayerJoin、PlayerLeave、ChunkLoad、ChunkUnload、ConfigReload、LanguageChange、MiningSpeed 和 BlockDrops。",
           "当前标为完成的是插件底座，不是完整 Bukkit/Forge/Fabric 式事件生态。",
         ],
         done: true,
@@ -541,10 +541,10 @@ const zhStages: RoadmapStage[] = [
       {
         title: "自定义方块与物品",
         description:
-          "未完成。当前仅确认 vanilla 方块和极少量物品交互，未发现自定义 block state、item property、碰撞盒、亮度、硬度、掉落规则或渲染 ID 模型。",
+          "部分底座存在。当前仍以 vanilla 方块和物品为主，但插件已能调整挖掘速度和方块掉落；自定义 block state、item property、碰撞盒、亮度和渲染 ID 模型仍未完成。",
         details: [
           "registry data 底座不等同于可运行的自定义内容系统。",
-          "inventory.rs 当前物品到方块映射非常有限。",
+          "plugins.rs 暴露 MiningSpeed 与 BlockDrops 查询，可作为未来自定义工具和掉落规则的扩展点。",
           "后续需要稳定 ID、保存兼容、交互行为和客户端资源一起设计。",
         ],
         done: false,
@@ -612,7 +612,7 @@ const enStages: RoadmapStage[] = [
   {
     title: "Lobby Server",
     description:
-      "The current server already has the lobby foundation: player entry, world loading, initial Play state, movement sync, basic commands, permissions, resource packs, and configuration data. NPCs, menu entrances, server transfer scheduling, and full lobby interaction are not closed yet.",
+      "The current server already has the lobby foundation: player entry, world loading, initial Play state, movement sync, basic commands, permissions, resource packs, configuration data, NPC/entity display, and a scoreboard sidebar. Menu entrances, transfer scheduling, and full lobby interaction are not closed yet.",
     icon: DoorOpen,
     features: [
       {
@@ -728,10 +728,10 @@ const enStages: RoadmapStage[] = [
       {
         title: "NPC Display and Interaction",
         description:
-          "Not implemented. Current source has online-player broadcasts and spawn-player packets, but no confirmed fixed NPCs, fake-player NPCs, click routing, or NPC behavior configuration.",
+          "Partially implemented. The server can spawn configured NPCs, normal entities, and holograms, and sends their spawn packets when players enter Play. Click routing and NPC behavior are still missing.",
         details: [
-          "players.rs handles real online player join, leave, movement, and spawn broadcasts.",
-          "NPC skin, name, equipment, head rotation, visibility range, and click cooldown are not confirmed.",
+          "entities/manager.rs reads server.entities and supports npc, entity, and hologram entries.",
+          "entities/packets.rs sends PlayerInfo and player-entity spawn packets for NPCs, and AddEntity for normal entities and holograms.",
           "Binding NPCs to menus, announcements, queues, or transfers remains a later lobby goal.",
         ],
         done: false,
@@ -750,10 +750,10 @@ const enStages: RoadmapStage[] = [
       {
         title: "Cross-server Scheduling",
         description:
-          "Not implemented. The current code runs as a Minecraft server, with no confirmed backend server registry, health checks, player transfer, failure rollback, or proxy scheduling.",
+          "Partially implemented. The server can parse BungeeCord and Velocity forwarded login data, but backend registry, health checks, player transfer, and failure rollback are still missing.",
         details: [
-          "server.rs has a TCP listener, max-connection semaphore, and LAN discovery.",
-          "Server registry, target selection, queues, gameplay-based routing, full-server handling, and transfer-failure prompts are not confirmed.",
+          "proxy_forwarding.rs implements BungeeCord forwarded-host parsing and Velocity HMAC verification.",
+          "connection/login.rs accepts forwarded player profiles according to the configured forwarding mode.",
           "Scheduling from lobby to mini-game, survival, or modded servers remains future work.",
         ],
         done: false,
@@ -761,10 +761,10 @@ const enStages: RoadmapStage[] = [
       {
         title: "Lobby Status Broadcast",
         description:
-          "Partially implemented. Status ping, MOTD, join/leave messages, chat, and player-list sync exist; backend status, queues, announcement rotation, BossBar, and scoreboard broadcasts are not closed.",
+          "Partially implemented. Status ping, MOTD, join/leave messages, chat, player-list sync, and a configured sidebar scoreboard exist; backend status, queues, announcement rotation, and BossBar are not closed.",
         details: [
           "connection.rs supports status queries, while players.rs and play.rs handle join/leave and basic chat paths.",
-          "Online-player list and basic message delivery are confirmed, but this is not a complete lobby status center.",
+          "play/scoreboard.rs sends objective, display slot, and score-line packets from server.scoreboard.",
           "Periodic backend counts, maintenance state, queue length, and entrance availability still need implementation.",
         ],
         done: false,
@@ -813,10 +813,10 @@ const enStages: RoadmapStage[] = [
       {
         title: "In-game State Sync",
         description:
-          "Not implemented. Movement, chat, and basic player sync exist, but teams, score, countdown, objective progress, spectating, and win conditions do not.",
+          "Some foundation exists. Movement, chat, basic player sync, and a configured sidebar exist, but teams, countdowns, objective progress, spectating, and win conditions do not.",
         details: [
           "play.rs can synchronize movement and basic chat, but not mini-game rules.",
-          "There is no per-room scoreboard, BossBar, Title, particle, or sound abstraction bound to room state.",
+          "play/scoreboard.rs only supports a global configured sidebar, not per-room scoreboards or dynamic match state.",
           "Win conditions and score events still need a server-authoritative rules layer.",
         ],
         done: false,
@@ -857,10 +857,10 @@ const enStages: RoadmapStage[] = [
       {
         title: "Game Script Boundary",
         description:
-          "A foundation exists, but the mini-game script boundary is not complete. WASM plugins can receive a small event set, which is not enough for full mini-game rules.",
+          "A foundation exists, but the mini-game script boundary is not complete. WASM plugins can now influence mining speed and block drops, which is still not enough for full mini-game rules.",
         details: [
           "plugins.rs supports WASM plugin loading, priority, payload size limits, and a host log API.",
-          "Current events are Init, PlayerJoin, PlayerLeave, ChunkLoad, ChunkUnload, ConfigReload, and LanguageChange.",
+          "Current events are Init, PlayerJoin, PlayerLeave, ChunkLoad, ChunkUnload, ConfigReload, LanguageChange, MiningSpeed, and BlockDrops.",
           "onTick, onDamage, onScore, onBlockInteract, onRoomStart, and onRoomEnd are missing.",
         ],
         done: false,
@@ -868,10 +868,10 @@ const enStages: RoadmapStage[] = [
       {
         title: "Room Entities and Projectiles",
         description:
-          "Not implemented. Dropped items, projectiles, TNT, temporary mobs, and room-owned entity systems are not confirmed.",
+          "Partially implemented. Configured entities, NPCs, holograms, and dropped-item spawn/pickup foundations exist, but projectiles, TNT, temporary mobs, and room-owned entity systems are still missing.",
         details: [
-          "Current players.rs primarily covers online player broadcasts, not a general entity system.",
-          "Entity spawn, movement, collision, hit detection, destruction, explosion limits, and room cleanup are not confirmed.",
+          "entities/manager.rs manages configured entities and dropped items, broadcasting spawn, movement, removal, and pickup packets to visible players.",
+          "Projectile collision, hit detection, explosion limits, mob AI, and room cleanup are not confirmed.",
           "Entity ticks, visibility range, and entity-count budgets need to be tied to rooms later.",
         ],
         done: false,
@@ -892,17 +892,17 @@ const enStages: RoadmapStage[] = [
   {
     title: "Survival Server",
     description:
-      "The current server covers world reads, chunk delivery, lighting, generation, player data, basic movement, chat, permission protection, and a small amount of item/block interaction. Full vanilla survival is still missing entities, containers, crafting, damage, redstone, fluids, weather, dimension transfer, and full persistence semantics.",
+      "The current server covers world reads, chunk delivery, lighting, generation, player data, basic movement, chat, permission protection, block mining, dropped items, basic health/death, and initial recipe-book delivery. Full vanilla survival is still missing containers, complete crafting execution, combat, redstone, runtime fluids, weather, dimension transfer, and full persistence semantics.",
     icon: Tree,
     features: [
       {
         title: "Player Data Persistence",
         description:
-          "Implemented PlayerDataManager with vanilla playerdata, MongoDB, and MySQL backends, saving position, dimension, hotbar/equipment, and Qexed payload.",
+          "Implemented PlayerDataManager with vanilla playerdata, MongoDB, and MySQL backends, saving position, dimension, hotbar/equipment, survival health/food, and Qexed payload.",
         details: [
           "player_data.rs provides PlayerDataManager and vanilla, MongoDB, and MySQL storage backends.",
           "It can read part of vanilla playerdata and write Qexed's own payload.",
-          "Experience, health, hunger, effects, statistics, and full vanilla inventory state are not covered yet.",
+          "Experience, effects, statistics, and full vanilla inventory state are not covered yet.",
         ],
         done: true,
       },
@@ -920,9 +920,9 @@ const enStages: RoadmapStage[] = [
       {
         title: "World Generation and Lighting",
         description:
-          "Implemented a strong generation and lighting foundation: vanilla flat, vanilla noise, biome/structure/vegetation, static/dynamic/fixed lighting, and optional GPU lighting.",
+          "Implemented a strong generation and lighting foundation: vanilla flat, vanilla noise, biome/structure/vegetation, caves, water bodies, surface features, static/dynamic/fixed lighting, and optional GPU lighting.",
         details: [
-          "generator.rs contains extensive generation logic and tests, with generated fallback for missing chunks.",
+          "world/generator is split into terrain, features, carvers, trees, aquatic, and related modules with extensive generation logic and tests.",
           "world/mod.rs supports LightUpdate, static lighting, dynamic lighting, fixed lighting, and fast/ray_trace modes.",
           "This covers generation and display foundations, not every vanilla world mechanic.",
         ],
@@ -953,21 +953,21 @@ const enStages: RoadmapStage[] = [
       {
         title: "Block Break and Place",
         description:
-          "Partially implemented. The server receives UseItemOn/UseItem and can perform limited block placement and BlockUpdate, but full breaking, drops, multi-state blocks, tool hardness, and rollback are missing.",
+          "Partially implemented. The server receives UseItemOn/UseItem and supports basic Survival/Creative mining, tool speed, partial drops, limited block placement, and BlockUpdate. Full block rules are still incomplete.",
         details: [
-          "inventory.rs maintains held slot, creative slot, pick block, and a basic stone item to stone block mapping.",
-          "world/mod.rs has placed_blocks overlay and BlockUpdate for local block changes.",
-          "Doors, beds, slabs, stairs, waterlogged blocks, snow layers, vines, drops, and neighbor updates are not fully implemented.",
+          "play/mining.rs calculates basic break duration and supports some tools, efficiency, fortune, silk touch, and plugin mining-speed modifiers.",
+          "play.rs handles start/finish destroy, block rollback, paired two-block clearing, dropped-item spawning, and local BlockUpdate.",
+          "Doors, beds, slabs, stairs, waterlogged blocks, snow layers, vines, complete loot tables, and neighbor updates are not fully implemented.",
         ],
         done: false,
       },
       {
         title: "Inventory and Items",
         description:
-          "Partially implemented. Hotbar, equipment, creative slot, pick block, and held slot exist, but full inventory windows, containers, drop/pickup, durability, enchantments, and transaction rollback are missing.",
+          "Partially implemented. Hotbar, equipment, creative slot, pick block, held slot, death drops, and nearby dropped-item pickup exist, but full inventory windows, containers, durability, enchantment effects, and transaction rollback are missing.",
         details: [
-          "inventory.rs handles hotbar/equipment, SetCreativeModeSlot, PickItemFromBlock, and held slot.",
-          "player_data.rs can persist hotbar/equipment.",
+          "inventory.rs handles hotbar/equipment, SetCreativeModeSlot, PickItemFromBlock, held slot, and droppable item draining.",
+          "entities/manager.rs and play/drops.rs support dropped-item spawn, pickup reach checks, and inventory sync after pickup.",
           "Chests, furnaces, crafting tables, anvils, drag actions, hotbar swaps, and server transaction confirmation are not implemented.",
         ],
         done: false,
@@ -986,10 +986,10 @@ const enStages: RoadmapStage[] = [
       {
         title: "Entity System",
         description:
-          "Not implemented. A general dropped item, mob, projectile, riding, entity persistence, and tracking-range synchronization system is not confirmed.",
+          "Partially implemented. Configured entities, NPCs, holograms, and dropped-item spawn/move/remove/pickup foundations exist, but mobs, projectiles, riding, entity persistence, and complete tracking-range synchronization are still missing.",
         details: [
-          "players.rs mainly handles online-player entity broadcasts.",
-          "Dropped items, mobs, projectiles, vehicles, and their lifecycles are not confirmed.",
+          "entities/manager.rs manages configured entities and dropped items; entities/packets.rs builds AddEntity, PlayerInfo, RemoveEntities, and TakeItemEntity packets.",
+          "Dropped items can be produced by death and mining, then collected into the player's inventory when reachable.",
           "Entities must later cooperate with chunk load/unload, AI, damage, drops, and saving.",
         ],
         done: false,
@@ -997,10 +997,10 @@ const enStages: RoadmapStage[] = [
       {
         title: "Crafting and Furnace",
         description:
-          "Not implemented. Recipe loading, crafting table behavior, furnace fuel, smelting progress, experience output, and recipe-book sync are not confirmed.",
+          "Partially implemented. The initial recipe book and a small set of basic recipes are sent to the client, but server-side crafting execution, crafting-table windows, furnace fuel, smelting progress, and experience output are still missing.",
         details: [
-          "registry_sync.rs provides registry and tag foundations, not a recipe system.",
-          "Shaped/shapeless recipes, special recipes, and data-driven recipe loading are not confirmed.",
+          "play/recipes.rs sends UpdateRecipes, RecipeBookSettings, and RecipeBookAdd, including basic plank, stick, crafting table, and slab displays.",
+          "This is not a complete data-driven recipe loader, and server-side PlaceRecipe crafting transactions are not confirmed.",
           "Furnace state persistence across disconnects and chunk unloads still needs implementation.",
         ],
         done: false,
@@ -1008,20 +1008,20 @@ const enStages: RoadmapStage[] = [
       {
         title: "Damage, Health, and Death",
         description:
-          "Not implemented. Play initialization sends Health, but attacks, fall damage, hunger, fire, drowning, void damage, death drops, and respawn flow are not confirmed.",
+          "Partially implemented. Health, food/saturation, fall damage, void damage, starvation damage, natural regen, death messages, death drops, and respawn flow exist, but combat and most environmental damage are still missing.",
         details: [
-          "play.rs sends initial Health in the Play setup.",
-          "Damage sources, armor/enchantment calculation, knockback, invulnerability frames, death messages, and statistics are not confirmed.",
-          "Beds, respawn anchors, experience drops, and post-death state restoration are missing.",
+          "play/survival.rs maintains SurvivalState and handles fall, outOfWorld, starvation, natural regen, and respawn defaults.",
+          "play.rs broadcasts death messages, drops droppable items on death, and responds to ClientCommand respawn requests.",
+          "Attacks, armor/enchantment calculation, knockback, invulnerability frames, fire, drowning, experience drops, beds, and respawn anchors are still missing.",
         ],
         done: false,
       },
       {
         title: "Fluids, Redstone, and Block Ticks",
         description:
-          "Not implemented. The current world is closer to static block display plus local block updates; water/lava flow, redstone updates, random ticks, and scheduled ticks are not complete.",
+          "Partially implemented. World generation can create static water/lava, flooded caves, and aquatic vegetation, but runtime water/lava flow, redstone updates, random ticks, and scheduled ticks are not complete.",
         details: [
-          "BlockUpdate and lighting foundations exist, but there is no confirmed full neighbor-update queue.",
+          "world/generator/core, carvers, and features_aquatic contain water-height, aquatic vegetation, lake, spring, and lava generation logic.",
           "Redstone dust, repeaters, comparators, buttons, pressure plates, and pistons are not confirmed.",
           "Crop growth, leaf decay, fire spread, ice/snow changes, and similar random ticks are not implemented.",
         ],
@@ -1071,10 +1071,10 @@ const enStages: RoadmapStage[] = [
       {
         title: "WASM Plugin Base Events",
         description:
-          "Implemented WASM plugin loading, priority, event dispatch, payload limits, and host logging API as a foundation for later extensions.",
+          "Implemented WASM plugin loading, priority, event dispatch, payload limits, host logging, plus mining-speed and block-drop query hooks as a foundation for later extensions.",
         details: [
           "plugins.rs only loads .wasm files and sorts them by priority.",
-          "Events include Init, PlayerJoin, PlayerLeave, ChunkLoad, ChunkUnload, ConfigReload, and LanguageChange.",
+          "Events include Init, PlayerJoin, PlayerLeave, ChunkLoad, ChunkUnload, ConfigReload, LanguageChange, MiningSpeed, and BlockDrops.",
           "Completed here means the plugin foundation, not a complete Bukkit/Forge/Fabric-style event ecosystem.",
         ],
         done: true,
@@ -1115,10 +1115,10 @@ const enStages: RoadmapStage[] = [
       {
         title: "Custom Blocks and Items",
         description:
-          "Not implemented. Only vanilla blocks and very limited item interaction are confirmed; custom block states, item properties, collision boxes, light, hardness, drops, and render IDs are not.",
+          "A foundation exists. The runtime still mostly handles vanilla blocks and items, but plugins can adjust mining speed and block drops. Custom block states, item properties, collision boxes, light, and render IDs are still missing.",
         details: [
           "Registry data foundations are not the same as a runtime custom-content system.",
-          "inventory.rs currently has a very limited item-to-block mapping.",
+          "plugins.rs exposes MiningSpeed and BlockDrops queries, which can become extension points for custom tools and drop rules.",
           "Stable IDs, save compatibility, interaction behavior, and client resources need to be designed together.",
         ],
         done: false,
@@ -1185,14 +1185,14 @@ const enStages: RoadmapStage[] = [
 const roadmapContent: Record<DocsLocale, RoadmapPage> = {
   "zh-CN": {
     title: "阶段目标",
-    copy: "功能完成状态依据 qexed/Qexed@85c8fdba70c55de7bd7ef44345fd913279aad8d7 的服务端源码校准。实线表示源码中已闭环，虚线表示未完成或仅部分实现。",
+    copy: "功能完成状态依据 qexed/Qexed@c5b8c2d86c1fc33bed49e70088bef16b32e303d8 的服务端源码校准。实线表示源码中已闭环，虚线表示未完成或仅部分实现。",
     doneLabel: "已完成",
     pendingLabel: "未完成 / 部分实现",
     stages: zhStages,
   },
   en: {
     title: "Milestones",
-    copy: "Feature status is calibrated against server source qexed/Qexed@85c8fdba70c55de7bd7ef44345fd913279aad8d7. Solid cards are closed in source; dashed cards are incomplete or partial.",
+    copy: "Feature status is calibrated against server source qexed/Qexed@c5b8c2d86c1fc33bed49e70088bef16b32e303d8. Solid cards are closed in source; dashed cards are incomplete or partial.",
     doneLabel: "Done",
     pendingLabel: "Incomplete / Partial",
     stages: enStages,
