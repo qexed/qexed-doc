@@ -29,7 +29,6 @@ jobs:
     runs-on: ubuntu-latest
     env:
       DOCS_DIR: app/docs/config
-      GENERATED_DIR: ${{ runner.temp }}/qexed-config-docs
       QEXED_REPOSITORY: ${{ github.event.client_payload.repository || github.event.inputs.qexed_repository || 'qexed/qexed' }}
       QEXED_REF: ${{ github.event.client_payload.ref || github.event.inputs.qexed_ref || 'v4' }}
       QEXED_SHA: ${{ github.event.client_payload.sha || '' }}
@@ -82,27 +81,30 @@ jobs:
 
       - name: Build generator
         shell: bash
-        working-directory: ${{ runner.temp }}/qexed
-        run: cargo build --release -p qexed_config --bin qexed_config_to_mdx
+        run: |
+          set -euo pipefail
+          cd "${RUNNER_TEMP}/qexed"
+          cargo build --release -p qexed_config --bin qexed_config_to_mdx
 
       - name: Generate config docs
         shell: bash
-        working-directory: ${{ runner.temp }}/qexed
         run: |
           set -euo pipefail
 
-          rm -rf "${GENERATED_DIR}"
+          cd "${RUNNER_TEMP}/qexed"
+          generated_dir="${RUNNER_TEMP}/qexed-config-docs"
+          rm -rf "${generated_dir}"
           ./target/release/qexed_config_to_mdx \
-            --out "${GENERATED_DIR}" \
+            --out "${generated_dir}" \
             --lang zh-CN \
             --lang en \
             --format next-app
 
           shopt -s nullglob
-          candidates=("${GENERATED_DIR}"/*/next-app/app/docs/config)
+          candidates=("${generated_dir}"/*/next-app/app/docs/config)
           if [ "${#candidates[@]}" -ne 1 ]; then
-            echo "Expected one generated Next.js app docs directory under ${GENERATED_DIR}." >&2
-            find "${GENERATED_DIR}" -maxdepth 5 -type f | sort >&2
+            echo "Expected one generated Next.js app docs directory under ${generated_dir}." >&2
+            find "${generated_dir}" -maxdepth 5 -type f | sort >&2
             exit 1
           fi
           generated_docs_dir="${candidates[0]}"
