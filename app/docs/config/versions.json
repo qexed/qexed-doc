@@ -4,11 +4,11 @@
   "dev": [
     {
       "channel": "dev",
-      "id": "local-qexed-doc-pr",
-      "label": "local-qexed-doc-pr",
-      "sourceRef": "local",
-      "sourceSha": "1770feea418f56855e0807b5d135455af62bd52a",
-      "title": "Local preview from qexed_doc_pr"
+      "id": "6d2728660d70",
+      "label": "6d2728660d70",
+      "sourceRef": "v4",
+      "sourceSha": "6d2728660d70a8cc20d304a7bdcf2895388704e7",
+      "title": "优化了区块生成性能"
     },
     {
       "channel": "dev",
