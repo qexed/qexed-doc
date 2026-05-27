@@ -9,18 +9,18 @@ import Footer from "./components/Footer";
 export const metadata: Metadata = {
   metadataBase: new URL("https://doc.qexed.com"),
   title: {
-    default: "Qexed 官方网站",
-    template: "%s | Qexed 官方网站",
+    default: "一个普通的日志-Qexed 官方网站",
+    template: "%s | 一个普通的日志-Qexed 官方网站",
   },
-  description: "Qexed 官方网站，提供基于 Rust 的 Minecraft Java Edition 服务端项目文档。",
+  description: "一个普通的日志-Qexed 官方网站，提供基于 Rust 的 Minecraft Java Edition 服务端项目文档。",
   alternates: {
     canonical: "https://doc.qexed.com",
   },
   openGraph: {
-    title: "Qexed 官方网站",
+    title: "一个普通的日志-Qexed 官方网站",
     description: "基于 Rust 的 Minecraft Java Edition 服务端项目文档。",
     url: "https://doc.qexed.com",
-    siteName: "Qexed 官方网站",
+    siteName: "一个普通的日志-Qexed 官方网站",
     locale: "zh_CN",
     type: "website",
   },

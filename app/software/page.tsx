@@ -22,7 +22,7 @@ export default function SoftwarePage() {
       <header className="mb-5">
         <h1 className="fw-bold">Qexed 项目</h1>
         <p className="text-secondary fs-5 mb-0">
-          这里仅展示 Qexed 官方项目。
+          这里仅展示 一个普通的日志-Qexed 官方项目。
         </p>
       </header>
 

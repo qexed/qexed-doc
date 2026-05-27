@@ -15,7 +15,7 @@ export default function Footer() {
       <div className="container d-flex flex-column gap-3">
         <div className="d-flex flex-column flex-lg-row justify-content-between gap-3">
           <div>
-            <strong>{locale === "en" ? "Qexed Official Site" : "Qexed 官方网站"}</strong>
+            <strong>{locale === "en" ? "一个普通的日志-Qexed Official Site" : "一个普通的日志-Qexed 官方网站"}</strong>
             <div className="text-secondary small mt-1">
               {locale === "en"
                 ? "Official documentation for the Rust-based Minecraft Java Edition server project."
