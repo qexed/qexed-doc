@@ -4,6 +4,14 @@
   "dev": [
     {
       "channel": "dev",
+      "id": "6d2728660d70",
+      "label": "6d2728660d70",
+      "sourceRef": "v4",
+      "sourceSha": "6d2728660d70a8cc20d304a7bdcf2895388704e7",
+      "title": "优化了区块生成性能"
+    },
+    {
+      "channel": "dev",
       "id": "1770feea418f",
       "label": "1770feea418f",
       "sourceRef": "v4",
