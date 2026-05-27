@@ -50,7 +50,9 @@ export const DOCS_NAVIGATION: Record<DocsLocale, Array<{ title: string; href: st
   "zh-CN": [
     { title: "概览", href: "/docs" },
     { title: "安装与构建", href: "/docs/install" },
+    { title: "AutoDoc文档系统",href:"/docs/autodoc"},
     { title: "配置说明", href: getDocsConfigHref("zh-CN") },
+    
   ],
   en: [
     { title: "Overview", href: "/docs/en" },

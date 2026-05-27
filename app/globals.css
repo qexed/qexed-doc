@@ -515,38 +515,37 @@ a {
   padding: 2px 5px;
 }
 
-.docs-table-wrapper {
-  overflow-x: auto;
+.docs-ant-table-wrapper {
   margin: 20px 0 32px;
 }
 
-.docs-article table {
-  width: 100%;
-  min-width: 960px;
-  border-collapse: collapse;
-  font-size: 15px;
+.docs-ant-table-wrapper .ant-table {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  overflow: hidden;
   background: #fff;
 }
 
-.docs-article th,
-.docs-article td {
-  border: 1px solid var(--line);
-  padding: 12px 14px;
-  vertical-align: top;
-}
-
-.docs-article th {
+.docs-ant-table-wrapper .ant-table-thead > tr > th {
   background: #f4f1e8;
+  color: #1f1f1d;
   font-weight: 700;
   white-space: nowrap;
 }
 
-.docs-article td code,
-.docs-article th code {
+.docs-ant-table-wrapper .ant-table-tbody > tr > td {
+  vertical-align: top;
+}
+
+.docs-ant-table-wrapper .ant-table-tbody > tr:hover > td {
+  background: #faf8f1;
+}
+
+.docs-ant-table-wrapper code {
   white-space: nowrap;
 }
 
-.docs-article table p {
+.docs-ant-table-wrapper p {
   margin-bottom: 0;
 }
 

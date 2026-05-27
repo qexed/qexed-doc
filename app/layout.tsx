@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import "antd/dist/reset.css";
 import "bootstrap/dist/css/bootstrap.min.css";
 import "highlight.js/styles/vs2015.css";
 import "./globals.css";

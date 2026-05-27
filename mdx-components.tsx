@@ -1,4 +1,4 @@
-import { Children, cloneElement, isValidElement, type HTMLAttributes, type ReactElement, type ReactNode } from "react";
+import { Children, isValidElement, type HTMLAttributes, type ReactElement, type ReactNode } from "react";
 import type { MDXComponents } from "mdx/types";
 import hljs from "highlight.js/lib/core";
 import bash from "highlight.js/lib/languages/bash";
@@ -11,36 +11,7 @@ import shell from "highlight.js/lib/languages/shell";
 import typescript from "highlight.js/lib/languages/typescript";
 import xml from "highlight.js/lib/languages/xml";
 import yaml from "highlight.js/lib/languages/yaml";
-
-function stripTableWhitespace(nodes: ReactNode): ReactNode[] {
-  const items = Children.toArray(nodes) as ReactNode[];
-  const cleaned: ReactNode[] = [];
-
-  for (const node of items) {
-    if (typeof node === "string") {
-      if (node.trim().length > 0) {
-        cleaned.push(node);
-      }
-
-      continue;
-    }
-
-    if (typeof node === "number" || typeof node === "bigint") {
-      cleaned.push(node);
-      continue;
-    }
-
-    if (isValidElement(node)) {
-      const element = node as ReactElement<{ children?: ReactNode }>;
-      cleaned.push(cloneElement(element, undefined, stripTableWhitespace(element.props.children)));
-      continue;
-    }
-
-    cleaned.push(node);
-  }
-
-  return cleaned;
-}
+import { MdxAntdTable } from "./app/components/MdxAntdTable";
 
 hljs.registerLanguage("bash", bash);
 hljs.registerLanguage("ini", ini);
@@ -116,11 +87,7 @@ function Pre(props: HTMLAttributes<HTMLPreElement>) {
 
 const components: MDXComponents = {
   pre: Pre,
-  table: ({ children, ...props }) => (
-    <div className="docs-table-wrapper">
-      <table {...props}>{stripTableWhitespace(children)}</table>
-    </div>
-  ),
+  table: ({ children }) => <MdxAntdTable>{children}</MdxAntdTable>,
 };
 
 export function useMDXComponents(): MDXComponents {
