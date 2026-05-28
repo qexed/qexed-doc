@@ -4,12 +4,21 @@
   "dev": [
     {
       "channel": "dev",
+      "id": "55173f1a5d15",
+      "label": "55173f1a5d15",
+      "sourceRef": "v4",
+      "sourceSha": "55173f1a5d15457782e36d107cd880088f99b451",
+      "title": "Docker Cross 构建支持"
+    },
+    {
+      "channel": "dev",
       "id": "3e2bd11f6a66",
       "label": "3e2bd11f6a66",
       "sourceRef": "v4",
       "sourceSha": "3e2bd11f6a668d030499ae16b7f2ee27607d26cd",
       "title": "SDK的Npc Api 修复玩家左右键失效Bug,同时移除json的sdk 例子"
-    },{
+    },
+    {
       "channel": "dev",
       "id": "47791c57635b",
       "label": "47791c57635b",
