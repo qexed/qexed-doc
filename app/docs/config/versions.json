@@ -4,6 +4,13 @@
   "dev": [
     {
       "channel": "dev",
+      "id": "3e2bd11f6a66",
+      "label": "3e2bd11f6a66",
+      "sourceRef": "v4",
+      "sourceSha": "3e2bd11f6a668d030499ae16b7f2ee27607d26cd",
+      "title": "SDK的Npc Api 修复玩家左右键失效Bug,同时移除json的sdk 例子"
+    },{
+      "channel": "dev",
       "id": "47791c57635b",
       "label": "47791c57635b",
       "sourceRef": "v4",
