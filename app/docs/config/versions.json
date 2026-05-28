@@ -4,6 +4,14 @@
   "dev": [
     {
       "channel": "dev",
+      "id": "d14df6e213ae",
+      "label": "d14df6e213ae",
+      "sourceRef": "v4",
+      "sourceSha": "d14df6e213ae5ee4fb70f2fc21f9b748d896d2ab",
+      "title": "Merge branch 'v4' of github.com:qexed/Qexed into v4"
+    },
+    {
+      "channel": "dev",
       "id": "5387bec02763",
       "label": "5387bec02763",
       "sourceRef": "v4",
