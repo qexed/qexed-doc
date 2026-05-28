@@ -8,7 +8,15 @@
       "label": "47791c57635b",
       "sourceRef": "v4",
       "sourceSha": "47791c57635b3489528d52cad79132bd734fde24",
-      "title": "新增指令占位"
+      "title": "新增指令占位",
+    },
+    {
+      "channel": "dev",
+      "id": "d14df6e213ae",
+      "label": "d14df6e213ae",
+      "sourceRef": "v4",
+      "sourceSha": "d14df6e213ae5ee4fb70f2fc21f9b748d896d2ab",
+      "title": "Merge branch 'v4' of github.com:qexed/Qexed into v4"
     },
     {
       "channel": "dev",
