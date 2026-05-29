@@ -12,6 +12,14 @@
     },
     {
       "channel": "dev",
+      "id": "04c4bd8fbd93",
+      "label": "04c4bd8fbd93",
+      "sourceRef": "v4",
+      "sourceSha": "04c4bd8fbd93f14caaf2102bb9763acec4126451",
+      "title": "菜单事件支持(物品bug还在修)"
+    },
+    {
+      "channel": "dev",
       "id": "55173f1a5d15",
       "label": "55173f1a5d15",
       "sourceRef": "v4",
