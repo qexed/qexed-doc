@@ -4,6 +4,14 @@
   "dev": [
     {
       "channel": "dev",
+      "id": "4018875ddd2b",
+      "label": "4018875ddd2b",
+      "sourceRef": "v4",
+      "sourceSha": "4018875ddd2b12c3d26edb46b6bfb216c83e30e7",
+      "title": "区块加载移动优化，延迟加载，减少io"
+    },
+    {
+      "channel": "dev",
       "id": "d71a7c6e2f4c",
       "label": "d71a7c6e2f4c",
       "sourceRef": "v4",
