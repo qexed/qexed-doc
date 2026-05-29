@@ -4,6 +4,14 @@
   "dev": [
     {
       "channel": "dev",
+      "id": "d71a7c6e2f4c",
+      "label": "d71a7c6e2f4c",
+      "sourceRef": "v4",
+      "sourceSha": "d71a7c6e2f4ccc77084271e241e4df57fb03e382",
+      "title": "修复物品栏其他物品放置在菜单物品上复制菜单物品的bug"
+    },
+    {
+      "channel": "dev",
       "id": "f57af391ad79",
       "label": "f57af391ad79",
       "sourceRef": "v4",
