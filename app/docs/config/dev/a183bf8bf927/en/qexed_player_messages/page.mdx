@@ -1,0 +1,220 @@
+import {
+  ConfigComplexDetails,
+  ConfigDocEditor,
+  ConfigDocProvider,
+  ConfigFieldTable,
+} from "../../ConfigDocClient";
+
+export const configFields = [
+  {
+    "path": "player_messages",
+    "description": "Player join and leave announcement settings",
+    "value_type": "object",
+    "default_value": "enable = true\njoin = \"{player} joined the server\"\nleave = \"{player} left the server\"",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "player_messages.enable",
+    "description": "Enable player join and leave announcements",
+    "value_type": "boolean",
+    "default_value": "true",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "player_messages.join",
+    "description": "Join announcement template. Use {player} as the player name placeholder.",
+    "value_type": "string",
+    "default_value": "\"{player} joined the server\"",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "player_messages.leave",
+    "description": "Leave announcement template. Use {player} as the player name placeholder.",
+    "value_type": "string",
+    "default_value": "\"{player} left the server\"",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  }
+];
+
+export const configDocs = [
+  {
+    "name": "qexed",
+    "configPath": "config/qexed.toml",
+    "route": "qexed",
+    "description": "qexed.toml: Qexed main configuration. Keeps global switches and points to qexed.d module files."
+  },
+  {
+    "name": "qexed_plugin_download",
+    "configPath": "config/qexed.d/plugin_download.toml",
+    "route": "qexed_plugin_download",
+    "description": "plugin_download.toml: plugin download source and authentication settings."
+  },
+  {
+    "name": "qexed_server",
+    "configPath": "config/qexed.d/server.toml",
+    "route": "qexed_server",
+    "description": "server.toml: core server runtime, network, proxy, rate-limit, MOTD, and favicon settings."
+  },
+  {
+    "name": "qexed_content_filter",
+    "configPath": "config/qexed.d/content_filter.toml",
+    "route": "qexed_content_filter",
+    "description": "content_filter.toml: chat content filter engine, word list, and external API settings."
+  },
+  {
+    "name": "qexed_entities",
+    "configPath": "config/qexed.d/entities.toml",
+    "route": "qexed_entities",
+    "description": "entities.toml: static entity, NPC, and hologram configuration."
+  },
+  {
+    "name": "qexed_entity_rendering",
+    "configPath": "config/qexed.d/entity_rendering.toml",
+    "route": "qexed_entity_rendering",
+    "description": "entity_rendering.toml: per-viewer entity render distance and entity stacking settings."
+  },
+  {
+    "name": "qexed_lan_discovery",
+    "configPath": "config/qexed.d/lan_discovery.toml",
+    "route": "qexed_lan_discovery",
+    "description": "lan_discovery.toml: Minecraft LAN discovery broadcast settings."
+  },
+  {
+    "name": "qexed_lobby",
+    "configPath": "config/qexed.d/lobby.toml",
+    "route": "qexed_lobby",
+    "description": "lobby.toml: lobby mode, backend selector, navigator item, broadcasts, and boss bar settings."
+  },
+  {
+    "name": "qexed_menus",
+    "configPath": "config/qexed.d/menus.toml",
+    "route": "qexed_menus",
+    "description": "menus.toml: inventory hotbar and chest menu definitions."
+  },
+  {
+    "name": "qexed_permissions",
+    "configPath": "config/qexed.d/permissions.toml",
+    "route": "qexed_permissions",
+    "description": "permissions.toml: local or LuckPerms permission backend settings."
+  },
+  {
+    "name": "qexed_placeholders",
+    "configPath": "config/qexed.d/placeholders.toml",
+    "route": "qexed_placeholders",
+    "description": "placeholders.toml: text placeholder formatting settings."
+  },
+  {
+    "name": "qexed_player_audit",
+    "configPath": "config/qexed.d/player_audit.toml",
+    "route": "qexed_player_audit",
+    "description": "player_audit.toml: player action audit switches and storage settings."
+  },
+  {
+    "name": "qexed_player_data",
+    "configPath": "config/qexed.d/player_data.toml",
+    "route": "qexed_player_data",
+    "description": "player_data.toml: player data persistence engine and database connection settings."
+  },
+  {
+    "name": "qexed_player_messages",
+    "configPath": "config/qexed.d/player_messages.toml",
+    "route": "qexed_player_messages",
+    "description": "player_messages.toml: player join and leave announcement templates."
+  },
+  {
+    "name": "qexed_resource_pack",
+    "configPath": "config/qexed.d/resource_pack.toml",
+    "route": "qexed_resource_pack",
+    "description": "resource_pack.toml: server resource pack delivery and object storage settings."
+  },
+  {
+    "name": "qexed_scoreboard",
+    "configPath": "config/qexed.d/scoreboard.toml",
+    "route": "qexed_scoreboard",
+    "description": "scoreboard.toml: sidebar scoreboard objective, title, and line settings."
+  },
+  {
+    "name": "world",
+    "configPath": "config/world.toml",
+    "route": "world",
+    "description": "world.toml: world save, generator, spawn, lighting, and GPU calculation settings."
+  },
+  {
+    "name": "qexed_warden",
+    "configPath": "config/qexed_warden.toml",
+    "route": "qexed_warden",
+    "description": "qexed_warden.toml: configuration file."
+  },
+  {
+    "name": "qexed_ip_connect_speed_test",
+    "configPath": "config/qexed_ip_connect_speed_test.toml",
+    "route": "qexed_ip_connect_speed_test",
+    "description": "qexed_ip_connect_speed_test.toml: configuration file."
+  }
+];
+
+export const configLabels = {
+  "clear": "Clear",
+  "complexDetails": "Complex Type Details",
+  "copied": "Copied",
+  "copy": "Copy",
+  "currentValue": "Current",
+  "danger": "Danger",
+  "defaultValue": "Default",
+  "deprecated": "Deprecated",
+  "description": "Description",
+  "detailsLink": "See #{path}",
+  "editorSubtitle": "Paste or upload a config file. Matching fields update in the table.",
+  "editorTitle": "TOML preview",
+  "fieldUnit": "fields",
+  "fileLabel": "TOML",
+  "matchedFields": "matched fields",
+  "migration": "Migration",
+  "missing": "Not provided",
+  "none": "None",
+  "notLoaded": "Paste or upload TOML to preview current values.",
+  "notice": "Notice",
+  "parseError": "TOML parse error",
+  "parseOk": "TOML parsed",
+  "pastePlaceholder": "Paste TOML here...",
+  "path": "Path",
+  "pendingDeprecated": "Pending deprecated",
+  "upload": "Upload TOML",
+  "valueType": "Type",
+  "viewDetails": "View details",
+  "warning": "Warning"
+};
+
+# qexed_player_messages
+
+- Commit: `a183bf8bf92742c391c1925ed7856e4cebd5cb02`
+- Language: `en`
+- Config file: `config/qexed.d/player_messages.toml`
+- Field count: `4`
+- Description: player_messages.toml: player join and leave announcement templates.
+
+<ConfigDocProvider appName="qexed_player_messages" configPath="config/qexed.d/player_messages.toml" configDocs={configDocs} commit="a183bf8bf92742c391c1925ed7856e4cebd5cb02" lang="en" fields={configFields} labels={configLabels}>
+
+<ConfigDocEditor />
+
+<ConfigFieldTable />
+
+<ConfigComplexDetails />
+
+</ConfigDocProvider>

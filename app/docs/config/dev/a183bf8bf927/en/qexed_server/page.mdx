@@ -1,0 +1,385 @@
+import {
+  ConfigComplexDetails,
+  ConfigDocEditor,
+  ConfigDocProvider,
+  ConfigFieldTable,
+} from "../../ConfigDocClient";
+
+export const configFields = [
+  {
+    "path": "server",
+    "description": "Server settings",
+    "value_type": "object",
+    "default_value": "code_of_conduct = false\ndisplay_players = true\nfavicon = \"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAACXBIWXMAAA9hAAAPYQGoP6dpAAACtklEQVR42u2ay0rDQBSGJ2EQCipqERU3SkFQQUERRJSCuHDrQvcu3Powbn0DH6IIohQKIi26ELRF8FLxAlbsyksTmTC2yVwyk3ZizmySkjaT/zvnP5mT1PpuDJTgYaOEDwAAAAAAAAAAAAAAAAAAAAAAAABI5MAyX7YsS3lC07pvLCs+jAAd4DpqARXxia8BpsOzk5r6QgB0iTfZOnbU0TO9bthRCIhT0cRRpX4U4v2yUnUezJokrA10iReZX7XWYN0CdNUO0Wj7BUzm+rGJvpSJKn2c/M7ZikKQArC/1RqVnYPvjon3gyELwWp+N+j3QyJ8cHYNTU30uPuvz1V3W8yd/IHAmph3UToLqOi5uAAc8dnNDU/0eeW95SSf10UPQlgAQZEPC0U0kzAv5R3xtPDFhRQaHc+4+7flK1R5SqHba30W0HUHoe2gVAOIeFo4EZ8v1Bt7dTSzuuTCCqoHKqmvAoRAYM2PWdF3PH9eeQwUvzyf8WpB6cZiimve6rrdqmYMcylMCh6d8seFO088GbkiZkaB5ftOd4yYl/601x/KvylPxBN7DPUidC+Yjn4FTtQqYazBswETgCNueHygIR41xL94wi8ua2gk/eEer771ofvTI7SX/wrl7043Tszb4O6ijda3s6746bFu1J8e8rLCEX92WHL3afG8KDdHsB0AWHNw1wEOhJG5FTQ52uV+fqk9+grnpTHP68YCIBDoEZTuMguhZiBGA5CdTHYl2I5nCEHnhldj/1mcyBrDCABBdaEd/YUdx6jpPI8xAHQWQJl+w6gMoK0QNhNkmy3jLCCyihRprCJ5JqialrINjEhEVd8VYNPEs+4MUSynjXwsLmMJ7W+GTIh+OxsmOy7iY7cUjoN4aIaiAhCX6AcWQdX1eJz+TYbjfPFQAwAAAAAAAAAAAACl8QOub9TOwLTmGwAAAABJRU5ErkJggg==\"\nip = \"0.0.0.0:25565\"\nlog_level = \"info\"\nmax_player = -1\nmax_port_connections = 65535\nmojang_cache_path = \"cache/mojang\"\nmotd = [\"Welcome to Qexed\", \"MC server based on Rust\"]\nnetwork_compression_threshold = 256\nonline = false\nonline_mode = true\nproxy = false\nproxy_protocol = \"QTunnel\"\nproxy_server_id = \"\"\nproxy_token = \"X5DKfZZD-QN4VxK47JuLa\"\nrate_limit_max_attempts = 6\nrate_limit_window_secs = 60\n\n[content_filter]\napi_token = \"\"\napi_url = \"\"\nblock_message = \"Your message was blocked by the server content filter.\"\nenable = false\nengine = \"fixed\"\nknowledge_path = \"\"\nreplacement = \"***\"\nwords = []\n\n[entities]\ndimension = \"minecraft:overworld\"\nenable = false\n\n[entity_rendering]\ndefault_distance = 64.0\nhologram_distance = 64.0\nitem_distance = 32.0\nnpc_distance = 64.0\nplayer_distance = 64.0\nstack_radius = 4.0\nstack_threshold = 20\n\n[lan_discovery]\nenable = true\ninterval_ms = 1500\n\n[lobby]\nenable = false\nmenu_rows = 3\nmenu_title = \"Server Selector\"\nprotect_world = true\n\n[lobby.boss_bar]\ncolor = \"green\"\ncreate_world_fog = false\ndarken_screen = false\nenable = false\noverlay = \"progress\"\nplay_music = false\ntitle = \"Welcome to Qexed\"\n\n[lobby.broadcast]\nenable = false\ninterval_secs = 60\n\n[lobby.health_check]\ninterval_secs = 15\ntimeout_ms = 600\n\n[lobby.navigator]\nenable = true\nitem = \"minecraft:compass\"\nname = \"Server Selector\"\nslot = 4\n\n[menus]\nenable = false\nfixed_slots_only = true\nreset_inventory_on_join = false\n\n[permissions]\nallow_by_default = true\ndefault_group = \"default\"\ndenied_message = \"You do not have permission to use this command.\"\nengine = \"local\"\nlocal_path = \"config/qexed_permissions.toml\"\nserver = \"global\"\ntable_prefix = \"luckperms_\"\nworld = \"global\"\n\n[permissions.mysql]\ncharset = \"utf8mb4\"\nconnection_timeout = \"30s\"\ndatabase = \"minecraft\"\nidle_timeout = \"5m\"\nip = \"127.0.0.1\"\noptions = []\npassword = \"aSgEkNSWtkF4yY3Ca2IJi\"\npool_max_size = 10\npool_min_idle = 2\nport = 3306\nuse_ssl = false\nusername = \"luckperms\"\n\n[placeholders]\nenable = true\n\n[player_audit]\nenable = false\nfile_path = \"logs/player_audit.log\"\nstorage = \"file\"\n\n[player_audit.events]\nblock_break = true\nblock_place = true\ncommand = true\nitem_switch = true\n\n[player_data]\ncollection = \"players\"\nenable = true\nengine = \"vanilla\"\ntable = \"qexed_players\"\n\n[player_data.mongodb]\napp_name = \"qexed\"\nauth_source = \"admin\"\nconnect_timeout = \"10s\"\ndatabase = \"qexed\"\nhost = \"127.0.0.1\"\nmax_idle_time = \"1m\"\nmax_pool_size = 100\nmin_pool_size = 0\npassword = \"Vvs-vv4_bL24aFd6iQfKn\"\nport = 27017\nsocket_timeout = \"5s\"\nuse_tls = false\nusername = \"qexed\"\n\n[player_data.mysql]\ncharset = \"utf8mb4\"\nconnection_timeout = \"30s\"\ndatabase = \"qexed\"\nidle_timeout = \"5m\"\nip = \"127.0.0.1\"\noptions = []\npassword = \"116BFlH9pdmkKizJHEFDQ\"\npool_max_size = 10\npool_min_idle = 2\nport = 3306\nuse_ssl = false\nusername = \"qexed\"\n\n[player_messages]\nenable = true\njoin = \"{player} joined the server\"\nleave = \"{player} left the server\"\n\n[resource_pack]\ndisconnect_message = \"This server requires its resource pack.\"\ndownload_bind = \"0.0.0.0:25566\"\ndownload_host = \"\"\nenable = false\nhash = \"\"\nid = \"11111111-2222-3333-4444-555555555555\"\npath = \"resourcepacks/server.zip\"\nprompt = \"\"\nrequired = false\nsource = \"url\"\nurl = \"\"\n\n[resource_pack.object_storage]\nbucket = \"\"\nendpoint = \"\"\nforce_path_style = false\nobject_key = \"resourcepacks/server.zip\"\nprovider = \"generic\"\npublic_base_url = \"\"\n\n[scoreboard]\nenable = false\nobjective = \"qexed\"\ntitle = \"Qexed\"",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "server.code_of_conduct",
+    "description": "Enable the server entry code-of-conduct prompt. Text files are loaded from config/enable-code-of-conduct/<language>.txt.",
+    "value_type": "boolean",
+    "default_value": "false",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "server.display_players",
+    "description": "Expose player count in status responses",
+    "value_type": "boolean",
+    "default_value": "true",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "server.favicon",
+    "description": "Server icon data URI",
+    "value_type": "string",
+    "default_value": "\"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAACXBIWXMAAA9hAAAPYQGoP6dpAAACtklEQVR42u2ay0rDQBSGJ2EQCipqERU3SkFQQUERRJSCuHDrQvcu3Powbn0DH6IIohQKIi26ELRF8FLxAlbsyksTmTC2yVwyk3ZizmySkjaT/zvnP5mT1PpuDJTgYaOEDwAAAAAAAAAAAAAAAAAAAAAAAABI5MAyX7YsS3lC07pvLCs+jAAd4DpqARXxia8BpsOzk5r6QgB0iTfZOnbU0TO9bthRCIhT0cRRpX4U4v2yUnUezJokrA10iReZX7XWYN0CdNUO0Wj7BUzm+rGJvpSJKn2c/M7ZikKQArC/1RqVnYPvjon3gyELwWp+N+j3QyJ8cHYNTU30uPuvz1V3W8yd/IHAmph3UToLqOi5uAAc8dnNDU/0eeW95SSf10UPQlgAQZEPC0U0kzAv5R3xtPDFhRQaHc+4+7flK1R5SqHba30W0HUHoe2gVAOIeFo4EZ8v1Bt7dTSzuuTCCqoHKqmvAoRAYM2PWdF3PH9eeQwUvzyf8WpB6cZiimve6rrdqmYMcylMCh6d8seFO088GbkiZkaB5ftOd4yYl/601x/KvylPxBN7DPUidC+Yjn4FTtQqYazBswETgCNueHygIR41xL94wi8ua2gk/eEer771ofvTI7SX/wrl7043Tszb4O6ijda3s6746bFu1J8e8rLCEX92WHL3afG8KDdHsB0AWHNw1wEOhJG5FTQ52uV+fqk9+grnpTHP68YCIBDoEZTuMguhZiBGA5CdTHYl2I5nCEHnhldj/1mcyBrDCABBdaEd/YUdx6jpPI8xAHQWQJl+w6gMoK0QNhNkmy3jLCCyihRprCJ5JqialrINjEhEVd8VYNPEs+4MUSynjXwsLmMJ7W+GTIh+OxsmOy7iY7cUjoN4aIaiAhCX6AcWQdX1eJz+TYbjfPFQAwAAAAAAAAAAAACl8QOub9TOwLTmGwAAAABJRU5ErkJggg==\"",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "server.ip",
+    "description": "Server listen address",
+    "value_type": "string",
+    "default_value": "\"0.0.0.0:25565\"",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "server.log_level",
+    "description": "Server log level: trace, debug, info, warn, error, or off. Defaults to info; use debug/trace only when diagnosing issues.",
+    "value_type": "string",
+    "default_value": "\"info\"",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "server.max_player",
+    "description": "Maximum player count. -1 means unlimited.",
+    "value_type": "integer",
+    "default_value": "-1",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "server.max_port_connections",
+    "description": "Maximum concurrent TCP connections. 0 is treated as 65535.",
+    "value_type": "integer",
+    "default_value": "65535",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "server.mojang_cache_path",
+    "description": "Directory used to cache Mojang vanilla registry JSON data. Relative paths are resolved from the server working directory. QEXED_MOJANG_CACHE_DIR overrides this value.",
+    "value_type": "string",
+    "default_value": "\"cache/mojang\"",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "server.motd",
+    "description": "Random server description lines",
+    "value_type": "array",
+    "default_value": "[\"Welcome to Qexed\", \"MC server based on Rust\"]",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "server.network_compression_threshold",
+    "description": "Packet compression threshold in bytes",
+    "value_type": "integer",
+    "default_value": "256",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "server.online",
+    "description": "Enable public server mode",
+    "value_type": "boolean",
+    "default_value": "false",
+    "warning": "When disabled, clients may be accepted without the expected public-server checks.",
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "server.online_mode",
+    "description": "Enable Mojang online authentication",
+    "value_type": "boolean",
+    "default_value": "true",
+    "warning": "Disabling online mode allows offline usernames and increases impersonation risk.",
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "server.proxy",
+    "description": "Enable proxy forwarding",
+    "value_type": "boolean",
+    "default_value": "false",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "server.proxy_protocol",
+    "description": "Proxy forwarding protocol",
+    "value_type": "string",
+    "default_value": "\"QTunnel\"",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "server.proxy_server_id",
+    "description": "Current proxy backend server ID",
+    "value_type": "string",
+    "default_value": "\"\"",
+    "warning": "Set this to the Velocity/Bungee backend server name for this Qexed instance. It lets Qexed reject no-op proxy transfers to the current backend.",
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "server.proxy_token",
+    "description": "Proxy authentication token",
+    "value_type": "string",
+    "default_value": "<stored in .secrets>",
+    "warning": "Keep this token private and rotate it if it is exposed.",
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "server.rate_limit_max_attempts",
+    "description": "Maximum connection attempts allowed per IP within the rate limit window",
+    "value_type": "integer",
+    "default_value": "6",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "server.rate_limit_window_secs",
+    "description": "Per-IP connection rate limit window in seconds",
+    "value_type": "integer",
+    "default_value": "60",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  }
+];
+
+export const configDocs = [
+  {
+    "name": "qexed",
+    "configPath": "config/qexed.toml",
+    "route": "qexed",
+    "description": "qexed.toml: Qexed main configuration. Keeps global switches and points to qexed.d module files."
+  },
+  {
+    "name": "qexed_plugin_download",
+    "configPath": "config/qexed.d/plugin_download.toml",
+    "route": "qexed_plugin_download",
+    "description": "plugin_download.toml: plugin download source and authentication settings."
+  },
+  {
+    "name": "qexed_server",
+    "configPath": "config/qexed.d/server.toml",
+    "route": "qexed_server",
+    "description": "server.toml: core server runtime, network, proxy, rate-limit, MOTD, and favicon settings."
+  },
+  {
+    "name": "qexed_content_filter",
+    "configPath": "config/qexed.d/content_filter.toml",
+    "route": "qexed_content_filter",
+    "description": "content_filter.toml: chat content filter engine, word list, and external API settings."
+  },
+  {
+    "name": "qexed_entities",
+    "configPath": "config/qexed.d/entities.toml",
+    "route": "qexed_entities",
+    "description": "entities.toml: static entity, NPC, and hologram configuration."
+  },
+  {
+    "name": "qexed_entity_rendering",
+    "configPath": "config/qexed.d/entity_rendering.toml",
+    "route": "qexed_entity_rendering",
+    "description": "entity_rendering.toml: per-viewer entity render distance and entity stacking settings."
+  },
+  {
+    "name": "qexed_lan_discovery",
+    "configPath": "config/qexed.d/lan_discovery.toml",
+    "route": "qexed_lan_discovery",
+    "description": "lan_discovery.toml: Minecraft LAN discovery broadcast settings."
+  },
+  {
+    "name": "qexed_lobby",
+    "configPath": "config/qexed.d/lobby.toml",
+    "route": "qexed_lobby",
+    "description": "lobby.toml: lobby mode, backend selector, navigator item, broadcasts, and boss bar settings."
+  },
+  {
+    "name": "qexed_menus",
+    "configPath": "config/qexed.d/menus.toml",
+    "route": "qexed_menus",
+    "description": "menus.toml: inventory hotbar and chest menu definitions."
+  },
+  {
+    "name": "qexed_permissions",
+    "configPath": "config/qexed.d/permissions.toml",
+    "route": "qexed_permissions",
+    "description": "permissions.toml: local or LuckPerms permission backend settings."
+  },
+  {
+    "name": "qexed_placeholders",
+    "configPath": "config/qexed.d/placeholders.toml",
+    "route": "qexed_placeholders",
+    "description": "placeholders.toml: text placeholder formatting settings."
+  },
+  {
+    "name": "qexed_player_audit",
+    "configPath": "config/qexed.d/player_audit.toml",
+    "route": "qexed_player_audit",
+    "description": "player_audit.toml: player action audit switches and storage settings."
+  },
+  {
+    "name": "qexed_player_data",
+    "configPath": "config/qexed.d/player_data.toml",
+    "route": "qexed_player_data",
+    "description": "player_data.toml: player data persistence engine and database connection settings."
+  },
+  {
+    "name": "qexed_player_messages",
+    "configPath": "config/qexed.d/player_messages.toml",
+    "route": "qexed_player_messages",
+    "description": "player_messages.toml: player join and leave announcement templates."
+  },
+  {
+    "name": "qexed_resource_pack",
+    "configPath": "config/qexed.d/resource_pack.toml",
+    "route": "qexed_resource_pack",
+    "description": "resource_pack.toml: server resource pack delivery and object storage settings."
+  },
+  {
+    "name": "qexed_scoreboard",
+    "configPath": "config/qexed.d/scoreboard.toml",
+    "route": "qexed_scoreboard",
+    "description": "scoreboard.toml: sidebar scoreboard objective, title, and line settings."
+  },
+  {
+    "name": "world",
+    "configPath": "config/world.toml",
+    "route": "world",
+    "description": "world.toml: world save, generator, spawn, lighting, and GPU calculation settings."
+  },
+  {
+    "name": "qexed_warden",
+    "configPath": "config/qexed_warden.toml",
+    "route": "qexed_warden",
+    "description": "qexed_warden.toml: configuration file."
+  },
+  {
+    "name": "qexed_ip_connect_speed_test",
+    "configPath": "config/qexed_ip_connect_speed_test.toml",
+    "route": "qexed_ip_connect_speed_test",
+    "description": "qexed_ip_connect_speed_test.toml: configuration file."
+  }
+];
+
+export const configLabels = {
+  "clear": "Clear",
+  "complexDetails": "Complex Type Details",
+  "copied": "Copied",
+  "copy": "Copy",
+  "currentValue": "Current",
+  "danger": "Danger",
+  "defaultValue": "Default",
+  "deprecated": "Deprecated",
+  "description": "Description",
+  "detailsLink": "See #{path}",
+  "editorSubtitle": "Paste or upload a config file. Matching fields update in the table.",
+  "editorTitle": "TOML preview",
+  "fieldUnit": "fields",
+  "fileLabel": "TOML",
+  "matchedFields": "matched fields",
+  "migration": "Migration",
+  "missing": "Not provided",
+  "none": "None",
+  "notLoaded": "Paste or upload TOML to preview current values.",
+  "notice": "Notice",
+  "parseError": "TOML parse error",
+  "parseOk": "TOML parsed",
+  "pastePlaceholder": "Paste TOML here...",
+  "path": "Path",
+  "pendingDeprecated": "Pending deprecated",
+  "upload": "Upload TOML",
+  "valueType": "Type",
+  "viewDetails": "View details",
+  "warning": "Warning"
+};
+
+# qexed_server
+
+- Commit: `a183bf8bf92742c391c1925ed7856e4cebd5cb02`
+- Language: `en`
+- Config file: `config/qexed.d/server.toml`
+- Field count: `19`
+- Description: server.toml: core server runtime, network, proxy, rate-limit, MOTD, and favicon settings.
+
+<ConfigDocProvider appName="qexed_server" configPath="config/qexed.d/server.toml" configDocs={configDocs} commit="a183bf8bf92742c391c1925ed7856e4cebd5cb02" lang="en" fields={configFields} labels={configLabels}>
+
+<ConfigDocEditor />
+
+<ConfigFieldTable />
+
+<ConfigComplexDetails />
+
+</ConfigDocProvider>
