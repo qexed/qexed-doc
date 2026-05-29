@@ -1,0 +1,615 @@
+import {
+  ConfigComplexDetails,
+  ConfigDocEditor,
+  ConfigDocProvider,
+  ConfigFieldTable,
+} from "../../ConfigDocClient";
+
+export const configFields = [
+  {
+    "path": "data",
+    "description": "Warden data storage settings",
+    "value_type": "object",
+    "default_value": "storage_engine = \"Simple\"\nversion = 0\n\n[mongodb]\napp_name = \"my_rust_app\"\nconnect_timeout = \"10s\"\ndatabase = \"\"\nhost = \"127.0.0.1\"\nmax_idle_time = \"1m\"\nmax_pool_size = 100\nmin_pool_size = 0\npassword = \"35rO3GGeuS4m7qNLL5Jmy\"\nport = 27017\nsocket_timeout = \"5s\"\nuse_tls = false\nusername = \"qexed\"\n\n[mysql]\ncharset = \"utf8mb4\"\nconnection_timeout = \"30s\"\ndatabase = \"\"\nidle_timeout = \"5m\"\nip = \"127.0.0.1\"\noptions = []\npassword = \"ljIDHnvh8pWNLSaeTHp1W\"\npool_max_size = 10\npool_min_idle = 2\nport = 3306\ntable_prefix = \"wardon\"\nuse_ssl = false\nusername = \"\"\n\n[pika]\nconnection_timeout = \"1s\"\ndatabase = 0\nhost = \"127.0.0.1\"\nkey_prefix = \"wardon\"\nmode = \"Standalone\"\nnodes = []\npassword = \"VN1HygRAtB27Vevb4yvpu\"\npool_max_size = 10\npool_min_idle = 2\nport = 9221\ntimeout = \"5s\"\nuse_tls = false\n\n[simple]\nplayer_list = []",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "data.mongodb",
+    "description": "Warden MongoDB storage",
+    "value_type": "object",
+    "default_value": "app_name = \"my_rust_app\"\nconnect_timeout = \"10s\"\ndatabase = \"\"\nhost = \"127.0.0.1\"\nmax_idle_time = \"1m\"\nmax_pool_size = 100\nmin_pool_size = 0\npassword = \"35rO3GGeuS4m7qNLL5Jmy\"\nport = 27017\nsocket_timeout = \"5s\"\nuse_tls = false\nusername = \"qexed\"",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "data.mongodb.app_name",
+    "description": "MongoDB application name",
+    "value_type": "string",
+    "default_value": "\"my_rust_app\"",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "data.mongodb.auth_source",
+    "description": "MongoDB authentication database",
+    "value_type": "null",
+    "default_value": null,
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "data.mongodb.connect_timeout",
+    "description": "MongoDB connection timeout",
+    "value_type": "string",
+    "default_value": "\"10s\"",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "data.mongodb.database",
+    "description": "MongoDB database name",
+    "value_type": "string",
+    "default_value": "\"\"",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "data.mongodb.host",
+    "description": "MongoDB server address",
+    "value_type": "string",
+    "default_value": "\"127.0.0.1\"",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "data.mongodb.max_idle_time",
+    "description": "MongoDB maximum idle connection time",
+    "value_type": "string",
+    "default_value": "\"1m\"",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "data.mongodb.max_pool_size",
+    "description": "Maximum MongoDB connection pool size",
+    "value_type": "integer",
+    "default_value": "100",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "data.mongodb.min_pool_size",
+    "description": "Minimum MongoDB connection pool size",
+    "value_type": "integer",
+    "default_value": "0",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "data.mongodb.password",
+    "description": "MongoDB password",
+    "value_type": "string",
+    "default_value": "<stored in .secrets>",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "data.mongodb.port",
+    "description": "MongoDB server port",
+    "value_type": "integer",
+    "default_value": "27017",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "data.mongodb.replica_set",
+    "description": "MongoDB replica set name",
+    "value_type": "null",
+    "default_value": null,
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "data.mongodb.socket_timeout",
+    "description": "MongoDB socket timeout",
+    "value_type": "string",
+    "default_value": "\"5s\"",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "data.mongodb.use_tls",
+    "description": "Enable TLS for MongoDB connections",
+    "value_type": "boolean",
+    "default_value": "false",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "data.mongodb.username",
+    "description": "MongoDB username",
+    "value_type": "string",
+    "default_value": "\"qexed\"",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "data.mysql",
+    "description": "Warden MySQL storage",
+    "value_type": "object",
+    "default_value": "charset = \"utf8mb4\"\nconnection_timeout = \"30s\"\ndatabase = \"\"\nidle_timeout = \"5m\"\nip = \"127.0.0.1\"\noptions = []\npassword = \"ljIDHnvh8pWNLSaeTHp1W\"\npool_max_size = 10\npool_min_idle = 2\nport = 3306\ntable_prefix = \"wardon\"\nuse_ssl = false\nusername = \"\"",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "data.mysql.charset",
+    "description": "MySQL connection charset",
+    "value_type": "string",
+    "default_value": "\"utf8mb4\"",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "data.mysql.connection_timeout",
+    "description": "MySQL connection timeout",
+    "value_type": "string",
+    "default_value": "\"30s\"",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "data.mysql.database",
+    "description": "MySQL database name",
+    "value_type": "string",
+    "default_value": "\"\"",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "data.mysql.idle_timeout",
+    "description": "MySQL idle connection timeout",
+    "value_type": "string",
+    "default_value": "\"5m\"",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "data.mysql.ip",
+    "description": "MySQL server address",
+    "value_type": "string",
+    "default_value": "\"127.0.0.1\"",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "data.mysql.options",
+    "description": "Additional MySQL connection options",
+    "value_type": "array",
+    "default_value": "[]",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "data.mysql.password",
+    "description": "MySQL password",
+    "value_type": "string",
+    "default_value": "<stored in .secrets>",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "data.mysql.pool_max_size",
+    "description": "Maximum MySQL connection pool size",
+    "value_type": "integer",
+    "default_value": "10",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "data.mysql.pool_min_idle",
+    "description": "Minimum idle MySQL connections",
+    "value_type": "integer",
+    "default_value": "2",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "data.mysql.port",
+    "description": "MySQL server port",
+    "value_type": "integer",
+    "default_value": "3306",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "data.mysql.table_prefix",
+    "description": "Table prefix for Warden MySQL tables",
+    "value_type": "string",
+    "default_value": "\"wardon\"",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "data.mysql.use_ssl",
+    "description": "Enable SSL for MySQL connections",
+    "value_type": "boolean",
+    "default_value": "false",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "data.mysql.username",
+    "description": "MySQL username",
+    "value_type": "string",
+    "default_value": "\"\"",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "data.pika",
+    "description": "Warden Pika storage",
+    "value_type": "object",
+    "default_value": "connection_timeout = \"1s\"\ndatabase = 0\nhost = \"127.0.0.1\"\nkey_prefix = \"wardon\"\nmode = \"Standalone\"\nnodes = []\npassword = \"VN1HygRAtB27Vevb4yvpu\"\npool_max_size = 10\npool_min_idle = 2\nport = 9221\ntimeout = \"5s\"\nuse_tls = false",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "data.pika.connection_timeout",
+    "description": "Pika connection timeout",
+    "value_type": "string",
+    "default_value": "\"1s\"",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "data.pika.database",
+    "description": "Pika database index",
+    "value_type": "integer",
+    "default_value": "0",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "data.pika.host",
+    "description": "Pika server address",
+    "value_type": "string",
+    "default_value": "\"127.0.0.1\"",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "data.pika.key_prefix",
+    "description": "Key prefix for Warden Pika records",
+    "value_type": "string",
+    "default_value": "\"wardon\"",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "data.pika.master_name",
+    "description": "Pika sentinel master name",
+    "value_type": "null",
+    "default_value": null,
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "data.pika.mode",
+    "description": "Pika connection mode",
+    "value_type": "string",
+    "default_value": "\"Standalone\"",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "data.pika.nodes",
+    "description": "Pika sentinel or cluster nodes",
+    "value_type": "array",
+    "default_value": "[]",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "data.pika.password",
+    "description": "Pika password",
+    "value_type": "string",
+    "default_value": "<stored in .secrets>",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "data.pika.pool_max_size",
+    "description": "Maximum Pika connection pool size",
+    "value_type": "integer",
+    "default_value": "10",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "data.pika.pool_min_idle",
+    "description": "Minimum idle Pika connections",
+    "value_type": "integer",
+    "default_value": "2",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "data.pika.port",
+    "description": "Pika server port",
+    "value_type": "integer",
+    "default_value": "9221",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "data.pika.timeout",
+    "description": "Pika operation timeout",
+    "value_type": "string",
+    "default_value": "\"5s\"",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "data.pika.use_tls",
+    "description": "Enable TLS for Pika connections",
+    "value_type": "boolean",
+    "default_value": "false",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "data.simple",
+    "description": "In-memory Warden storage",
+    "value_type": "object",
+    "default_value": "player_list = []",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "data.simple.player_list",
+    "description": "Banned player UUID list",
+    "value_type": "array",
+    "default_value": "[]",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "data.storage_engine",
+    "description": "Storage engine used by Warden",
+    "value_type": "string",
+    "default_value": "\"Simple\"",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "data.version",
+    "description": "Warden data configuration version",
+    "value_type": "integer",
+    "default_value": "0",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "version",
+    "description": "Warden configuration version",
+    "value_type": "integer",
+    "default_value": "0",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  }
+];
+
+export const configDocs = [
+  {
+    "name": "qexed",
+    "configPath": "config/qexed.toml",
+    "route": "qexed"
+  },
+  {
+    "name": "qexed_warden",
+    "configPath": "config/qexed_warden.toml",
+    "route": "qexed_warden"
+  },
+  {
+    "name": "qexed_ip_connect_speed_test",
+    "configPath": "config/qexed_ip_connect_speed_test.toml",
+    "route": "qexed_ip_connect_speed_test"
+  }
+];
+
+export const configLabels = {
+  "clear": "Clear",
+  "complexDetails": "Complex Type Details",
+  "copied": "Copied",
+  "copy": "Copy",
+  "currentValue": "Current",
+  "danger": "Danger",
+  "defaultValue": "Default",
+  "deprecated": "Deprecated",
+  "description": "Description",
+  "detailsLink": "See #{path}",
+  "editorSubtitle": "Paste or upload a config file. Matching fields update in the table.",
+  "editorTitle": "TOML preview",
+  "fieldUnit": "fields",
+  "fileLabel": "TOML",
+  "matchedFields": "matched fields",
+  "migration": "Migration",
+  "missing": "Not provided",
+  "none": "None",
+  "notLoaded": "Paste or upload TOML to preview current values.",
+  "notice": "Notice",
+  "parseError": "TOML parse error",
+  "parseOk": "TOML parsed",
+  "pastePlaceholder": "Paste TOML here...",
+  "path": "Path",
+  "pendingDeprecated": "Pending deprecated",
+  "upload": "Upload TOML",
+  "valueType": "Type",
+  "viewDetails": "View details",
+  "warning": "Warning"
+};
+
+# qexed_warden
+
+- Commit: `47791c57635b3489528d52cad79132bd734fde24`
+- Language: `en`
+- Config file: `config/qexed_warden.toml`
+- Field count: `49`
+
+<ConfigDocProvider appName="qexed_warden" configPath="config/qexed_warden.toml" configDocs={configDocs} commit="47791c57635b3489528d52cad79132bd734fde24" lang="en" fields={configFields} labels={configLabels}>
+
+<ConfigDocEditor />
+
+<ConfigFieldTable />
+
+<ConfigComplexDetails />
+
+</ConfigDocProvider>

@@ -4,6 +4,54 @@
   "dev": [
     {
       "channel": "dev",
+      "id": "0fae15995a40",
+      "label": "0fae15995a40",
+      "sourceRef": "v4",
+      "sourceSha": "0fae15995a40437434d60f2a083f00ffb89751c9",
+      "title": "Merge branch 'v4' of github.com:qexed/Qexed into v4"
+    },
+    {
+      "channel": "dev",
+      "id": "04c4bd8fbd93",
+      "label": "04c4bd8fbd93",
+      "sourceRef": "v4",
+      "sourceSha": "04c4bd8fbd93f14caaf2102bb9763acec4126451",
+      "title": "菜单事件支持(物品bug还在修)"
+    },
+    {
+      "channel": "dev",
+      "id": "55173f1a5d15",
+      "label": "55173f1a5d15",
+      "sourceRef": "v4",
+      "sourceSha": "55173f1a5d15457782e36d107cd880088f99b451",
+      "title": "Docker Cross 构建支持"
+    },
+    {
+      "channel": "dev",
+      "id": "3e2bd11f6a66",
+      "label": "3e2bd11f6a66",
+      "sourceRef": "v4",
+      "sourceSha": "3e2bd11f6a668d030499ae16b7f2ee27607d26cd",
+      "title": "SDK的Npc Api 修复玩家左右键失效Bug,同时移除json的sdk 例子"
+    },
+    {
+      "channel": "dev",
+      "id": "47791c57635b",
+      "label": "47791c57635b",
+      "sourceRef": "v4",
+      "sourceSha": "47791c57635b3489528d52cad79132bd734fde24",
+      "title": "新增指令占位"
+    },
+    {
+      "channel": "dev",
+      "id": "d14df6e213ae",
+      "label": "d14df6e213ae",
+      "sourceRef": "v4",
+      "sourceSha": "d14df6e213ae5ee4fb70f2fc21f9b748d896d2ab",
+      "title": "Merge branch 'v4' of github.com:qexed/Qexed into v4"
+    },
+    {
+      "channel": "dev",
       "id": "5387bec02763",
       "label": "5387bec02763",
       "sourceRef": "v4",
