@@ -1,0 +1,715 @@
+import {
+  ConfigComplexDetails,
+  ConfigDocEditor,
+  ConfigDocProvider,
+  ConfigFieldTable,
+} from "../../ConfigDocClient";
+
+export const configFields = [
+  {
+    "path": "data",
+    "description": "典狱长数据存储设置",
+    "value_type": "object",
+    "default_value": "storage_engine = \"Simple\"\nversion = 0\n\n[mongodb]\napp_name = \"my_rust_app\"\nconnect_timeout = \"10s\"\ndatabase = \"\"\nhost = \"127.0.0.1\"\nmax_idle_time = \"1m\"\nmax_pool_size = 100\nmin_pool_size = 0\npassword = \"6-HXYKH6CwMMm4UoZo4Z4\"\nport = 27017\nsocket_timeout = \"5s\"\nuse_tls = false\nusername = \"qexed\"\n\n[mysql]\ncharset = \"utf8mb4\"\nconnection_timeout = \"30s\"\ndatabase = \"\"\nidle_timeout = \"5m\"\nip = \"127.0.0.1\"\noptions = []\npassword = \"R6bJxSMklNWiR3eUT1VoA\"\npool_max_size = 10\npool_min_idle = 2\nport = 3306\ntable_prefix = \"wardon\"\nuse_ssl = false\nusername = \"\"\n\n[pika]\nconnection_timeout = \"1s\"\ndatabase = 0\nhost = \"127.0.0.1\"\nkey_prefix = \"wardon\"\nmode = \"Standalone\"\nnodes = []\npassword = \"StN72eAfvnHebKbk5HzB4\"\npool_max_size = 10\npool_min_idle = 2\nport = 9221\ntimeout = \"5s\"\nuse_tls = false\n\n[simple]\nplayer_list = []",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "data.mongodb",
+    "description": "典狱长 MongoDB 存储",
+    "value_type": "object",
+    "default_value": "app_name = \"my_rust_app\"\nconnect_timeout = \"10s\"\ndatabase = \"\"\nhost = \"127.0.0.1\"\nmax_idle_time = \"1m\"\nmax_pool_size = 100\nmin_pool_size = 0\npassword = \"6-HXYKH6CwMMm4UoZo4Z4\"\nport = 27017\nsocket_timeout = \"5s\"\nuse_tls = false\nusername = \"qexed\"",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "data.mongodb.app_name",
+    "description": "MongoDB 应用名称",
+    "value_type": "string",
+    "default_value": "\"my_rust_app\"",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "data.mongodb.auth_source",
+    "description": "MongoDB 认证数据库",
+    "value_type": "string",
+    "default_value": null,
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "data.mongodb.connect_timeout",
+    "description": "MongoDB 连接超时时间",
+    "value_type": "string",
+    "default_value": "\"10s\"",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "data.mongodb.database",
+    "description": "MongoDB 数据库名",
+    "value_type": "string",
+    "default_value": "\"\"",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "data.mongodb.host",
+    "description": "MongoDB 服务器地址",
+    "value_type": "string",
+    "default_value": "\"127.0.0.1\"",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "data.mongodb.max_idle_time",
+    "description": "MongoDB 最大空闲连接时间",
+    "value_type": "string",
+    "default_value": "\"1m\"",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "data.mongodb.max_pool_size",
+    "description": "MongoDB 连接池最大连接数",
+    "value_type": "integer",
+    "default_value": "100",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "data.mongodb.min_pool_size",
+    "description": "MongoDB 连接池最小连接数",
+    "value_type": "integer",
+    "default_value": "0",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "data.mongodb.password",
+    "description": "MongoDB 密码",
+    "value_type": "string",
+    "default_value": "<stored in .secrets>",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "data.mongodb.port",
+    "description": "MongoDB 服务器端口",
+    "value_type": "integer",
+    "default_value": "27017",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "data.mongodb.replica_set",
+    "description": "MongoDB 副本集名称",
+    "value_type": "string",
+    "default_value": null,
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "data.mongodb.socket_timeout",
+    "description": "MongoDB Socket 超时时间",
+    "value_type": "string",
+    "default_value": "\"5s\"",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "data.mongodb.use_tls",
+    "description": "启用 MongoDB TLS 连接",
+    "value_type": "boolean",
+    "default_value": "false",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "data.mongodb.username",
+    "description": "MongoDB 用户名",
+    "value_type": "string",
+    "default_value": "\"qexed\"",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "data.mysql",
+    "description": "典狱长 MySQL 存储",
+    "value_type": "object",
+    "default_value": "charset = \"utf8mb4\"\nconnection_timeout = \"30s\"\ndatabase = \"\"\nidle_timeout = \"5m\"\nip = \"127.0.0.1\"\noptions = []\npassword = \"R6bJxSMklNWiR3eUT1VoA\"\npool_max_size = 10\npool_min_idle = 2\nport = 3306\ntable_prefix = \"wardon\"\nuse_ssl = false\nusername = \"\"",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "data.mysql.charset",
+    "description": "MySQL 连接字符集",
+    "value_type": "string",
+    "default_value": "\"utf8mb4\"",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "data.mysql.connection_timeout",
+    "description": "MySQL 连接超时时间",
+    "value_type": "string",
+    "default_value": "\"30s\"",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "data.mysql.database",
+    "description": "MySQL 数据库名",
+    "value_type": "string",
+    "default_value": "\"\"",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "data.mysql.idle_timeout",
+    "description": "MySQL 空闲连接超时时间",
+    "value_type": "string",
+    "default_value": "\"5m\"",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "data.mysql.ip",
+    "description": "MySQL 服务器地址",
+    "value_type": "string",
+    "default_value": "\"127.0.0.1\"",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "data.mysql.options",
+    "description": "额外 MySQL 连接选项",
+    "value_type": "array",
+    "default_value": "[]",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "data.mysql.password",
+    "description": "MySQL 密码",
+    "value_type": "string",
+    "default_value": "<stored in .secrets>",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "data.mysql.pool_max_size",
+    "description": "MySQL 连接池最大连接数",
+    "value_type": "integer",
+    "default_value": "10",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "data.mysql.pool_min_idle",
+    "description": "MySQL 连接池最小空闲连接数",
+    "value_type": "integer",
+    "default_value": "2",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "data.mysql.port",
+    "description": "MySQL 服务器端口",
+    "value_type": "integer",
+    "default_value": "3306",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "data.mysql.table_prefix",
+    "description": "典狱长 MySQL 表名前缀",
+    "value_type": "string",
+    "default_value": "\"wardon\"",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "data.mysql.use_ssl",
+    "description": "启用 MySQL SSL 连接",
+    "value_type": "boolean",
+    "default_value": "false",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "data.mysql.username",
+    "description": "MySQL 用户名",
+    "value_type": "string",
+    "default_value": "\"\"",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "data.pika",
+    "description": "典狱长 Pika 存储",
+    "value_type": "object",
+    "default_value": "connection_timeout = \"1s\"\ndatabase = 0\nhost = \"127.0.0.1\"\nkey_prefix = \"wardon\"\nmode = \"Standalone\"\nnodes = []\npassword = \"StN72eAfvnHebKbk5HzB4\"\npool_max_size = 10\npool_min_idle = 2\nport = 9221\ntimeout = \"5s\"\nuse_tls = false",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "data.pika.connection_timeout",
+    "description": "Pika 连接超时时间",
+    "value_type": "string",
+    "default_value": "\"1s\"",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "data.pika.database",
+    "description": "Pika 数据库索引",
+    "value_type": "integer",
+    "default_value": "0",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "data.pika.host",
+    "description": "Pika 服务器地址",
+    "value_type": "string",
+    "default_value": "\"127.0.0.1\"",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "data.pika.key_prefix",
+    "description": "典狱长 Pika 记录键前缀",
+    "value_type": "string",
+    "default_value": "\"wardon\"",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "data.pika.master_name",
+    "description": "Pika 哨兵主节点名称",
+    "value_type": "string",
+    "default_value": null,
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "data.pika.mode",
+    "description": "Pika 连接模式",
+    "value_type": "string",
+    "default_value": "\"Standalone\"",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "data.pika.nodes",
+    "description": "Pika 哨兵或集群节点列表",
+    "value_type": "array",
+    "default_value": "[]",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "data.pika.password",
+    "description": "Pika 密码",
+    "value_type": "string",
+    "default_value": "<stored in .secrets>",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "data.pika.pool_max_size",
+    "description": "Pika 连接池最大连接数",
+    "value_type": "integer",
+    "default_value": "10",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "data.pika.pool_min_idle",
+    "description": "Pika 连接池最小空闲连接数",
+    "value_type": "integer",
+    "default_value": "2",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "data.pika.port",
+    "description": "Pika 服务器端口",
+    "value_type": "integer",
+    "default_value": "9221",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "data.pika.timeout",
+    "description": "Pika 操作超时时间",
+    "value_type": "string",
+    "default_value": "\"5s\"",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "data.pika.use_tls",
+    "description": "启用 Pika TLS 连接",
+    "value_type": "boolean",
+    "default_value": "false",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "data.simple",
+    "description": "典狱长内存存储",
+    "value_type": "object",
+    "default_value": "player_list = []",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "data.simple.player_list",
+    "description": "被封禁玩家 UUID 列表",
+    "value_type": "array",
+    "default_value": "[]",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "data.storage_engine",
+    "description": "典狱长使用的存储引擎",
+    "value_type": "string",
+    "default_value": "\"Simple\"",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "data.version",
+    "description": "典狱长数据配置版本",
+    "value_type": "integer",
+    "default_value": "0",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "version",
+    "description": "典狱长配置版本",
+    "value_type": "integer",
+    "default_value": "0",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  }
+];
+
+export const configDocs = [
+  {
+    "name": "qexed",
+    "configPath": "config/qexed.toml",
+    "route": "qexed",
+    "description": "qexed.toml: Qexed 主配置。用于全局开关，其他模块拆分到 qexed.d 下。"
+  },
+  {
+    "name": "qexed_plugin_download",
+    "configPath": "config/qexed.d/plugin_download.toml",
+    "route": "qexed_plugin_download",
+    "description": "plugin_download.toml: 插件下载源和认证设置。"
+  },
+  {
+    "name": "qexed_server",
+    "configPath": "config/qexed.d/server.toml",
+    "route": "qexed_server",
+    "description": "server.toml: 核心服务端运行、网络、代理、速率限制、MOTD 和图标设置。"
+  },
+  {
+    "name": "qexed_content_filter",
+    "configPath": "config/qexed.d/content_filter.toml",
+    "route": "qexed_content_filter",
+    "description": "content_filter.toml: 聊天内容审核引擎、词库和外部 API 设置。"
+  },
+  {
+    "name": "qexed_entities",
+    "configPath": "config/qexed.d/entities.toml",
+    "route": "qexed_entities",
+    "description": "entities.toml: 静态实体、NPC 和悬浮字配置。"
+  },
+  {
+    "name": "qexed_entity_rendering",
+    "configPath": "config/qexed.d/entity_rendering.toml",
+    "route": "qexed_entity_rendering",
+    "description": "entity_rendering.toml: 按玩家视角的实体渲染距离和实体堆叠显示设置。"
+  },
+  {
+    "name": "qexed_lan_discovery",
+    "configPath": "config/qexed.d/lan_discovery.toml",
+    "route": "qexed_lan_discovery",
+    "description": "lan_discovery.toml: Minecraft 局域网发现广播设置。"
+  },
+  {
+    "name": "qexed_lobby",
+    "configPath": "config/qexed.d/lobby.toml",
+    "route": "qexed_lobby",
+    "description": "lobby.toml: 大厅模式、后端选择器、导航器物品、广播和 BossBar 设置。"
+  },
+  {
+    "name": "qexed_menus",
+    "configPath": "config/qexed.d/menus.toml",
+    "route": "qexed_menus",
+    "description": "menus.toml: 物品栏快捷菜单和箱子菜单定义。"
+  },
+  {
+    "name": "qexed_permissions",
+    "configPath": "config/qexed.d/permissions.toml",
+    "route": "qexed_permissions",
+    "description": "permissions.toml: 本地权限或 LuckPerms 权限后端设置。"
+  },
+  {
+    "name": "qexed_placeholders",
+    "configPath": "config/qexed.d/placeholders.toml",
+    "route": "qexed_placeholders",
+    "description": "placeholders.toml: 文本占位符格式化设置。"
+  },
+  {
+    "name": "qexed_player_audit",
+    "configPath": "config/qexed.d/player_audit.toml",
+    "route": "qexed_player_audit",
+    "description": "player_audit.toml: 玩家行为审计开关和存储设置。"
+  },
+  {
+    "name": "qexed_player_data",
+    "configPath": "config/qexed.d/player_data.toml",
+    "route": "qexed_player_data",
+    "description": "player_data.toml: 玩家数据持久化引擎和数据库连接设置。"
+  },
+  {
+    "name": "qexed_player_messages",
+    "configPath": "config/qexed.d/player_messages.toml",
+    "route": "qexed_player_messages",
+    "description": "player_messages.toml: 玩家进服和退服提示模板。"
+  },
+  {
+    "name": "qexed_resource_pack",
+    "configPath": "config/qexed.d/resource_pack.toml",
+    "route": "qexed_resource_pack",
+    "description": "resource_pack.toml: 服务端资源包下发和对象存储设置。"
+  },
+  {
+    "name": "qexed_scoreboard",
+    "configPath": "config/qexed.d/scoreboard.toml",
+    "route": "qexed_scoreboard",
+    "description": "scoreboard.toml: 侧边栏计分板目标、标题和行内容设置。"
+  },
+  {
+    "name": "world",
+    "configPath": "config/world.toml",
+    "route": "world",
+    "description": "world.toml: 世界存档、生成器、出生点、光照和 GPU 计算设置。"
+  },
+  {
+    "name": "qexed_warden",
+    "configPath": "config/qexed_warden.toml",
+    "route": "qexed_warden",
+    "description": "qexed_warden.toml: 配置文件。"
+  },
+  {
+    "name": "qexed_ip_connect_speed_test",
+    "configPath": "config/qexed_ip_connect_speed_test.toml",
+    "route": "qexed_ip_connect_speed_test",
+    "description": "qexed_ip_connect_speed_test.toml: 配置文件。"
+  }
+];
+
+export const configLabels = {
+  "clear": "清空",
+  "complexDetails": "复杂类型详情",
+  "copied": "已复制",
+  "copy": "复制",
+  "currentValue": "当前值",
+  "danger": "危险",
+  "defaultValue": "默认值",
+  "deprecated": "已废弃",
+  "description": "说明",
+  "detailsLink": "见 #{path}",
+  "editorSubtitle": "粘贴或上传配置文件，文档中的匹配字段会显示当前值。",
+  "editorTitle": "TOML 在线预览",
+  "fieldUnit": "个字段",
+  "fileLabel": "TOML",
+  "matchedFields": "个字段匹配",
+  "migration": "迁移",
+  "missing": "未提供",
+  "none": "无",
+  "notLoaded": "粘贴或上传 TOML 后预览当前值。",
+  "notice": "提示",
+  "parseError": "TOML 解析失败",
+  "parseOk": "TOML 已解析",
+  "pastePlaceholder": "在这里粘贴 TOML...",
+  "path": "配置项",
+  "pendingDeprecated": "即将废弃",
+  "upload": "上传 TOML",
+  "valueType": "类型",
+  "viewDetails": "查看详情",
+  "warning": "警告"
+};
+
+# qexed_warden
+
+- 提交: `a183bf8bf92742c391c1925ed7856e4cebd5cb02`
+- 语言: `zh-CN`
+- 配置文件: `config/qexed_warden.toml`
+- 字段数量: `49`
+- 说明: qexed_warden.toml: 配置文件。
+
+<ConfigDocProvider appName="qexed_warden" configPath="config/qexed_warden.toml" configDocs={configDocs} commit="a183bf8bf92742c391c1925ed7856e4cebd5cb02" lang="zh-CN" fields={configFields} labels={configLabels}>
+
+<ConfigDocEditor />
+
+<ConfigFieldTable />
+
+<ConfigComplexDetails />
+
+</ConfigDocProvider>

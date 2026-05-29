@@ -4,6 +4,14 @@
   "dev": [
     {
       "channel": "dev",
+      "id": "a183bf8bf927",
+      "label": "a183bf8bf927",
+      "sourceRef": "v4",
+      "sourceSha": "a183bf8bf92742c391c1925ed7856e4cebd5cb02",
+      "title": "AutoDoc 注释完善,现在每个文件都会介绍是干啥的了"
+    },
+    {
+      "channel": "dev",
       "id": "ff4aed72f37f",
       "label": "ff4aed72f37f",
       "sourceRef": "v4",
