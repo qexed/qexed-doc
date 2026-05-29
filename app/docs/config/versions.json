@@ -4,6 +4,14 @@
   "dev": [
     {
       "channel": "dev",
+      "id": "f57af391ad79",
+      "label": "f57af391ad79",
+      "sourceRef": "v4",
+      "sourceSha": "f57af391ad79823aac42b78399cefdc381ed31fc",
+      "title": "SDK 支持经济api"
+    },
+    {
+      "channel": "dev",
       "id": "0fae15995a40",
       "label": "0fae15995a40",
       "sourceRef": "v4",
