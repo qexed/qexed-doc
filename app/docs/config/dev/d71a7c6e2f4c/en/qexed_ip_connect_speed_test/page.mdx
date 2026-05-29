@@ -1,0 +1,340 @@
+import {
+  ConfigComplexDetails,
+  ConfigDocEditor,
+  ConfigDocProvider,
+  ConfigFieldTable,
+} from "../../ConfigDocClient";
+
+export const configFields = [
+  {
+    "path": "data",
+    "description": "IP connection speed test storage settings",
+    "value_type": "object",
+    "default_value": "storage_engine = \"Simple\"\nversion = 0\n\n[pika]\nconnection_timeout = \"1s\"\ndatabase = 0\nhost = \"127.0.0.1\"\nkey_prefix = \"ip_connection_speed_test\"\nmode = \"Standalone\"\nnodes = []\npassword = \"QRek3NDAmwEdM8AUcioAI\"\npool_max_size = 10\npool_min_idle = 2\nport = 9221\ntimeout = \"5s\"\nuse_tls = false\n\n[simple]\nplayer_list = []",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "data.pika",
+    "description": "IP connection speed test Pika storage",
+    "value_type": "object",
+    "default_value": "connection_timeout = \"1s\"\ndatabase = 0\nhost = \"127.0.0.1\"\nkey_prefix = \"ip_connection_speed_test\"\nmode = \"Standalone\"\nnodes = []\npassword = \"QRek3NDAmwEdM8AUcioAI\"\npool_max_size = 10\npool_min_idle = 2\nport = 9221\ntimeout = \"5s\"\nuse_tls = false",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "data.pika.connection_timeout",
+    "description": "Pika connection timeout",
+    "value_type": "string",
+    "default_value": "\"1s\"",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "data.pika.database",
+    "description": "Pika database index",
+    "value_type": "integer",
+    "default_value": "0",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "data.pika.host",
+    "description": "Pika server address",
+    "value_type": "string",
+    "default_value": "\"127.0.0.1\"",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "data.pika.key_prefix",
+    "description": "Key prefix for IP connection speed test records",
+    "value_type": "string",
+    "default_value": "\"ip_connection_speed_test\"",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "data.pika.master_name",
+    "description": "Pika sentinel master name",
+    "value_type": "null",
+    "default_value": null,
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "data.pika.mode",
+    "description": "Pika connection mode",
+    "value_type": "string",
+    "default_value": "\"Standalone\"",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "data.pika.nodes",
+    "description": "Pika sentinel or cluster nodes",
+    "value_type": "array",
+    "default_value": "[]",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "data.pika.password",
+    "description": "Pika password",
+    "value_type": "string",
+    "default_value": "<stored in .secrets>",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "data.pika.pool_max_size",
+    "description": "Maximum Pika connection pool size",
+    "value_type": "integer",
+    "default_value": "10",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "data.pika.pool_min_idle",
+    "description": "Minimum idle Pika connections",
+    "value_type": "integer",
+    "default_value": "2",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "data.pika.port",
+    "description": "Pika server port",
+    "value_type": "integer",
+    "default_value": "9221",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "data.pika.timeout",
+    "description": "Pika operation timeout",
+    "value_type": "string",
+    "default_value": "\"5s\"",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "data.pika.use_tls",
+    "description": "Enable TLS for Pika connections",
+    "value_type": "boolean",
+    "default_value": "false",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "data.simple",
+    "description": "In-memory IP connection speed storage",
+    "value_type": "object",
+    "default_value": "player_list = []",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "data.simple.player_list",
+    "description": "Tracked UUID list for simple storage",
+    "value_type": "array",
+    "default_value": "[]",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "data.storage_engine",
+    "description": "Storage engine used by IP connection speed detection",
+    "value_type": "string",
+    "default_value": "\"Simple\"",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "data.version",
+    "description": "IP connection speed test data configuration version",
+    "value_type": "integer",
+    "default_value": "0",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "enable",
+    "description": "Enable IP connection speed detection",
+    "value_type": "boolean",
+    "default_value": "true",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "ttl",
+    "description": "Connection rate tracking TTL in seconds",
+    "value_type": "integer",
+    "default_value": "30",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "version",
+    "description": "IP connection speed test configuration version",
+    "value_type": "integer",
+    "default_value": "0",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "violation_count",
+    "description": "Maximum allowed violations within the TTL",
+    "value_type": "integer",
+    "default_value": "5",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "whitelist_ips",
+    "description": "IP addresses excluded from connection speed detection",
+    "value_type": "array",
+    "default_value": "[\"127.0.0.1\", \"::1\"]",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  }
+];
+
+export const configDocs = [
+  {
+    "name": "qexed",
+    "configPath": "config/qexed.toml",
+    "route": "qexed"
+  },
+  {
+    "name": "qexed_warden",
+    "configPath": "config/qexed_warden.toml",
+    "route": "qexed_warden"
+  },
+  {
+    "name": "qexed_ip_connect_speed_test",
+    "configPath": "config/qexed_ip_connect_speed_test.toml",
+    "route": "qexed_ip_connect_speed_test"
+  }
+];
+
+export const configLabels = {
+  "clear": "Clear",
+  "complexDetails": "Complex Type Details",
+  "copied": "Copied",
+  "copy": "Copy",
+  "currentValue": "Current",
+  "danger": "Danger",
+  "defaultValue": "Default",
+  "deprecated": "Deprecated",
+  "description": "Description",
+  "detailsLink": "See #{path}",
+  "editorSubtitle": "Paste or upload a config file. Matching fields update in the table.",
+  "editorTitle": "TOML preview",
+  "fieldUnit": "fields",
+  "fileLabel": "TOML",
+  "matchedFields": "matched fields",
+  "migration": "Migration",
+  "missing": "Not provided",
+  "none": "None",
+  "notLoaded": "Paste or upload TOML to preview current values.",
+  "notice": "Notice",
+  "parseError": "TOML parse error",
+  "parseOk": "TOML parsed",
+  "pastePlaceholder": "Paste TOML here...",
+  "path": "Path",
+  "pendingDeprecated": "Pending deprecated",
+  "upload": "Upload TOML",
+  "valueType": "Type",
+  "viewDetails": "View details",
+  "warning": "Warning"
+};
+
+# qexed_ip_connect_speed_test
+
+- Commit: `d71a7c6e2f4ccc77084271e241e4df57fb03e382`
+- Language: `en`
+- Config file: `config/qexed_ip_connect_speed_test.toml`
+- Field count: `24`
+
+<ConfigDocProvider appName="qexed_ip_connect_speed_test" configPath="config/qexed_ip_connect_speed_test.toml" configDocs={configDocs} commit="d71a7c6e2f4ccc77084271e241e4df57fb03e382" lang="en" fields={configFields} labels={configLabels}>
+
+<ConfigDocEditor />
+
+<ConfigFieldTable />
+
+<ConfigComplexDetails />
+
+</ConfigDocProvider>
