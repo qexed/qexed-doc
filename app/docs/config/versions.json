@@ -4,6 +4,14 @@
   "dev": [
     {
       "channel": "dev",
+      "id": "ff4aed72f37f",
+      "label": "ff4aed72f37f",
+      "sourceRef": "v4",
+      "sourceSha": "ff4aed72f37f9dc8703c9356b90bdfae99767e58",
+      "title": "修复了Linux构建下的Qexed无法正常运行的问题(注册表丢失火焰+方块状态错误只有石头和水的静态资源的bug)"
+    },
+    {
+      "channel": "dev",
       "id": "4018875ddd2b",
       "label": "4018875ddd2b",
       "sourceRef": "v4",
