@@ -645,3 +645,30 @@ a {
     padding-bottom: 16px;
   }
 }
+
+@media (max-width: 760px) {
+  .docs-config-version-tools {
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .docs-config-channel-switcher {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    width: 100%;
+  }
+
+  .docs-config-channel-switcher a {
+    min-width: 0;
+    padding: 7px 8px;
+  }
+
+  .docs-config-version-select {
+    width: 100%;
+  }
+
+  .docs-config-version-select select {
+    min-width: 0;
+    width: 100%;
+  }
+}

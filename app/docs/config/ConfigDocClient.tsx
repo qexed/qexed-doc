@@ -1079,6 +1079,9 @@ function ConfigDocStyles() {
       .qexed-vscode-shell {
         display: grid;
         grid-template-columns: 44px minmax(140px, 220px) minmax(0, 1fr);
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
         overflow: hidden;
         margin: 24px 0;
         border: 1px solid #2b2b2b;
@@ -1123,6 +1126,7 @@ function ConfigDocStyles() {
       }
       .qexed-vscode-main {
         min-width: 0;
+        max-width: 100%;
       }
       .qexed-vscode-titlebar {
         display: flex;
@@ -1132,6 +1136,9 @@ function ConfigDocStyles() {
         padding: 14px 16px;
         border-bottom: 1px solid #2d2d30;
       }
+      .qexed-vscode-titlebar > div {
+        min-width: 0;
+      }
       .qexed-vscode-title {
         color: #ffffff;
         font-weight: 600;
@@ -1140,6 +1147,7 @@ function ConfigDocStyles() {
         margin-top: 4px;
         color: #9cdcfe;
         font-size: 13px;
+        overflow-wrap: anywhere;
       }
       .qexed-vscode-actions {
         display: flex;
@@ -1214,6 +1222,7 @@ function ConfigDocStyles() {
         background: #007acc;
         color: #ffffff;
         font-size: 12px;
+        overflow-wrap: anywhere;
       }
       .qexed-vscode-status.is-error {
         background: #a1260d;
@@ -1223,6 +1232,7 @@ function ConfigDocStyles() {
       }
       .qexed-config-table-wrap {
         overflow-x: auto;
+        max-width: 100%;
         margin: 18px 0;
       }
       .qexed-config-table {
@@ -1329,7 +1339,12 @@ function ConfigDocStyles() {
       }
       @media (max-width: 760px) {
         .qexed-vscode-shell {
-          grid-template-columns: 36px minmax(0, 1fr);
+          grid-template-columns: minmax(0, 1fr);
+          margin: 16px 0;
+          border-radius: 6px;
+        }
+        .qexed-vscode-activity {
+          display: none;
         }
         .qexed-vscode-sidebar {
           display: none;
@@ -1337,9 +1352,34 @@ function ConfigDocStyles() {
         .qexed-vscode-titlebar {
           align-items: stretch;
           flex-direction: column;
+          gap: 10px;
+          padding: 12px;
+        }
+        .qexed-vscode-actions {
+          width: 100%;
+        }
+        .qexed-vscode-actions > * {
+          flex: 1 1 calc(50% - 8px);
+        }
+        .qexed-vscode-button,
+        .qexed-code-toolbar button {
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
         }
         .qexed-vscode-editor {
-          grid-template-columns: 44px minmax(0, 1fr);
+          grid-template-columns: 40px minmax(0, 1fr);
+          min-height: 260px;
+        }
+        .qexed-vscode-lines,
+        .qexed-vscode-textarea {
+          min-height: 260px;
+        }
+        .qexed-vscode-textarea {
+          padding: 10px 12px;
+        }
+        .qexed-config-table {
+          min-width: 640px;
         }
         .qexed-complex-field dl > div {
           grid-template-columns: 1fr;
