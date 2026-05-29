@@ -408,7 +408,19 @@ a {
   color: #fff;
 }
 
-.docs-sidebar > a {
+.docs-sidebar-groups {
+  display: grid;
+  gap: 16px;
+}
+
+.docs-sidebar-group h3 {
+  font-size: 13px;
+  color: var(--muted);
+  margin: 0 0 6px;
+  font-weight: 700;
+}
+
+.docs-sidebar-group > a {
   display: block;
   border-radius: 6px;
   padding: 10px 12px;
@@ -416,14 +428,48 @@ a {
   text-decoration: none;
 }
 
-.docs-sidebar > a:hover,
-.docs-sidebar > a[aria-current="page"] {
+.docs-sidebar-group > a:hover,
+.docs-sidebar-group > a[aria-current="page"] {
   background: #ece9df;
   color: #111;
 }
 
 .docs-article {
   max-width: 860px;
+}
+
+.docs-breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 16px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.docs-breadcrumb span {
+  display: inline-flex;
+  align-items: center;
+}
+
+.docs-breadcrumb a {
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.docs-breadcrumb a:hover {
+  color: #111;
+  text-decoration: underline;
+}
+
+.docs-breadcrumb [aria-current="page"] {
+  color: #111;
+  font-weight: 650;
+}
+
+.docs-breadcrumb-separator {
+  margin: 0 4px;
 }
 
 .docs-config-version-tools {

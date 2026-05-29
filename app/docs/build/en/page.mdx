@@ -1,0 +1,43 @@
+﻿# Build (For Developers)
+
+This page is for developers who build Qexed from source.
+
+## Requirements
+
+- Rust stable (`rustup` recommended)
+- Git
+- On Windows, `x86_64-pc-windows-msvc` is recommended
+
+## Get Source
+
+```powershell
+git clone https://github.com/qexed/Qexed.git
+Set-Location "Qexed"
+rustup update stable
+```
+
+## Build Server Binary
+
+```powershell
+cargo build --release --bin qexed
+```
+
+## Build Full Workspace
+
+```powershell
+cargo build --release --workspace
+```
+
+Binaries are under `target/release`.
+
+## Build Tool Packages
+
+```powershell
+cargo build --release -p qexed_tools --bins
+cargo build --release -p qexed_config --bin qexed_config_to_mdx
+```
+
+## Developer Notes
+
+- Prefer stable API for plugin/config integration first.
+- After upgrading Rust/deps, run isolated regression checks.

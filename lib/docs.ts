@@ -1,4 +1,4 @@
-import configDocsVersions from "@/app/docs/config/versions.json";
+﻿import configDocsVersions from "@/app/docs/config/versions.json";
 
 export type DocsLocale = "zh-CN" | "en";
 export type DocsConfigChannel = "stable" | "beta" | "dev";
@@ -10,6 +10,16 @@ export type ConfigDocsVersion = {
   sourceRef: string;
   sourceSha: string;
   title: string;
+};
+
+export type DocsNavGroup = {
+  title: string;
+  items: Array<{ title: string; href: string }>;
+};
+
+type DocsBreadcrumbItem = {
+  title: string;
+  href: string;
 };
 
 export const CONFIG_DOCS_VERSIONS = configDocsVersions as Record<
@@ -30,7 +40,7 @@ export const DOCS_CONFIG_CHANNEL_LABELS: Record<
   Record<DocsConfigChannel, string>
 > = {
   "zh-CN": {
-    stable: "正式版",
+    stable: "稳定版",
     beta: "测试版",
     dev: "开发版",
   },
@@ -46,18 +56,35 @@ export const DOCS_BRAND_LABELS: Record<DocsLocale, string> = {
   en: "Qexed Docs",
 };
 
-export const DOCS_NAVIGATION: Record<DocsLocale, Array<{ title: string; href: string }>> = {
+export const DOCS_NAVIGATION: Record<DocsLocale, DocsNavGroup[]> = {
   "zh-CN": [
-    { title: "概览", href: "/docs" },
-    { title: "安装与构建", href: "/docs/install" },
-    { title: "AutoDoc文档系统",href:"/docs/autodoc"},
-    { title: "配置说明", href: getDocsConfigHref("zh-CN") },
-    
+    { title: "关于", items: [{ title: "文档概览", href: "/docs" }] },
+    {
+      title: "快速入门",
+      items: [
+        { title: "安装", href: "/docs/install" },
+        { title: "插件安装", href: "/docs/install/plugins" },
+        { title: "构建", href: "/docs/build" },
+        
+      ],
+    },
+    { title: "功能", items: [{ title: "AutoDoc 文档系统", href: "/docs/autodoc" }] },
+    { title: "插件 API", items: [{ title: "插件 API 说明", href: "/docs/plugin-api" }] },
+    { title: "配置文件", items: [{ title: "配置说明", href: getDocsConfigHref("zh-CN") }] },
   ],
   en: [
-    { title: "Overview", href: "/docs/en" },
-    { title: "Install & Build", href: "/docs/install/en" },
-    { title: "Configuration", href: getDocsConfigHref("en") },
+    { title: "About", items: [{ title: "Overview", href: "/docs/en" }] },
+    {
+      title: "Quick Start",
+      items: [
+        { title: "Install", href: "/docs/install/en" },
+        { title: "Build (Developers)", href: "/docs/build/en" },
+        { title: "Plugin Installation", href: "/docs/install/plugins/en" },
+      ],
+    },
+    { title: "Features", items: [{ title: "AutoDoc System", href: "/docs/autodoc/en" }] },
+    { title: "Plugin API", items: [{ title: "Plugin API Guide", href: "/docs/plugin-api/en" }] },
+    { title: "Config Files", items: [{ title: "Configuration", href: getDocsConfigHref("en") }] },
   ],
 };
 
@@ -85,14 +112,12 @@ export function getDocsLocale(pathname: string): DocsLocale {
     return configPath.locale;
   }
 
-  if (
-    normalizedPath === "/en" ||
-    normalizedPath.startsWith("/en/") ||
-    normalizedPath === "/docs/en" ||
-    normalizedPath.startsWith("/docs/en/") ||
-    normalizedPath === "/docs/install/en" ||
-    normalizedPath.startsWith("/docs/install/en/")
-  ) {
+  if (normalizedPath === "/en" || normalizedPath.startsWith("/en/")) {
+    return "en";
+  }
+
+  const docsParts = normalizedPath.split("/").filter(Boolean);
+  if (docsParts[0] === "docs" && docsParts[docsParts.length - 1] === "en") {
     return "en";
   }
 
@@ -130,11 +155,105 @@ export function getDocsLocalizedHref(pathname: string, locale: DocsLocale): stri
     });
   }
 
-  return null;
+  const docsParts = normalizedPath.split("/").filter(Boolean);
+  if (docsParts[0] !== "docs") {
+    return null;
+  }
+
+  if (locale === "en") {
+    if (docsParts[docsParts.length - 1] === "en") {
+      return normalizedPath;
+    }
+    return `${normalizedPath}/en`;
+  }
+
+  if (docsParts[docsParts.length - 1] === "en") {
+    const localizedParts = docsParts.slice(0, -1);
+    return localizedParts.length > 0 ? `/${localizedParts.join("/")}` : "/docs";
+  }
+
+  return normalizedPath;
 }
 
 export function getDocsConfigChannel(pathname: string): DocsConfigChannel {
   return getDocsConfigPath(pathname)?.channel ?? "stable";
+}
+
+export function getDocsBreadcrumbs(pathname: string): DocsBreadcrumbItem[] {
+  const normalizedPath = normalizePathname(pathname);
+  const locale = getDocsLocale(normalizedPath);
+  const homeTitle = locale === "en" ? "Docs" : "文档";
+  const breadcrumbs: DocsBreadcrumbItem[] = [{ title: homeTitle, href: getDocsHomeHref(locale) }];
+
+  if (normalizedPath === "/docs" || normalizedPath === "/docs/en") {
+    return breadcrumbs;
+  }
+
+  if (normalizedPath === "/docs/install" || normalizedPath === "/docs/install/en") {
+    breadcrumbs.push({
+      title: locale === "en" ? "Install & Build" : "安装与构建",
+      href: getDocsInstallHref(locale),
+    });
+    return breadcrumbs;
+  }
+
+  if (normalizedPath === "/docs/autodoc" || normalizedPath === "/docs/autodoc/en") {
+    breadcrumbs.push({
+      title: "AutoDoc",
+      href: locale === "en" ? "/docs/autodoc/en" : "/docs/autodoc",
+    });
+    return breadcrumbs;
+  }
+
+  const configPath = getDocsConfigPath(normalizedPath);
+  if (configPath) {
+    const configTitle = locale === "en" ? "Configuration" : "配置说明";
+    const channelTitle = DOCS_CONFIG_CHANNEL_LABELS[locale][configPath.channel];
+    const versionTitle =
+      CONFIG_DOCS_VERSIONS[configPath.channel].find((item) => item.id === configPath.versionId)
+        ?.title ?? configPath.versionId;
+    const baseHref = getDocsConfigVersionHref(locale, configPath.channel, configPath.versionId);
+
+    breadcrumbs.push({ title: configTitle, href: getDocsConfigHref(locale) });
+    breadcrumbs.push({
+      title: channelTitle,
+      href: getDocsConfigChannelHref(configPath.channel, locale),
+    });
+    breadcrumbs.push({ title: versionTitle, href: baseHref });
+
+    if (configPath.rest) {
+      const restParts = configPath.rest.split("/").filter(Boolean);
+      restParts.forEach((part, index) => {
+        const rest = restParts.slice(0, index + 1).join("/");
+        breadcrumbs.push({
+          title: formatBreadcrumbSegment(part),
+          href: `${baseHref}/${rest}`,
+        });
+      });
+    }
+
+    return breadcrumbs;
+  }
+
+  const docsPath = normalizedPath.replace(/^\/docs\/?/, "");
+  if (!docsPath) {
+    return breadcrumbs;
+  }
+
+  const parts = docsPath.split("/").filter(Boolean);
+  const pathParts = [...parts];
+  if (locale === "en" && pathParts[pathParts.length - 1] === "en") {
+    pathParts.pop();
+  }
+
+  let currentPath = "/docs";
+  pathParts.forEach((part) => {
+    currentPath += `/${part}`;
+    const href = locale === "en" ? `${currentPath}/en` : currentPath;
+    breadcrumbs.push({ title: formatBreadcrumbSegment(part), href });
+  });
+
+  return breadcrumbs;
 }
 
 export function getDocsConfigVersionId(pathname: string): string {
@@ -213,9 +332,7 @@ export function getDocsSourcePath(pathname: string): string {
     return "app/docs/config/page.mdx";
   }
 
-  const versionIndexMatch = normalizedPath.match(
-    /^\/docs\/config\/(stable|beta|dev)\/([^/]+)$/,
-  );
+  const versionIndexMatch = normalizedPath.match(/^\/docs\/config\/(stable|beta|dev)\/([^/]+)$/);
   if (versionIndexMatch) {
     return `app/docs/config/${versionIndexMatch[1]}/${versionIndexMatch[2]}/page.mdx`;
   }
@@ -326,4 +443,9 @@ function isDocsLocale(value: string | undefined): value is DocsLocale {
 
 function isDocsConfigChannel(value: string | undefined): value is DocsConfigChannel {
   return value === "stable" || value === "beta" || value === "dev";
+}
+
+function formatBreadcrumbSegment(segment: string): string {
+  const decoded = decodeURIComponent(segment);
+  return decoded.replace(/[-_]/g, " ");
 }

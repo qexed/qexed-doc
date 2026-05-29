@@ -1,0 +1,50 @@
+﻿# 构建（开发者）
+
+这篇面向开发者，说明如何从源码构建 Qexed 及相关工具。
+
+## 环境要求
+
+- Rust stable（建议 `rustup` 安装，当前建议 `1.91+`）
+- Git
+- Windows 下建议 `x86_64-pc-windows-msvc`
+
+## 获取源码
+
+```powershell
+git clone https://github.com/qexed/Qexed.git
+Set-Location "Qexed"
+rustup update stable
+```
+
+## 构建服务端
+
+```powershell
+cargo build --release --bin qexed
+```
+
+## 构建完整工作区
+
+```powershell
+cargo build --release --workspace
+```
+
+可执行文件位于 `target/release`。
+
+## 构建 WASM 插件示例（可选）
+
+```powershell
+rustup target add wasm32-unknown-unknown
+cargo build --manifest-path "plugins/examples/Cargo.toml" --target wasm32-unknown-unknown --release
+```
+
+## 常用工具
+
+```powershell
+cargo build --release -p qexed_tools --bins
+cargo build --release -p qexed_config --bin qexed_config_to_mdx
+```
+
+## 开发建议
+
+- 优先使用稳定分支 API 进行插件和配置联调。
+- 升级 Rust 或依赖后，先在隔离环境做回归验证。

@@ -41,15 +41,30 @@ export default function DocsSidebar() {
           })}
         </div>
       </div>
-      {DOCS_NAVIGATION[locale].map((item) => (
-        <Link
-          key={item.href}
-          href={item.href}
-          aria-current={isDocsNavigationActive(pathname, item.href) ? "page" : undefined}
-        >
-          {item.title}
-        </Link>
-      ))}
+      <div className="docs-sidebar-groups">
+        {DOCS_NAVIGATION[locale].map((group) => (
+          (() => {
+            const activeHref = group.items
+              .filter((item) => isDocsNavigationActive(pathname, item.href))
+              .sort((a, b) => b.href.length - a.href.length)[0]?.href;
+
+            return (
+              <section key={group.title} className="docs-sidebar-group">
+                <h3>{group.title}</h3>
+                {group.items.map((item) => (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    aria-current={item.href === activeHref ? "page" : undefined}
+                  >
+                    {item.title}
+                  </Link>
+                ))}
+              </section>
+            );
+          })()
+        ))}
+      </div>
     </aside>
   );
 }

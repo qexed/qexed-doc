@@ -1,82 +1,35 @@
-# 安装、构建与启动
+﻿# Qexed 安装与启动
 
-Qexed 是 Rust 编写的 Minecraft Java Edition 服务端。服务端本体、配置工具和 GUI 工具都由 Rust 工作区构建，不需要 Python、Pyodide 或其他 Python 兼容层。
+面向普通使用者：这篇只讲安装、初始化和启动，不涉及源码构建。
 
-本页示例统一使用端口 `43145`。
+## 前置条件
 
-## 环境要求
+- Windows 10/11 或 Linux 服务器环境
+- Minecraft Java Edition 客户端（当前兼容版本：`26.1.2`）
+- 可写目录用于存放 `qexed` 运行文件
 
-- Rust 工具链：建议使用 `rustup` 安装 stable，当前项目 README 标注 Rust `1.91+`。
-- Git：用于拉取源码。
-- Windows 用户：建议使用 `x86_64-pc-windows-msvc` 工具链；GUI 工具基于 Tauri，系统需要可用的 WebView2 Runtime。
-- Minecraft Java Edition 客户端：用 PCL 启动即可，客户端版本要求为 `26.1.2`。
-
-当前源码中 `qexed_config` 声明的版本字符串为 `MC_VERSION = "26.1.2"`。如果客户端提示协议不匹配，先确认 PCL 启动的 Minecraft Java Edition 版本就是 `26.1.2`。
-
-## 运行目录
-
-`qexed.exe` 可以单独复制到一个空目录中运行。服务端会以当前工作目录作为运行根目录，自动创建默认配置和需要的运行目录；运行时不依赖 `assets` 目录。
+## 准备运行目录
 
 ```text
 QexedRuntime/
-├─ qexed.exe
-├─ config/    # 自动创建，包含 qexed.toml
-├─ plugins/   # 需要插件时使用
-└─ world/     # 世界数据目录
+  qexed.exe
+  config/
+  plugins/
+  world/
 ```
 
-GUI 工具不是服务端启动必需项，可以按需放在同一目录或从 `target/release` 直接运行。
-
-## 获取源码
-
-```powershell
-git clone https://github.com/qexed/Qexed.git
-Set-Location "Qexed"
-rustup update stable
-```
-
-如果你使用 SSH：
-
-```powershell
-git clone git@github.com:qexed/Qexed.git
-Set-Location "Qexed"
-```
-
-## 构建服务端
-
-只构建服务端：
-
-```powershell
-cargo build --release --bin qexed
-```
-
-构建服务端、配置文档生成器和所有工具：
-
-```powershell
-cargo build --release --workspace
-```
-
-按工具分开构建时可以使用：
-
-```powershell
-cargo build --release -p qexed_tools --bins
-cargo build --release -p qexed_config --bin qexed_config_to_mdx
-```
-
-构建完成后，可执行文件位于 `target/release`。
+首次运行后，`config`、`plugins`、`world` 会自动创建。
 
 ## 初始化配置
 
-建议首次运行前先生成默认配置，方便把端口改为本页示例使用的 `43145`：
-
 ```powershell
-New-Item -ItemType Directory -Force "D:/Qexed-43145"
-Copy-Item "E:/code/qexed-v4/target/release/qexed.exe" "D:/Qexed-43145/qexed.exe"
-Set-Location "D:/Qexed-43145"
+New-Item -ItemType Directory -Force "D:/Qexed"
+Copy-Item "./qexed.exe" "D:/Qexed/qexed.exe"
+Set-Location "D:/Qexed"
 .\qexed.exe --init-settings --language zh-CN
 ```
 
-然后编辑 `config/qexed.toml`，至少确认这些字段：
+编辑 `config/qexed.toml`：
 
 ```toml
 language = "zh-CN"
@@ -92,195 +45,28 @@ read_only = false
 game_mode = "survival"
 ```
 
-说明：
-
-- `ip = "0.0.0.0:43145"` 表示监听本机所有网卡的 `43145` 端口。
-- 本机测试可以使用 `online_mode = false`；正式公开服务器建议开启 Mojang 正版验证。
-- Windows 防火墙需要允许 `qexed.exe` 使用 TCP `43145`。
-
 ## 启动服务端
 
-使用已构建的 release 程序启动：
-
 ```powershell
-Set-Location "D:/Qexed-43145"
+Set-Location "D:/Qexed"
 .\qexed.exe --language zh-CN
 ```
 
-从源码目录直接启动也可以：
+保持终端窗口开启；停止时使用 `Ctrl+C`。
 
-```powershell
-Set-Location "E:/code/qexed-v4"
-cargo run --release --bin qexed -- --language zh-CN
-```
+## 客户端连接
 
-启动后不要关闭终端窗口。需要停止服务端时，在终端中按 `Ctrl+C`。
-
-## 用 PCL 连接本地服务端
-
-本机 PCL 启动器路径示例：
-
-```text
-C:\Users\12198\Downloads\Compressed\PCL 正式版 2.12.6.2\Plain Craft Launcher 2.exe
-```
-
-连接步骤：
-
-1. 打开 PCL，选择 Minecraft Java Edition `26.1.2`。
-2. 启动游戏后进入“多人游戏”。
-3. 选择“添加服务器”或“直接连接”。
-4. 本机连接地址填写 `127.0.0.1:43145`。
-5. 局域网其他电脑连接时，把 `127.0.0.1` 换成运行 Qexed 的电脑局域网 IP，例如 `192.168.1.10:43145`。
-
-如果连接失败，优先检查四件事：服务端终端是否仍在运行、`config/qexed.toml` 的监听端口是否为 `43145`、Windows 防火墙是否放行、PCL 启动的客户端是否为 `26.1.2`。
-
-## GUI 工具总览
-
-GUI 工具都在 `target/release` 下。下面示例可以在 Qexed 仓库根目录执行，也可以把对应工具复制到运行目录后执行。
-
-### 安装工具
-
-![Qexed 安装工具截图](/image/docs/gui/qexed-installer-gui.png)
-
-启动：
-
-```powershell
-.\target\release\qexed_installer_gui.exe
-```
-
-用途：
-
-- “解压安装包”：选择 `.qxpack` 安装包和目标目录，点击“安装”。
-- “创建安装包”：选择已经整理好的服务端目录和输出 `.qxpack` 路径，点击“打包”。
-
-CLI 等价命令：
-
-```powershell
-.\target\release\qexed_installer_cli.exe pack --source "dist/qexed" --output "qexed.qxpack"
-.\target\release\qexed_installer_cli.exe install --archive "qexed.qxpack" --target "D:/Qexed"
-```
-
-### 配置文档生成工具
-
-![Qexed 配置文档生成工具截图](/image/docs/gui/qexed-config-docs-gui.png)
-
-启动：
-
-```powershell
-.\target\release\qexed_config_to_mdx_gui.exe --generator ".\target\release\qexed_config_to_mdx.exe"
-```
-
-字段说明：
-
-- `qexed_config_to_mdx 可执行文件`：生成器路径。
-- `输出目录`：生成结果根目录，例如 `qexed-config-docs`。
-- `文档语言，逗号分隔`：例如 `zh-CN,en`。
-- `格式，逗号分隔`：可用值包括 `all`、`markdown`、`mdx`、`next-pages`、`mkdocs`、`mdbook`、`python`、`json`。
-- `Commit 覆盖`：可留空；填写后会作为输出目录名的一部分。
-
-CLI 等价命令：
-
-```powershell
-.\target\release\qexed_config_to_mdx.exe --out "qexed-config-docs" --lang zh-CN --lang en --format next-pages
-```
-
-### 插件管理工具
-
-![Qexed 插件管理工具截图](/image/docs/gui/qexed-plugin-manager-gui.png)
-
-启动：
-
-```powershell
-.\target\release\qexed_plugin_manager_gui.exe --dir "plugins"
-```
-
-用法：
-
-- `插件目录` 填服务端插件目录，默认是 `plugins`。
-- `安装文件路径` 填 `.wasm` 插件文件路径，然后点击“安装 wasm”。
-- 已启用插件使用 `.wasm` 后缀。
-- 禁用插件会改名为 `.wasm.disabled`。
-- 删除操作会删除同名启用或禁用插件文件。
-
-CLI 等价命令：
-
-```powershell
-.\target\release\qexed_plugin_manager_cli.exe --dir "plugins" list
-.\target\release\qexed_plugin_manager_cli.exe --dir "plugins" install "target/wasm32-unknown-unknown/release/example.wasm"
-.\target\release\qexed_plugin_manager_cli.exe --dir "plugins" disable "example"
-.\target\release\qexed_plugin_manager_cli.exe --dir "plugins" enable "example"
-.\target\release\qexed_plugin_manager_cli.exe --dir "plugins" remove "example"
-```
-
-### Favicon 转换工具
-
-![Qexed Favicon 工具截图](/image/docs/gui/qexed-favicon-gui.png)
-
-启动：
-
-```powershell
-.\target\release\qexed_favicon_gui.exe --config "config/qexed.toml"
-```
-
-用法：
-
-- `PNG 文件路径` 填服务器图标 PNG。建议使用 `64x64` PNG。
-- `配置文件路径` 填 `config/qexed.toml`。
-- 点击“写入配置”会把 PNG 转成 `data:image/png;base64,...` 并写入 `[server].favicon`。
-- 点击“只生成 data URI”只输出转换结果，不修改配置。
-
-CLI 等价命令：
-
-```powershell
-.\target\release\qexed_favicon_cli.exe convert --input "icon.png" --output "favicon.txt"
-.\target\release\qexed_favicon_cli.exe apply --input "icon.png" --config "config/qexed.toml"
-```
-
-### 入服准则编辑工具
-
-![Qexed 入服准则工具截图](/image/docs/gui/qexed-code-of-conduct-gui.png)
-
-启动：
-
-```powershell
-.\target\release\qexed_code_of_conduct_gui.exe --config "config/qexed.toml"
-```
-
-用法：
-
-- `配置文件路径` 填 `config/qexed.toml`。
-- `文本语言 (locale)` 填 Minecraft 客户端语言代码，例如 `zh_cn` 或 `en_us`。
-- 勾选“启用入服准则”会写入 `[server].code_of_conduct = true`。
-- 正文会保存到 `config/enable-code-of-conduct/<语言>.txt`。
-- 颜色和样式按钮会插入 Minecraft `§` 格式代码，右侧预览会实时显示效果。
-
-CLI 等价命令：
-
-```powershell
-.\target\release\qexed_code_of_conduct_cli.exe get --config "config/qexed.toml"
-.\target\release\qexed_code_of_conduct_cli.exe set --config "config/qexed.toml" --text "欢迎来到 Qexed"
-.\target\release\qexed_code_of_conduct_cli.exe set-file --config "config/qexed.toml" --input "rules.txt"
-```
+1. 在启动器中选择 Minecraft Java Edition `26.1.2`。
+2. 进入多人游戏，添加服务器。
+3. 本机连接地址使用 `127.0.0.1:43145`。
+4. 局域网连接时，替换为服务端主机的 LAN IP，例如 `192.168.1.10:43145`。
 
 ## 常见问题
 
-### 端口被占用
+### 端口占用
 
-换一个未被占用的端口，并同步修改 PCL 里的服务器地址。本页示例统一使用 `43145`：
+修改 `config/qexed.toml` 中的 `ip` 端口并重启服务端。
 
-```toml
-[server]
-ip = "0.0.0.0:43145"
-```
+### 连接失败
 
-### 客户端协议不匹配
-
-Qexed 登录阶段会校验协议版本。当前要求 PCL 启动的 Minecraft Java Edition 版本为 `26.1.2`；版本不一致时会在登录阶段被拒绝。
-
-### 配置没有生效
-
-确认 PowerShell 的当前目录就是你希望作为服务端根目录的位置。`qexed.exe` 会相对当前目录读取或创建 `config/qexed.toml`；如果在错误目录启动，就会在那个目录生成另一份配置。
-
-### GUI 工具打不开
-
-Windows 上先确认系统 WebView2 Runtime 可用；再从 PowerShell 直接运行对应 exe，查看是否有系统弹窗或权限拦截。
+确认服务端进程仍在运行、防火墙放行对应端口、客户端版本与服务端要求一致。

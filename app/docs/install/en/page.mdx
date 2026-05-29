@@ -1,82 +1,35 @@
-# Install, Build, and Run
+﻿# Install and Run Qexed
 
-Qexed is a Minecraft Java Edition server written in Rust. The server, config tools, and GUI tools are built from the Rust workspace. No Python, Pyodide, or Python compatibility layer is required.
+For regular users: this page only covers installation, initialization, and running the server. No source build steps here.
 
-All examples on this page use port `43145`.
+## Prerequisites
 
-## Requirements
+- Windows 10/11 or Linux server environment
+- Minecraft Java Edition client
+- Writable directory for the `qexed` runtime
 
-- Rust toolchain: install stable through `rustup`; the project README currently targets Rust `1.91+`.
-- Git: required when building from source.
-- Windows: use the `x86_64-pc-windows-msvc` toolchain. The GUI tools are Tauri apps and require a working WebView2 Runtime.
-- Minecraft Java Edition client: PCL is fine; the required client version is `26.1.2`.
-
-The current source declares `MC_VERSION = "26.1.2"` in `qexed_config`. If the client reports a protocol mismatch, first make sure PCL launches Minecraft Java Edition `26.1.2`.
-
-## Runtime Directory
-
-`qexed.exe` can be copied into an empty directory and run by itself. The server uses the current working directory as its runtime root and creates the default configuration and runtime directories automatically. It does not depend on an `assets` directory at runtime.
+## Prepare Runtime Directory
 
 ```text
 QexedRuntime/
-├─ qexed.exe
-├─ config/    # created automatically, contains qexed.toml
-├─ plugins/   # used when plugins are installed
-└─ world/     # world data directory
+  qexed.exe
+  config/
+  plugins/
+  world/
 ```
 
-GUI tools are not required to start the server. You can keep them in the same directory or run them directly from `target/release`.
-
-## Get the Source
-
-```powershell
-git clone https://github.com/qexed/Qexed.git
-Set-Location "Qexed"
-rustup update stable
-```
-
-With SSH:
-
-```powershell
-git clone git@github.com:qexed/Qexed.git
-Set-Location "Qexed"
-```
-
-## Build the Server
-
-Build only the server:
-
-```powershell
-cargo build --release --bin qexed
-```
-
-Build the server, config documentation generator, and all tools:
-
-```powershell
-cargo build --release --workspace
-```
-
-Build tool packages explicitly:
-
-```powershell
-cargo build --release -p qexed_tools --bins
-cargo build --release -p qexed_config --bin qexed_config_to_mdx
-```
-
-The binaries are written to `target/release`.
+On first launch, `config`, `plugins`, and `world` are created automatically.
 
 ## Initialize Configuration
 
-Generate the default configuration first so you can change the example port to `43145`:
-
 ```powershell
-New-Item -ItemType Directory -Force "D:/Qexed-43145"
-Copy-Item "E:/code/qexed-v4/target/release/qexed.exe" "D:/Qexed-43145/qexed.exe"
-Set-Location "D:/Qexed-43145"
+New-Item -ItemType Directory -Force "D:/Qexed"
+Copy-Item "./qexed.exe" "D:/Qexed/qexed.exe"
+Set-Location "D:/Qexed"
 .\qexed.exe --init-settings --language en
 ```
 
-Then edit `config/qexed.toml` and confirm at least these fields:
+Edit `config/qexed.toml`:
 
 ```toml
 language = "en"
@@ -92,195 +45,28 @@ read_only = false
 game_mode = "survival"
 ```
 
-Notes:
-
-- `ip = "0.0.0.0:43145"` listens on port `43145` across local network interfaces.
-- `online_mode = false` is convenient for local tests; public servers should enable Mojang authentication.
-- On Windows, allow `qexed.exe` through the firewall for TCP `43145`.
-
-## Start the Server
-
-Run the release binary:
+## Start Server
 
 ```powershell
-Set-Location "D:/Qexed-43145"
+Set-Location "D:/Qexed"
 .\qexed.exe --language en
 ```
 
-Running directly from the source directory also works:
+Keep terminal open while running. Use `Ctrl+C` to stop.
 
-```powershell
-Set-Location "E:/code/qexed-v4"
-cargo run --release --bin qexed -- --language en
-```
+## Connect from Client
 
-Keep the terminal open while the server is running. Press `Ctrl+C` in the terminal to stop it.
-
-## Connect with PCL
-
-Example local PCL launcher path:
-
-```text
-C:\Users\12198\Downloads\Compressed\PCL 正式版 2.12.6.2\Plain Craft Launcher 2.exe
-```
-
-Connection steps:
-
-1. Open PCL and select Minecraft Java Edition `26.1.2`.
-2. Launch the game and open Multiplayer.
-3. Choose Add Server or Direct Connection.
-4. For a local server, enter `127.0.0.1:43145`.
-5. For another computer on the LAN, replace `127.0.0.1` with the host machine's LAN IP, for example `192.168.1.10:43145`.
-
-If the connection fails, check that the server terminal is still running, `config/qexed.toml` uses port `43145`, the Windows firewall allows the port, and PCL launches client version `26.1.2`.
-
-## GUI Tools
-
-GUI tools are under `target/release`. The examples below can be run from the Qexed repository root, or after copying the relevant tool into the runtime directory.
-
-### Installer
-
-![Qexed Installer screenshot](/image/docs/gui/qexed-installer-gui-en.png)
-
-Start:
-
-```powershell
-.\target\release\qexed_installer_gui.exe
-```
-
-Use it to:
-
-- Extract a `.qxpack` archive into a target installation directory.
-- Create a `.qxpack` archive from a prepared server directory.
-
-CLI equivalents:
-
-```powershell
-.\target\release\qexed_installer_cli.exe pack --source "dist/qexed" --output "qexed.qxpack"
-.\target\release\qexed_installer_cli.exe install --archive "qexed.qxpack" --target "D:/Qexed"
-```
-
-### Config Documentation Generator
-
-![Qexed config documentation generator screenshot](/image/docs/gui/qexed-config-docs-gui-en.png)
-
-Start:
-
-```powershell
-.\target\release\qexed_config_to_mdx_gui.exe --generator ".\target\release\qexed_config_to_mdx.exe"
-```
-
-Fields:
-
-- `qexed_config_to_mdx executable`: generator path.
-- `Output directory`: root output directory, for example `qexed-config-docs`.
-- `Documentation languages, comma-separated`: for example `zh-CN,en`.
-- `Formats, comma-separated`: `all`, `markdown`, `mdx`, `next-pages`, `mkdocs`, `mdbook`, `python`, or `json`.
-- `Commit override`: optional output directory suffix.
-
-CLI equivalent:
-
-```powershell
-.\target\release\qexed_config_to_mdx.exe --out "qexed-config-docs" --lang zh-CN --lang en --format next-pages
-```
-
-### Plugin Manager
-
-![Qexed plugin manager screenshot](/image/docs/gui/qexed-plugin-manager-gui-en.png)
-
-Start:
-
-```powershell
-.\target\release\qexed_plugin_manager_gui.exe --dir "plugins"
-```
-
-Usage:
-
-- `Plugin directory` points to the server plugin directory. The default is `plugins`.
-- `Install file path` points to a `.wasm` plugin file.
-- Enabled plugins use the `.wasm` suffix.
-- Disabled plugins are renamed to `.wasm.disabled`.
-- Remove deletes either the enabled or disabled plugin file with the same name.
-
-CLI equivalents:
-
-```powershell
-.\target\release\qexed_plugin_manager_cli.exe --dir "plugins" list
-.\target\release\qexed_plugin_manager_cli.exe --dir "plugins" install "target/wasm32-unknown-unknown/release/example.wasm"
-.\target\release\qexed_plugin_manager_cli.exe --dir "plugins" disable "example"
-.\target\release\qexed_plugin_manager_cli.exe --dir "plugins" enable "example"
-.\target\release\qexed_plugin_manager_cli.exe --dir "plugins" remove "example"
-```
-
-### Favicon Converter
-
-![Qexed favicon converter screenshot](/image/docs/gui/qexed-favicon-gui-en.png)
-
-Start:
-
-```powershell
-.\target\release\qexed_favicon_gui.exe --config "config/qexed.toml"
-```
-
-Usage:
-
-- `PNG file path` is the server icon PNG. A `64x64` PNG is recommended.
-- `Config file path` is usually `config/qexed.toml`.
-- Apply writes a `data:image/png;base64,...` value into `[server].favicon`.
-- Generate data URI only prints the converted value without changing config.
-
-CLI equivalents:
-
-```powershell
-.\target\release\qexed_favicon_cli.exe convert --input "icon.png" --output "favicon.txt"
-.\target\release\qexed_favicon_cli.exe apply --input "icon.png" --config "config/qexed.toml"
-```
-
-### Code of Conduct Editor
-
-![Qexed code of conduct editor screenshot](/image/docs/gui/qexed-code-of-conduct-gui-en.png)
-
-Start:
-
-```powershell
-.\target\release\qexed_code_of_conduct_gui.exe --config "config/qexed.toml"
-```
-
-Usage:
-
-- `Config file path` is usually `config/qexed.toml`.
-- `Text language (locale)` is a Minecraft client locale, such as `zh_cn` or `en_us`.
-- Enable prompt writes `[server].code_of_conduct = true`.
-- The body is saved to `config/enable-code-of-conduct/<locale>.txt`.
-- Color and style buttons insert Minecraft `§` formatting codes; the preview updates live.
-
-CLI equivalents:
-
-```powershell
-.\target\release\qexed_code_of_conduct_cli.exe get --config "config/qexed.toml"
-.\target\release\qexed_code_of_conduct_cli.exe set --config "config/qexed.toml" --text "Welcome to Qexed"
-.\target\release\qexed_code_of_conduct_cli.exe set-file --config "config/qexed.toml" --input "rules.txt"
-```
+1. Select the correct Minecraft Java Edition version.
+2. Open Multiplayer and add server.
+3. Local address: `127.0.0.1:43145`.
+4. LAN address: replace with host LAN IP, e.g. `192.168.1.10:43145`.
 
 ## Troubleshooting
 
-### Port Already in Use
+### Port already in use
 
-Use another free port and update the PCL server address. This page uses `43145`:
+Change `ip` port in `config/qexed.toml` and restart.
 
-```toml
-[server]
-ip = "0.0.0.0:43145"
-```
+### Connection failed
 
-### Client Protocol Mismatch
-
-Qexed validates the protocol during login. The current required Minecraft Java Edition client version is `26.1.2`; any other version may be rejected during login.
-
-### Configuration Did Not Apply
-
-Make sure the PowerShell current directory is the directory you want to use as the server root. `qexed.exe` reads or creates `config/qexed.toml` relative to the current directory; starting it from the wrong directory creates another config there.
-
-### GUI Tool Does Not Open
-
-On Windows, confirm WebView2 Runtime is available. Then run the corresponding exe from PowerShell to catch system prompts or permission blocks.
+Check server process, firewall rules, and client/server version compatibility.
