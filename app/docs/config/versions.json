@@ -4,6 +4,15 @@
   "dev": [
     {
       "channel": "dev",
+      "id": "c74f9372d610",
+      "label": "c74f9372d610",
+      "sourceRef": "v4",
+      "sourceSha": "c74f9372d61056392610ce80b3b5d9c8c7194fd0",
+      "sourceDate": "2026-05-30",
+      "title": "不再强制默认主世界了"
+    },
+    {
+      "channel": "dev",
       "id": "3d0baac5031d",
       "label": "3d0baac5031d",
       "sourceRef": "v4",
