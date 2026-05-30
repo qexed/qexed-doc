@@ -1,4 +1,566 @@
-﻿# Plugin API Description
-> Author: InotArt
+# Plugin API AutoDoc
+> AutoDoc: qexed_config_to_mdx
 
-The current version of the SDK is unstable, so API documentation is not being written for now.
+- Commit: `c74f9372d61056392610ce80b3b5d9c8c7194fd0`
+- ABI: `wasm32-unknown-unknown`
+- Encoding: `postcard`
+
+## Runtime ABI
+
+Plugins must export linear memory and an allocator. Except for `qexed_plugin_init()`, event and query functions read postcard payloads through `(ptr: i32, len: i32)`. Query functions return an `i64` where the high 32 bits are the response pointer and the low 32 bits are the response length.
+
+```rust
+qexed_plugin_sdk::qexed_plugin_memory!();
+
+#[unsafe(no_mangle)]
+pub extern "C" fn qexed_plugin_priority() -> i32 { 100 }
+```
+
+- `memory`: WASM linear memory export.
+- `qexed_plugin_alloc(len: i32) -> i32`: Required; the host uses it to write payloads.
+- `qexed_plugin_dealloc(ptr: i32, len: i32)`: Optional; releases buffers written by the host or returned by the plugin.
+- `qexed_plugin_priority() -> i32`: Optional; larger values run earlier.
+
+## Events And Queries
+
+| Export | Kind | Payload | Response | Description |
+| --- | --- | --- | --- | --- |
+| `qexed_plugin_init` | Event | - | - | Called once after a plugin is loaded and instantiated. Use it for configuration bootstrap, host resource registration, or startup logs. |
+| `qexed_plugin_player_join` | Event | `PlayerPayload` | - | Emitted when a player joins the server. |
+| `qexed_plugin_player_leave` | Event | `PlayerPayload` | - | Emitted when a player leaves the server. |
+| `qexed_plugin_chunk_load` | Event | `ChunkPayload` | - | Emitted when a chunk enters the server-side loaded view. |
+| `qexed_plugin_chunk_unload` | Event | `ChunkPayload` | - | Emitted when a chunk leaves the server-side loaded view. |
+| `qexed_plugin_config_reload` | Event | `ConfigReloadPayload` | - | Emitted after a config file is loaded or reloaded; the payload contains the config path. |
+| `qexed_plugin_language_change` | Event | `LanguagePayload` | - | Emitted when the runtime language changes. |
+| `qexed_plugin_mining_speed` | Query | `MiningSpeedQuery` | `MiningSpeedResponse` | Lets plugins adjust mining speed by block, tool, and enchantments. |
+| `qexed_plugin_block_drops` | Query | `BlockDropQuery` | `BlockDropResponse` | Lets plugins replace or append block drops. |
+| `qexed_plugin_commands` | Query | - | `PluginCommandDefinition` | Collects player command definitions provided by plugins. |
+| `qexed_plugin_command_execute` | Query | `PluginCommandQuery` | `PluginCommandResponse` | Called when a player runs a plugin command and returns player actions. |
+| `qexed_plugin_npc_mutations` | Query | `NpcMutationQuery` | `NpcMutationResponse` | Lets plugins dynamically add, update, or remove NPCs. |
+| `qexed_plugin_npc_interact` | Event/Query | `NpcInteractPayload` | `PluginCommandResponse` | Triggered when a player interacts with an NPC; it can return actions for main-hand, off-hand, and attack events. |
+| `qexed_plugin_proxy_connect_result` | Event | `ProxyConnectResultPayload` | - | Called after a proxy transfer succeeds or fails. |
+| `qexed_plugin_placeholders` | Query | `PlaceholderQuery` | `PlaceholderResponse` | Resolves plugin placeholders in server text. |
+| `qexed_plugin_player_block_step` | Query | `BlockStepPayload` | `PluginCommandResponse` | Called when a player steps on a block; useful for jump pads, region triggers, and similar logic. |
+| `qexed_plugin_player_move` | Query | `PlayerMovePayload` | `PluginCommandResponse` | Called when a player's position changes. |
+| `qexed_plugin_player_input` | Query | `PlayerInputPayload` | `PluginCommandResponse` | Called when a player's input state changes; useful for mechanics such as double jump. |
+| `qexed_plugin_click_detected` | Event | `ClickDetectedPayload` | - | Notifies plugins when click detection reports a burst. |
+| `qexed_plugin_pathfinding` | Query | `PathfindingQuery` | `PathfindingResponse` | Reserved pathfinding query event; currently prefer the qexed::pathfinding_find host import. |
+| `qexed_plugin_custom_entities` | Query | - | `CustomEntityRegistryResponse` | Registers plugin-defined entity types with their backing Minecraft entity type and AI identifier. |
+| `qexed_plugin_entity_ai_tick` | Query | `EntityAiTickQuery` | `EntityAiTickResponse` | Called during an entity AI tick; plugins may return movement, look-at, or removal operations. |
+
+## Host Imports
+
+These functions are registered by the server under the `qexed` import module; prefer the wrappers provided by `qexed_plugin_sdk`.
+
+| Name | Host Signature | SDK Wrapper | Description |
+| --- | --- | --- | --- |
+| `log` | `qexed::log(ptr: i32, len: i32)` | `qexed_plugin_sdk::log(message)` | Writes a server-side plugin log line. |
+| `config_exists` | `qexed::config_exists(ptr: i32, len: i32) -> i32` | `qexed_plugin_sdk::config_exists(path)` | Checks whether a plugin config file exists. |
+| `config_read` | `qexed::config_read(path_ptr: i32, path_len: i32, out_ptr: i32, out_len: i32) -> i64` | `qexed_plugin_sdk::config_read(path)` | Reads a plugin config file. A negative return value asks the caller to grow the output buffer. |
+| `config_write` | `qexed::config_write(path_ptr: i32, path_len: i32, data_ptr: i32, data_len: i32) -> i32` | `qexed_plugin_sdk::config_write(path, contents)` | Writes a plugin config file. |
+| `economy_register_currency` | `qexed::economy_register_currency(id_ptr, id_len, name_ptr, name_len, symbol_ptr, symbol_len, fractional_digits) -> i32` | `qexed_plugin_sdk::economy_register_currency(id, name, symbol, fractional_digits)` | Registers an economy currency. |
+| `economy_currency_info` | `qexed::economy_currency_info(currency_ptr, currency_len, out_ptr, out_len) -> i64` | `qexed_plugin_sdk::economy_currency_info(currency)` | Reads economy currency information. |
+| `economy_balance` | `qexed::economy_balance(player_ptr, player_len, currency_ptr, currency_len) -> i64` | `qexed_plugin_sdk::economy_balance(player, currency)` | Reads a player's balance. |
+| `economy_set_balance` | `qexed::economy_set_balance(player_ptr, player_len, currency_ptr, currency_len, amount) -> i64` | `qexed_plugin_sdk::economy_set_balance(player, currency, amount)` | Sets a player's balance. |
+| `economy_deposit` | `qexed::economy_deposit(player_ptr, player_len, currency_ptr, currency_len, amount) -> i64` | `qexed_plugin_sdk::economy_deposit(player, currency, amount)` | Deposits into a player's balance. |
+| `economy_withdraw` | `qexed::economy_withdraw(player_ptr, player_len, currency_ptr, currency_len, amount) -> i64` | `qexed_plugin_sdk::economy_withdraw(player, currency, amount)` | Withdraws from a player's balance. |
+| `lottery_roll` | `qexed::lottery_roll(entries_ptr: i32, entries_len: i32, out_ptr: i32, out_len: i32) -> i64` | `qexed_plugin_sdk::lottery_roll(entries)` | Rolls one weighted random value. |
+| `pathfinding_find` | `qexed::pathfinding_find(query_ptr: i32, query_len: i32, out_ptr: i32, out_len: i32) -> i64` | `qexed_plugin_sdk::pathfinding_find(dimension, start, goal, max_nodes)` | Asks the server pathfinding service for path nodes. |
+
+## Payload Types
+
+### `PlayerPayload`
+
+Player event payload.
+
+| Field/Variant | Type | Default | Description |
+| --- | --- | --- | --- |
+| `uuid` | `String` | - | Player UUID. |
+| `username` | `String` | - | Username. |
+| `entity_id` | `i32` | - | Server entity ID. |
+| `language` | `String` | `""` | Player language. |
+| `dimension` | `String` | `"minecraft:overworld"` | Player dimension. |
+
+### `PlayerPayloadOwned`
+
+Owned player payload used by query structures that need nested player data.
+
+| Field/Variant | Type | Default | Description |
+| --- | --- | --- | --- |
+| `uuid` | `String` | - | Player UUID. |
+| `username` | `String` | - | Username. |
+| `entity_id` | `i32` | - | Server entity ID. |
+| `language` | `String` | `""` | Player language. |
+| `dimension` | `String` | `"minecraft:overworld"` | Player dimension. |
+
+### `ChunkPayload`
+
+Chunk load/unload event payload.
+
+| Field/Variant | Type | Default | Description |
+| --- | --- | --- | --- |
+| `dimension` | `String` | - | Dimension resource key. |
+| `chunk_x` | `i32` | - | Chunk X coordinate. |
+| `chunk_z` | `i32` | - | Chunk Z coordinate. |
+
+### `ConfigReloadPayload`
+
+Config reload event payload.
+
+| Field/Variant | Type | Default | Description |
+| --- | --- | --- | --- |
+| `path` | `String` | - | Config path. |
+
+### `LanguagePayload`
+
+Language change event payload.
+
+| Field/Variant | Type | Default | Description |
+| --- | --- | --- | --- |
+| `language` | `String` | - | Current language. |
+
+### `ItemEnchantment`
+
+Vanilla enchantment entry.
+
+| Field/Variant | Type | Default | Description |
+| --- | --- | --- | --- |
+| `id` | `String` | - | Enchantment resource key. |
+| `level` | `i32` | - | Enchantment level. |
+
+### `PluginEnchantment`
+
+Plugin-defined enchantment entry.
+
+| Field/Variant | Type | Default | Description |
+| --- | --- | --- | --- |
+| `id` | `String` | - | Custom enchantment ID. |
+| `level` | `i32` | - | Enchantment level. |
+
+### `MiningSpeedQuery`
+
+Mining speed query.
+
+| Field/Variant | Type | Default | Description |
+| --- | --- | --- | --- |
+| `block_state` | `i32` | - | Block state ID. |
+| `block_name` | `String` | - | Block resource key. |
+| `item_id` | `Option<i32>` | `None` | Tool item ID. |
+| `enchantments` | `Vec<ItemEnchantment>` | `[]` | Vanilla enchantments. |
+| `plugin_enchantments` | `Vec<PluginEnchantment>` | `[]` | Plugin enchantments. |
+| `speed` | `f32` | - | Current mining speed. |
+
+### `MiningSpeedResponse`
+
+Mining speed response.
+
+| Field/Variant | Type | Default | Description |
+| --- | --- | --- | --- |
+| `speed` | `Option<f32>` | `None` | Override speed. |
+| `multiplier` | `Option<f32>` | `None` | Multiplicative modifier. |
+| `add` | `Option<f32>` | `None` | Additive modifier. |
+
+### `BlockDropPosition`
+
+Block position.
+
+| Field/Variant | Type | Default | Description |
+| --- | --- | --- | --- |
+| `x` | `i32` | - | X coordinate. |
+| `y` | `i32` | - | Y coordinate. |
+| `z` | `i32` | - | Z coordinate. |
+
+### `BlockDropQuery`
+
+Block drop query.
+
+| Field/Variant | Type | Default | Description |
+| --- | --- | --- | --- |
+| `block_state` | `i32` | - | Block state ID. |
+| `block_name` | `String` | - | Block resource key. |
+| `position` | `BlockDropPosition` | - | Block position. |
+| `tool_item_id` | `Option<i32>` | `None` | Tool item ID. |
+| `enchantments` | `Vec<ItemEnchantment>` | `[]` | Vanilla enchantments. |
+| `plugin_enchantments` | `Vec<PluginEnchantment>` | `[]` | Plugin enchantments. |
+| `default_item_id` | `Option<i32>` | `None` | Default drop item ID. |
+
+### `BlockDropResponse`
+
+Block drop response.
+
+| Field/Variant | Type | Default | Description |
+| --- | --- | --- | --- |
+| `replace` | `bool` | `false` | Whether to replace default drops. |
+| `items` | `Vec<BlockDropItem>` | `[]` | Items to append or replace with. |
+
+### `BlockDropItem`
+
+Drop item entry.
+
+| Field/Variant | Type | Default | Description |
+| --- | --- | --- | --- |
+| `item_id` | `i32` | - | Item ID. |
+| `count` | `i32` | `1` | Count. |
+
+### `BlockStepPosition`
+
+Block position stepped on by a player.
+
+| Field/Variant | Type | Default | Description |
+| --- | --- | --- | --- |
+| `x` | `i32` | - | X coordinate. |
+| `y` | `i32` | - | Y coordinate. |
+| `z` | `i32` | - | Z coordinate. |
+
+### `PlayerPositionPayload`
+
+Player or entity position.
+
+| Field/Variant | Type | Default | Description |
+| --- | --- | --- | --- |
+| `x` | `f64` | - | X coordinate. |
+| `y` | `f64` | - | Y coordinate. |
+| `z` | `f64` | - | Z coordinate. |
+| `yaw` | `f32` | - | Yaw. |
+| `pitch` | `f32` | - | Pitch. |
+| `on_ground` | `bool` | - | Whether the entity is on the ground. |
+
+### `BlockStepPayload`
+
+Player block-step query.
+
+| Field/Variant | Type | Default | Description |
+| --- | --- | --- | --- |
+| `player` | `PlayerPayloadOwned` | - | Player. |
+| `dimension` | `String` | - | Dimension resource key. |
+| `block_state` | `i32` | - | Block state ID. |
+| `block_name` | `String` | - | Block resource key. |
+| `position` | `BlockStepPosition` | - | Block position. |
+| `player_position` | `PlayerPositionPayload` | - | Player position. |
+
+### `PlayerMovePayload`
+
+Player movement query.
+
+| Field/Variant | Type | Default | Description |
+| --- | --- | --- | --- |
+| `player` | `PlayerPayloadOwned` | - | Player. |
+| `dimension` | `String` | - | Dimension resource key. |
+| `previous_position` | `PlayerPositionPayload` | - | Previous position. |
+| `position` | `PlayerPositionPayload` | - | Current position. |
+
+### `PlayerInputState`
+
+Player input state.
+
+| Field/Variant | Type | Default | Description |
+| --- | --- | --- | --- |
+| `forward` | `bool` | - | Forward key. |
+| `backward` | `bool` | - | Backward key. |
+| `left` | `bool` | - | Left key. |
+| `right` | `bool` | - | Right key. |
+| `jump` | `bool` | - | Jump key. |
+| `shift` | `bool` | - | Sneak key. |
+| `sprint` | `bool` | - | Sprint key. |
+
+### `PlayerInputPayload`
+
+Player input query.
+
+| Field/Variant | Type | Default | Description |
+| --- | --- | --- | --- |
+| `player` | `PlayerPayloadOwned` | - | Player. |
+| `dimension` | `String` | - | Dimension resource key. |
+| `position` | `PlayerPositionPayload` | - | Player position. |
+| `previous_input` | `PlayerInputState` | - | Previous input state. |
+| `input` | `PlayerInputState` | - | Current input state. |
+
+### `ClickDetectedPayload`
+
+Click detection event payload.
+
+| Field/Variant | Type | Default | Description |
+| --- | --- | --- | --- |
+| `player` | `PlayerPayloadOwned` | - | Player. |
+| `dimension` | `String` | - | Dimension resource key. |
+| `position` | `PlayerPositionPayload` | - | Player position. |
+| `action` | `String` | - | Click action. |
+| `clicks` | `u32` | - | Clicks inside the window. |
+| `window_ms` | `u64` | - | Counting window in milliseconds. |
+
+### `PathfindingQuery`
+
+Pathfinding query.
+
+| Field/Variant | Type | Default | Description |
+| --- | --- | --- | --- |
+| `dimension` | `String` | - | Dimension resource key. |
+| `start` | `BlockDropPosition` | - | Start position. |
+| `goal` | `BlockDropPosition` | - | Goal position. |
+| `max_nodes` | `usize` | `0` | Maximum searched node count. |
+
+### `PathfindingResponse`
+
+Pathfinding response.
+
+| Field/Variant | Type | Default | Description |
+| --- | --- | --- | --- |
+| `found` | `bool` | `false` | Whether a path was found. |
+| `path` | `Vec<BlockDropPosition>` | `[]` | Path nodes. |
+
+### `PluginCommandDefinition`
+
+Plugin command definition.
+
+| Field/Variant | Type | Default | Description |
+| --- | --- | --- | --- |
+| `name` | `String` | - | Command name without slash. |
+| `description_key` | `String` | `""` | Command description translation key. |
+
+### `PluginCommandQuery`
+
+Plugin command execution query.
+
+| Field/Variant | Type | Default | Description |
+| --- | --- | --- | --- |
+| `command` | `String` | - | Command name. |
+| `argument` | `String` | - | Raw argument text. |
+| `player` | `PlayerPayloadOwned` | - | Player executing the command. |
+
+### `PluginCommandResponse`
+
+Plugin action response.
+
+| Field/Variant | Type | Default | Description |
+| --- | --- | --- | --- |
+| `handled` | `bool` | `false` | Whether the plugin handled the call. |
+| `actions` | `Vec<PlayerAction>` | `[]` | Player actions for the server to run. |
+
+### `ProxyConnectResultPayload`
+
+Proxy connection result event payload.
+
+| Field/Variant | Type | Default | Description |
+| --- | --- | --- | --- |
+| `player` | `PlayerPayloadOwned` | - | Player. |
+| `target_server` | `String` | - | Target server. |
+| `current_server` | `String` | `""` | Current server. |
+| `proxy_protocol` | `String` | `""` | Proxy protocol. |
+| `status_code` | `i32` | - | Status code. |
+| `status` | `String` | - | Status text. |
+| `success` | `bool` | - | Whether the transfer succeeded. |
+| `message` | `String` | `""` | Additional message. |
+
+### `PlaceholderQuery`
+
+Placeholder resolution query.
+
+| Field/Variant | Type | Default | Description |
+| --- | --- | --- | --- |
+| `player` | `Option<PlayerPayloadOwned>` | `None` | Optional player context. |
+| `text` | `String` | - | Text to resolve. |
+| `context` | `Vec<PlaceholderContext>` | `[]` | Additional context. |
+
+### `PlaceholderContext`
+
+Placeholder context key/value pair.
+
+| Field/Variant | Type | Default | Description |
+| --- | --- | --- | --- |
+| `key` | `String` | - | Context key. |
+| `value` | `String` | - | Context value. |
+
+### `PlaceholderResponse`
+
+Placeholder response.
+
+| Field/Variant | Type | Default | Description |
+| --- | --- | --- | --- |
+| `replacements` | `Vec<PlaceholderReplacement>` | `[]` | Replacements. |
+
+### `PlaceholderReplacement`
+
+Placeholder replacement.
+
+| Field/Variant | Type | Default | Description |
+| --- | --- | --- | --- |
+| `key` | `String` | - | Placeholder key. |
+| `value` | `String` | - | Replacement value. |
+
+### `NpcInteractPayload`
+
+NPC interaction payload.
+
+| Field/Variant | Type | Default | Description |
+| --- | --- | --- | --- |
+| `player` | `PlayerPayloadOwned` | - | Player. |
+| `entity` | `NpcEntityPayload` | - | NPC entity. |
+| `action` | `String` | - | Action type. |
+| `hand` | `String` | `""` | Interaction hand. |
+| `configured_event` | `String` | `""` | Event name configured for the NPC. |
+
+### `NpcEntityPayload`
+
+NPC entity payload.
+
+| Field/Variant | Type | Default | Description |
+| --- | --- | --- | --- |
+| `key` | `String` | - | NPC config key. |
+| `entity_id` | `i32` | - | Server entity ID. |
+| `dimension` | `String` | - | Dimension resource key. |
+| `x` | `f64` | - | X coordinate. |
+| `y` | `f64` | - | Y coordinate. |
+| `z` | `f64` | - | Z coordinate. |
+| `yaw` | `f32` | - | Yaw. |
+| `pitch` | `f32` | - | Pitch. |
+
+### `NpcMutationQuery`
+
+NPC mutation query.
+
+| Field/Variant | Type | Default | Description |
+| --- | --- | --- | --- |
+| `reason` | `String` | - | Reason for the query. |
+
+### `NpcMutationResponse`
+
+NPC mutation response.
+
+| Field/Variant | Type | Default | Description |
+| --- | --- | --- | --- |
+| `operations` | `Vec<NpcMutationOp>` | `[]` | Mutation operations. |
+
+### `NpcMutationOp`
+
+NPC mutation operation enum: Upsert or Remove.
+
+| Field/Variant | Type | Default | Description |
+| --- | --- | --- | --- |
+| `Upsert { npc }` | `NpcUpsert` | - | Adds or updates an NPC. |
+| `Remove { key }` | `String` | - | Removes an NPC by key. |
+
+### `NpcUpsert`
+
+NPC upsert data.
+
+| Field/Variant | Type | Default | Description |
+| --- | --- | --- | --- |
+| `key` | `String` | - | Stable NPC key. |
+| `dimension` | `String` | `"minecraft:overworld"` | Dimension resource key. |
+| `x` | `f64` | - | X coordinate. |
+| `y` | `f64` | - | Y coordinate. |
+| `z` | `f64` | - | Z coordinate. |
+| `yaw` | `f32` | `0` | Yaw. |
+| `pitch` | `f32` | `0` | Pitch. |
+| `name` | `String` | `""` | NPC player name. |
+| `display_name` | `String` | `""` | Display name. |
+| `skin_textures` | `String` | `""` | Mojang texture property. |
+| `skin_signature` | `String` | `""` | Mojang texture signature. |
+| `look_at_players` | `bool` | `false` | Whether the NPC looks at nearby players. |
+| `main_hand_event` | `String` | `"interact"` | Main-hand interaction event name. |
+| `off_hand_event` | `String` | `"interact_off_hand"` | Off-hand interaction event name. |
+| `attack_event` | `String` | `"attack"` | Attack interaction event name. |
+
+### `CustomEntityDefinition`
+
+Plugin-defined custom entity definition.
+
+| Field/Variant | Type | Default | Description |
+| --- | --- | --- | --- |
+| `id` | `String` | - | Custom entity ID, for example demo:patrol_guard. |
+| `entity_type` | `String` | `"minecraft:armor_stand"` | Backing Minecraft entity type. |
+| `display_name` | `String` | `""` | Default display name. |
+| `ai` | `String` | `""` | Default AI identifier, for example plugin:demo_patrol. |
+
+### `CustomEntityRegistryResponse`
+
+Custom entity registry response.
+
+| Field/Variant | Type | Default | Description |
+| --- | --- | --- | --- |
+| `entities` | `Vec<CustomEntityDefinition>` | `[]` | Custom entity definitions. |
+
+### `EntityAiTickQuery`
+
+Entity AI tick query.
+
+| Field/Variant | Type | Default | Description |
+| --- | --- | --- | --- |
+| `entity` | `EntityAiEntityPayload` | - | Current entity. |
+| `nearby_players` | `Vec<EntityAiPlayerPayload>` | `[]` | Nearby players. |
+| `tick_ms` | `u64` | - | AI tick interval in milliseconds. |
+
+### `EntityAiEntityPayload`
+
+Entity information for an AI tick.
+
+| Field/Variant | Type | Default | Description |
+| --- | --- | --- | --- |
+| `key` | `String` | - | Stable entity key. |
+| `entity_id` | `i32` | - | Server entity ID. |
+| `entity_type` | `String` | - | Backing Minecraft entity type. |
+| `custom_type` | `String` | `""` | Plugin custom entity type. |
+| `ai` | `String` | `""` | AI identifier. |
+| `spawn_rule` | `String` | `""` | Spawn rule that produced the entity. |
+| `dimension` | `String` | - | Dimension resource key. |
+| `position` | `PlayerPositionPayload` | - | Entity position. |
+
+### `EntityAiPlayerPayload`
+
+Nearby player information for an AI tick.
+
+| Field/Variant | Type | Default | Description |
+| --- | --- | --- | --- |
+| `player` | `PlayerPayloadOwned` | - | Player. |
+| `position` | `PlayerPositionPayload` | - | Player position. |
+
+### `EntityAiTickResponse`
+
+Entity AI tick response.
+
+| Field/Variant | Type | Default | Description |
+| --- | --- | --- | --- |
+| `operations` | `Vec<EntityAiOperation>` | `[]` | AI operations. |
+
+### `EntityAiOperation`
+
+Entity AI operation enum: MoveDelta, LookAt, or Remove.
+
+| Field/Variant | Type | Default | Description |
+| --- | --- | --- | --- |
+| `MoveDelta { x, y, z, yaw, pitch }` | `f64 / Option<f32>` | - | Moves the entity by a delta and optionally updates rotation. |
+| `LookAt { x, y, z }` | `f64` | - | Makes the entity look at a position. |
+| `Remove` | `unit` | - | Removes the entity. |
+
+### `PlayerAction`
+
+Server-side action enum for a player.
+
+| Field/Variant | Type | Default | Description |
+| --- | --- | --- | --- |
+| `SystemMessage` | `{ text, translate, with, overlay }` | - | Sends a system message. |
+| `Teleport` | `{ dimension, x, y, z, yaw, pitch }` | - | Teleports the player. |
+| `Transfer` | `{ host, port, message }` | - | Transfers the client connection. |
+| `ProxyConnect` | `{ server, message }` | - | Connects through the proxy to a backend server. |
+| `OpenMenu` | `{ menu }` | - | Opens a configured menu. |
+| `SetPlayersVisible` | `{ visible }` | - | Toggles visibility of other players. |
+| `Velocity` | `{ x, y, z, additive }` | - | Sets or adds player velocity. |
+
+## Minimal Example
+
+```rust
+use qexed_plugin_sdk::{PlayerPayload, decode_payload};
+
+qexed_plugin_sdk::qexed_plugin_memory!();
+
+#[unsafe(no_mangle)]
+pub extern "C" fn qexed_plugin_player_join(ptr: i32, len: i32) {
+    let Some(player) = (unsafe { decode_payload::<PlayerPayload>(ptr, len) }) else {
+        qexed_plugin_sdk::log("player_join decode failed");
+        return;
+    };
+    qexed_plugin_sdk::log(&format!("{} joined", player.username));
+}
+```
+
+See `plugins/examples` for complete examples. `command_npc_demo` covers commands, NPCs, placeholders, custom entities, and plugin AI.

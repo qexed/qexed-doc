@@ -44,6 +44,15 @@ cargo build --release -p qexed_tools --bins
 cargo build --release -p qexed_config --bin qexed_config_to_mdx
 ```
 
+## 生成 AutoDoc 文档
+
+配置文档和插件 API 文档都由 `qexed_config_to_mdx` 生成。官网仓库使用 Next.js app router，插件 API 页面目标目录是 `app/docs/plugin-api`。
+
+```powershell
+cargo run -p qexed_config --bin qexed_config_to_mdx -- --format next-app --out "target/autodoc-config"
+cargo run -p qexed_config --bin qexed_config_to_mdx -- --format json --out "target/autodoc-smoke" --plugin-docs-out "E:/code/qexed-website/app/docs/plugin-api"
+```
+
 ## 开发建议
 
 - 优先使用稳定分支 API 进行插件和配置联调。
