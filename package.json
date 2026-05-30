@@ -6,7 +6,8 @@
     "dev": "next dev --webpack",
     "build": "next build --webpack",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "docs:fill-version-dates": "node scripts/fill-config-version-dates.mjs"
   },
   "dependencies": {
     "@next/mdx": "^16.2.3",

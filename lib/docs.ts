@@ -10,6 +10,12 @@ export type ConfigDocsVersion = {
   sourceRef: string;
   sourceSha: string;
   title: string;
+  sourceDate?: string;
+};
+
+export type ConfigDocsVersionGroup = {
+  dateKey: string;
+  versions: ConfigDocsVersion[];
 };
 
 export type DocsNavGroup = {
@@ -315,6 +321,36 @@ export function getDocsConfigVersionSwitchHref(
   });
 }
 
+export function getDocsConfigVersionGroups(channel: DocsConfigChannel): ConfigDocsVersionGroup[] {
+  const versions = CONFIG_DOCS_VERSIONS[channel];
+  const groups = new Map<string, ConfigDocsVersion[]>();
+
+  versions.forEach((version) => {
+    const dateKey = normalizeVersionDate(version.sourceDate);
+    const bucket = groups.get(dateKey);
+    if (bucket) {
+      bucket.push(version);
+      return;
+    }
+    groups.set(dateKey, [version]);
+  });
+
+  const sortedDateKeys = Array.from(groups.keys()).sort((a, b) => {
+    if (a === "unknown") {
+      return 1;
+    }
+    if (b === "unknown") {
+      return -1;
+    }
+    return a < b ? 1 : -1;
+  });
+
+  return sortedDateKeys.map((dateKey) => ({
+    dateKey,
+    versions: groups.get(dateKey) ?? [],
+  }));
+}
+
 export function getDocsSourcePath(pathname: string): string {
   const normalizedPath = normalizePathname(pathname);
 
@@ -448,4 +484,13 @@ function isDocsConfigChannel(value: string | undefined): value is DocsConfigChan
 function formatBreadcrumbSegment(segment: string): string {
   const decoded = decodeURIComponent(segment);
   return decoded.replace(/[-_]/g, " ");
+}
+
+function normalizeVersionDate(value: string | undefined): string {
+  if (!value) {
+    return "unknown";
+  }
+
+  const matched = value.match(/^\d{4}-\d{2}-\d{2}$/);
+  return matched ? value : "unknown";
 }

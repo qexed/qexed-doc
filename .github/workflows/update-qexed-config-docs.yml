@@ -1,4 +1,4 @@
-name: Update Qexed config docs
+﻿name: Update Qexed config docs
 
 on:
   repository_dispatch:
@@ -89,6 +89,7 @@ jobs:
           fi
 
           echo "QEXED_COMMIT=$(git -C "${source_dir}" rev-parse HEAD)" >> "${GITHUB_ENV}"
+          echo "QEXED_COMMIT_DATE=$(git -C "${source_dir}" show -s --format=%cI HEAD | cut -c1-10)" >> "${GITHUB_ENV}"
           {
             echo "QEXED_COMMIT_TITLE<<EOF"
             git -C "${source_dir}" log -1 --pretty=%s
@@ -180,6 +181,7 @@ jobs:
           const label = process.env.QEXED_VERSION_LABEL;
           const sourceRef = process.env.QEXED_REF;
           const sourceSha = process.env.QEXED_COMMIT;
+          const sourceDate = process.env.QEXED_COMMIT_DATE;
           const title = process.env.QEXED_COMMIT_TITLE;
 
           const versions = JSON.parse(fs.readFileSync(path, "utf8"));
@@ -191,6 +193,7 @@ jobs:
             label: channel === "stable" ? label : sourceSha.slice(0, 12),
             sourceRef,
             sourceSha,
+            sourceDate,
             title: channel === "stable" ? label : title,
           });
 
@@ -271,3 +274,4 @@ jobs:
           else
             gh pr create --base "${BASE_BRANCH}" --head "${branch}" --title "${title}" --body "${body}"
           fi
+

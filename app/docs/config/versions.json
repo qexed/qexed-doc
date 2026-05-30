@@ -8,7 +8,8 @@
       "label": "9405804fc342",
       "sourceRef": "v4",
       "sourceSha": "9405804fc342ef459f7973feca99c53057b12126",
-      "title": "降低Qexed主模块的耦合度，拆分多模块"
+      "title": "降低Qexed主模块的耦合度，拆分多模块",
+      "sourceDate": "2026-05-30"
     },
     {
       "channel": "dev",
@@ -16,7 +17,8 @@
       "label": "a183bf8bf927",
       "sourceRef": "v4",
       "sourceSha": "a183bf8bf92742c391c1925ed7856e4cebd5cb02",
-      "title": "AutoDoc 注释完善,现在每个文件都会介绍是干啥的了"
+      "title": "AutoDoc 注释完善,现在每个文件都会介绍是干啥的了",
+      "sourceDate": "2026-05-29"
     },
     {
       "channel": "dev",
@@ -24,7 +26,8 @@
       "label": "ff4aed72f37f",
       "sourceRef": "v4",
       "sourceSha": "ff4aed72f37f9dc8703c9356b90bdfae99767e58",
-      "title": "修复了Linux构建下的Qexed无法正常运行的问题(注册表丢失火焰+方块状态错误只有石头和水的静态资源的bug)"
+      "title": "修复了Linux构建下的Qexed无法正常运行的问题(注册表丢失火焰+方块状态错误只有石头和水的静态资源的bug)",
+      "sourceDate": "2026-05-29"
     },
     {
       "channel": "dev",
@@ -32,7 +35,8 @@
       "label": "4018875ddd2b",
       "sourceRef": "v4",
       "sourceSha": "4018875ddd2b12c3d26edb46b6bfb216c83e30e7",
-      "title": "区块加载移动优化，延迟加载，减少io"
+      "title": "区块加载移动优化，延迟加载，减少io",
+      "sourceDate": "2026-05-29"
     },
     {
       "channel": "dev",
@@ -40,7 +44,8 @@
       "label": "d71a7c6e2f4c",
       "sourceRef": "v4",
       "sourceSha": "d71a7c6e2f4ccc77084271e241e4df57fb03e382",
-      "title": "修复物品栏其他物品放置在菜单物品上复制菜单物品的bug"
+      "title": "修复物品栏其他物品放置在菜单物品上复制菜单物品的bug",
+      "sourceDate": "2026-05-29"
     },
     {
       "channel": "dev",
@@ -48,7 +53,8 @@
       "label": "f57af391ad79",
       "sourceRef": "v4",
       "sourceSha": "f57af391ad79823aac42b78399cefdc381ed31fc",
-      "title": "SDK 支持经济api"
+      "title": "SDK 支持经济api",
+      "sourceDate": "2026-05-29"
     },
     {
       "channel": "dev",
@@ -56,7 +62,8 @@
       "label": "0fae15995a40",
       "sourceRef": "v4",
       "sourceSha": "0fae15995a40437434d60f2a083f00ffb89751c9",
-      "title": "Merge branch 'v4' of github.com:qexed/Qexed into v4"
+      "title": "Merge branch 'v4' of github.com:qexed/Qexed into v4",
+      "sourceDate": "2026-05-28"
     },
     {
       "channel": "dev",
@@ -64,7 +71,8 @@
       "label": "04c4bd8fbd93",
       "sourceRef": "v4",
       "sourceSha": "04c4bd8fbd93f14caaf2102bb9763acec4126451",
-      "title": "菜单事件支持(物品bug还在修)"
+      "title": "菜单事件支持(物品bug还在修)",
+      "sourceDate": "2026-05-29"
     },
     {
       "channel": "dev",
@@ -72,7 +80,8 @@
       "label": "55173f1a5d15",
       "sourceRef": "v4",
       "sourceSha": "55173f1a5d15457782e36d107cd880088f99b451",
-      "title": "Docker Cross 构建支持"
+      "title": "Docker Cross 构建支持",
+      "sourceDate": "2026-05-28"
     },
     {
       "channel": "dev",
@@ -80,7 +89,8 @@
       "label": "3e2bd11f6a66",
       "sourceRef": "v4",
       "sourceSha": "3e2bd11f6a668d030499ae16b7f2ee27607d26cd",
-      "title": "SDK的Npc Api 修复玩家左右键失效Bug,同时移除json的sdk 例子"
+      "title": "SDK的Npc Api 修复玩家左右键失效Bug,同时移除json的sdk 例子",
+      "sourceDate": "2026-05-28"
     },
     {
       "channel": "dev",
@@ -88,7 +98,8 @@
       "label": "47791c57635b",
       "sourceRef": "v4",
       "sourceSha": "47791c57635b3489528d52cad79132bd734fde24",
-      "title": "新增指令占位"
+      "title": "新增指令占位",
+      "sourceDate": "2026-05-28"
     },
     {
       "channel": "dev",
@@ -96,7 +107,8 @@
       "label": "d14df6e213ae",
       "sourceRef": "v4",
       "sourceSha": "d14df6e213ae5ee4fb70f2fc21f9b748d896d2ab",
-      "title": "Merge branch 'v4' of github.com:qexed/Qexed into v4"
+      "title": "Merge branch 'v4' of github.com:qexed/Qexed into v4",
+      "sourceDate": "2026-05-28"
     },
     {
       "channel": "dev",
@@ -104,7 +116,8 @@
       "label": "5387bec02763",
       "sourceRef": "v4",
       "sourceSha": "5387bec027638f2ab18d232e70c862e06146539c",
-      "title": "Merge branch 'v4' of github.com:qexed/Qexed into v4"
+      "title": "Merge branch 'v4' of github.com:qexed/Qexed into v4",
+      "sourceDate": "2026-05-27"
     },
     {
       "channel": "dev",
@@ -112,7 +125,8 @@
       "label": "6d2728660d70",
       "sourceRef": "v4",
       "sourceSha": "6d2728660d70a8cc20d304a7bdcf2895388704e7",
-      "title": "优化了区块生成性能"
+      "title": "优化了区块生成性能",
+      "sourceDate": "2026-05-27"
     },
     {
       "channel": "dev",
@@ -120,7 +134,8 @@
       "label": "1770feea418f",
       "sourceRef": "v4",
       "sourceSha": "1770feea418f56855e0807b5d135455af62bd52a",
-      "title": "Merge branch 'v4' of github.com:qexed/Qexed into v4"
+      "title": "Merge branch 'v4' of github.com:qexed/Qexed into v4",
+      "sourceDate": "2026-05-26"
     },
     {
       "channel": "dev",
@@ -128,7 +143,8 @@
       "label": "c5b8c2d86c1f",
       "sourceRef": "v4",
       "sourceSha": "c5b8c2d86c1fc33bed49e70088bef16b32e303d8",
-      "title": "Merge pull request #15 from qexed/alert-autofix-7"
+      "title": "Merge pull request #15 from qexed/alert-autofix-7",
+      "sourceDate": "2026-05-26"
     },
     {
       "channel": "dev",
@@ -136,7 +152,8 @@
       "label": "a56ed29cb901",
       "sourceRef": "v4",
       "sourceSha": "a56ed29cb901395d1f2141cbe8f6febc93bbd174",
-      "title": "docs snapshot a56ed29"
+      "title": "docs snapshot a56ed29",
+      "sourceDate": "2026-05-26"
     }
   ]
 }

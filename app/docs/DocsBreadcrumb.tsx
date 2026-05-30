@@ -17,7 +17,7 @@ export default function DocsBreadcrumb() {
       {items.map((item, index) => {
         const isLast = index === items.length - 1;
         return (
-          <span key={item.href}>
+          <span key={`${item.href}:${index}`}>
             {!isLast ? (
               <Link href={item.href}>{item.title}</Link>
             ) : (
