@@ -4,6 +4,14 @@
   "dev": [
     {
       "channel": "dev",
+      "id": "9405804fc342",
+      "label": "9405804fc342",
+      "sourceRef": "v4",
+      "sourceSha": "9405804fc342ef459f7973feca99c53057b12126",
+      "title": "降低Qexed主模块的耦合度，拆分多模块"
+    },
+    {
+      "channel": "dev",
       "id": "a183bf8bf927",
       "label": "a183bf8bf927",
       "sourceRef": "v4",

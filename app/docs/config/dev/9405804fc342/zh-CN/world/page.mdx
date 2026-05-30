@@ -1,0 +1,506 @@
+import {
+  ConfigComplexDetails,
+  ConfigDocEditor,
+  ConfigDocProvider,
+  ConfigFieldTable,
+} from "../../ConfigDocClient";
+
+export const configFields = [
+  {
+    "path": "chunk_load_parallelism",
+    "description": "每名玩家同时构建区块的最大任务数",
+    "value_type": "integer",
+    "default_value": "4",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "chunk_update_delay_ms",
+    "description": "玩家移动后延迟应用区块中心更新的毫秒数。若延迟后玩家仍在原区块第一圈 8 邻域内，只处理新增边缘区块和延迟卸载区块。",
+    "value_type": "integer",
+    "default_value": "1000",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "dimension",
+    "description": "默认维度资源键",
+    "value_type": "string",
+    "default_value": "\"minecraft:overworld\"",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "dimension_type",
+    "description": "默认维度类型资源键",
+    "value_type": "string",
+    "default_value": "\"minecraft:overworld\"",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "game_mode",
+    "description": "默认游戏模式：survival、creative、adventure 或 spectator",
+    "value_type": "string",
+    "default_value": "\"survival\"",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "generator",
+    "description": "存档区块不存在时使用的世界生成器：empty、vanilla_flat 或 vanilla_noise",
+    "value_type": "string",
+    "default_value": "\"empty\"",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "generator_preset",
+    "description": "世界生成器预设。vanilla_flat 使用 Minecraft flat_level_generator_preset ID，例如 minecraft:classic_flat。",
+    "value_type": "string",
+    "default_value": "\"minecraft:classic_flat\"",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "gpu",
+    "description": "世界光照与 vanilla_noise 后处理 GPU 计算设置（实验性）。GPU 不可用时回退 CPU。",
+    "value_type": "object",
+    "default_value": "device = \"discrete\"\nenable = false",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "gpu.device",
+    "description": "GPU 选择器：discrete、integrated、cpu、auto，或数字适配器索引",
+    "value_type": "string",
+    "default_value": "\"discrete\"",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "gpu.enable",
+    "description": "启用实验性 GPU 世界计算。关闭时使用 CPU；GPU 不可用时回退 CPU。",
+    "value_type": "boolean",
+    "default_value": "false",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "light",
+    "description": "世界光照模式：static、dynamic，或 0 到 15 的固定亮度整数",
+    "value_type": "string",
+    "default_value": "\"static\"",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "light_algorithm",
+    "description": "世界光照计算算法：fast 或 ray_trace",
+    "value_type": "string",
+    "default_value": "\"fast\"",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "path",
+    "description": "世界存档目录",
+    "value_type": "string",
+    "default_value": "\"world\"",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "precompiled_chunks",
+    "description": "预编译区块数据包缓存。只读世界推荐启用，它会复用已编码的区块数据包，避免为每个玩家重复构建完整区块对象。",
+    "value_type": "object",
+    "default_value": "block_state_cache_limit = 65536\nenable = false\nlight = true\nmax_cached_packet_bytes = 16777216\nmax_cached_packets = 256",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "precompiled_chunks.block_state_cache_limit",
+    "description": "不保留完整区块对象时，为插件查询保留的单方块状态数量上限。0 表示关闭方块状态查询缓存。",
+    "value_type": "integer",
+    "default_value": "65536",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "precompiled_chunks.enable",
+    "description": "启用预编译区块数据包。只读世界收益最大；可写世界在方块变更时会失效受影响区块的数据包。",
+    "value_type": "boolean",
+    "default_value": "false",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "precompiled_chunks.light",
+    "description": "将光照数据也纳入预编译数据包。动态光照或需要外部刷新光照时可关闭，让光照单独重建。",
+    "value_type": "boolean",
+    "default_value": "true",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "precompiled_chunks.max_cached_packet_bytes",
+    "description": "预编译区块数据包缓存可使用的最大总字节数。0 表示不限制字节数。玩家可以跑图的世界应将此值设得保守。",
+    "value_type": "integer",
+    "default_value": "16777216",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "precompiled_chunks.max_cached_packets",
+    "description": "内存中保留的最大预编译区块数据包数量。0 表示不限制。",
+    "value_type": "integer",
+    "default_value": "256",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "read_only",
+    "description": "启用只读世界模式。玩家世界修改会被拒绝，不会写入世界。",
+    "value_type": "boolean",
+    "default_value": "false",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "seed",
+    "description": "vanilla_noise 使用的世界生成种子。0 对应 Minecraft 默认种子值。",
+    "value_type": "integer",
+    "default_value": "0",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "simulation_distance",
+    "description": "初始模拟距离",
+    "value_type": "integer",
+    "default_value": "3",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "spawn",
+    "description": "玩家出生坐标与朝向",
+    "value_type": "object",
+    "default_value": "pitch = 0.0\nx = 0.0\ny = 0.0\nyaw = 0.0\nz = 0.0",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "spawn.pitch",
+    "description": "出生点俯仰角",
+    "value_type": "number",
+    "default_value": "0.0",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "spawn.x",
+    "description": "出生点 X 坐标",
+    "value_type": "number",
+    "default_value": "0.0",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "spawn.y",
+    "description": "出生点 Y 坐标",
+    "value_type": "number",
+    "default_value": "0.0",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "spawn.yaw",
+    "description": "出生点水平朝向",
+    "value_type": "number",
+    "default_value": "0.0",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "spawn.z",
+    "description": "出生点 Z 坐标",
+    "value_type": "number",
+    "default_value": "0.0",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "spawn_protection_radius",
+    "description": "出生点保护半径，单位为方块。0 表示关闭出生点保护。",
+    "value_type": "integer",
+    "default_value": "16",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "view_distance",
+    "description": "初始区块视距",
+    "value_type": "integer",
+    "default_value": "3",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  }
+];
+
+export const configDocs = [
+  {
+    "name": "qexed",
+    "configPath": "config/qexed.toml",
+    "route": "qexed",
+    "description": "qexed.toml: Qexed 主配置。用于全局开关；运行时模块拆分为独立的 qexed_* 应用配置文件。"
+  },
+  {
+    "name": "qexed_plugin_download",
+    "configPath": "config/qexed_plugin_download.toml",
+    "route": "qexed_plugin_download",
+    "description": "qexed_plugin_download.toml: 插件下载源和认证设置。"
+  },
+  {
+    "name": "qexed_server",
+    "configPath": "config/qexed_server.toml",
+    "route": "qexed_server",
+    "description": "qexed_server.toml: 核心服务端运行、网络、代理、速率限制、MOTD 和图标设置。"
+  },
+  {
+    "name": "qexed_lan_discovery",
+    "configPath": "config/qexed_lan_discovery.toml",
+    "route": "qexed_lan_discovery",
+    "description": "qexed_lan_discovery.toml: Minecraft 局域网发现广播设置。"
+  },
+  {
+    "name": "qexed_content_filter",
+    "configPath": "config/qexed_content_filter.toml",
+    "route": "qexed_content_filter",
+    "description": "qexed_content_filter.toml: 聊天内容审核引擎、词库和外部 API 设置。"
+  },
+  {
+    "name": "qexed_entity",
+    "configPath": "config/qexed_entity.toml",
+    "route": "qexed_entity",
+    "description": "qexed_entity.toml: 静态实体、NPC 和悬浮字配置。"
+  },
+  {
+    "name": "qexed_entity_rendering",
+    "configPath": "config/qexed_entity_rendering.toml",
+    "route": "qexed_entity_rendering",
+    "description": "qexed_entity_rendering.toml: 按玩家视角的实体渲染距离和实体堆叠显示设置。"
+  },
+  {
+    "name": "qexed_lobby",
+    "configPath": "config/qexed_lobby.toml",
+    "route": "qexed_lobby",
+    "description": "qexed_lobby.toml: 大厅模式、后端选择器、导航器物品、广播和 BossBar 设置。"
+  },
+  {
+    "name": "qexed_menus",
+    "configPath": "config/qexed_menus.toml",
+    "route": "qexed_menus",
+    "description": "qexed_menus.toml: 物品栏快捷菜单和箱子菜单定义。"
+  },
+  {
+    "name": "qexed_permissions",
+    "configPath": "config/qexed_permissions.toml",
+    "route": "qexed_permissions",
+    "description": "qexed_permissions.toml: 本地权限或 LuckPerms 权限后端设置。"
+  },
+  {
+    "name": "qexed_placeholders",
+    "configPath": "config/qexed_placeholders.toml",
+    "route": "qexed_placeholders",
+    "description": "qexed_placeholders.toml: 文本占位符格式化设置。"
+  },
+  {
+    "name": "qexed_player_audit",
+    "configPath": "config/qexed_player_audit.toml",
+    "route": "qexed_player_audit",
+    "description": "qexed_player_audit.toml: 玩家行为审计开关和存储设置。"
+  },
+  {
+    "name": "qexed_player_data",
+    "configPath": "config/qexed_player_data.toml",
+    "route": "qexed_player_data",
+    "description": "qexed_player_data.toml: 玩家数据持久化引擎和数据库连接设置。"
+  },
+  {
+    "name": "qexed_player_messages",
+    "configPath": "config/qexed_player_messages.toml",
+    "route": "qexed_player_messages",
+    "description": "qexed_player_messages.toml: 玩家进服和退服提示模板。"
+  },
+  {
+    "name": "qexed_resource_pack",
+    "configPath": "config/qexed_resource_pack.toml",
+    "route": "qexed_resource_pack",
+    "description": "qexed_resource_pack.toml: 服务端资源包下发和对象存储设置。"
+  },
+  {
+    "name": "qexed_scoreboard",
+    "configPath": "config/qexed_scoreboard.toml",
+    "route": "qexed_scoreboard",
+    "description": "qexed_scoreboard.toml: 侧边栏计分板目标、标题和行内容设置。"
+  },
+  {
+    "name": "world",
+    "configPath": "config/world.toml",
+    "route": "world",
+    "description": "world.toml: 世界存档、生成器、出生点、光照和 GPU 计算设置。"
+  },
+  {
+    "name": "qexed_warden",
+    "configPath": "config/qexed_warden.toml",
+    "route": "qexed_warden",
+    "description": "qexed_warden.toml: 配置文件。"
+  },
+  {
+    "name": "qexed_ip_connect_speed_test",
+    "configPath": "config/qexed_ip_connect_speed_test.toml",
+    "route": "qexed_ip_connect_speed_test",
+    "description": "qexed_ip_connect_speed_test.toml: 配置文件。"
+  }
+];
+
+export const configLabels = {
+  "clear": "清空",
+  "complexDetails": "复杂类型详情",
+  "copied": "已复制",
+  "copy": "复制",
+  "currentValue": "当前值",
+  "danger": "危险",
+  "defaultValue": "默认值",
+  "deprecated": "已废弃",
+  "description": "说明",
+  "detailsLink": "见 #{path}",
+  "editorSubtitle": "粘贴或上传配置文件，文档中的匹配字段会显示当前值。",
+  "editorTitle": "TOML 在线预览",
+  "fieldUnit": "个字段",
+  "fileLabel": "TOML",
+  "matchedFields": "个字段匹配",
+  "migration": "迁移",
+  "missing": "未提供",
+  "none": "无",
+  "notLoaded": "粘贴或上传 TOML 后预览当前值。",
+  "notice": "提示",
+  "parseError": "TOML 解析失败",
+  "parseOk": "TOML 已解析",
+  "pastePlaceholder": "在这里粘贴 TOML...",
+  "path": "配置项",
+  "pendingDeprecated": "即将废弃",
+  "upload": "上传 TOML",
+  "valueType": "类型",
+  "viewDetails": "查看详情",
+  "warning": "警告"
+};
+
+# world
+
+- 提交: `9405804fc342ef459f7973feca99c53057b12126`
+- 语言: `zh-CN`
+- 配置文件: `config/world.toml`
+- 字段数量: `30`
+- 说明: world.toml: 世界存档、生成器、出生点、光照和 GPU 计算设置。
+
+<ConfigDocProvider appName="world" configPath="config/world.toml" configDocs={configDocs} commit="9405804fc342ef459f7973feca99c53057b12126" lang="zh-CN" fields={configFields} labels={configLabels}>
+
+<ConfigDocEditor />
+
+<ConfigFieldTable />
+
+<ConfigComplexDetails />
+
+</ConfigDocProvider>
