@@ -4,6 +4,15 @@
   "dev": [
     {
       "channel": "dev",
+      "id": "d50d1a52262b",
+      "label": "d50d1a52262b",
+      "sourceRef": "v4",
+      "sourceSha": "d50d1a52262bddceef0a8d154075e41ce3f19162",
+      "sourceDate": "2026-05-30",
+      "title": "AIBug修复,现在AI有重力支持了。"
+    },
+    {
+      "channel": "dev",
       "id": "06e733d605af",
       "label": "06e733d605af",
       "sourceRef": "v4",

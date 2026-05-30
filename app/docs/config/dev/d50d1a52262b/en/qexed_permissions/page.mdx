@@ -1,0 +1,418 @@
+import {
+  ConfigComplexDetails,
+  ConfigDocEditor,
+  ConfigDocProvider,
+  ConfigFieldTable,
+} from "../../ConfigDocClient";
+
+export const configFields = [
+  {
+    "path": "permissions",
+    "description": "Command permission settings. The permission system is always active; the local engine has no database dependency.",
+    "value_type": "object",
+    "default_value": "allow_by_default = false\ndefault_group = \"default\"\ndenied_message = \"You do not have permission to use this command.\"\nengine = \"local\"\nlocal_path = \"config/qexed_permissions.toml\"\nserver = \"global\"\ntable_prefix = \"luckperms_\"\nworld = \"global\"\n\n[mysql]\ncharset = \"utf8mb4\"\nconnection_timeout = \"30s\"\ndatabase = \"minecraft\"\nidle_timeout = \"5m\"\nip = \"127.0.0.1\"\noptions = []\npassword = \"Tx1zT0bKrVpLQvZUzzkY9\"\npool_max_size = 10\npool_min_idle = 2\nport = 3306\nuse_ssl = false\nusername = \"luckperms\"",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "permissions.allow_by_default",
+    "description": "Allow commands when no matching permission node is found",
+    "value_type": "boolean",
+    "default_value": "false",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "permissions.default_group",
+    "description": "Group inherited by players with no saved primary group",
+    "value_type": "string",
+    "default_value": "\"default\"",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "permissions.denied_message",
+    "description": "Message shown when a command is denied",
+    "value_type": "string",
+    "default_value": "\"You do not have permission to use this command.\"",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "permissions.engine",
+    "description": "Permission storage engine: local or luckperms_mysql.",
+    "value_type": "string",
+    "default_value": "\"local\"",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "permissions.local_path",
+    "description": "Local permission file path used by the local engine",
+    "value_type": "string",
+    "default_value": "\"config/qexed_permissions.toml\"",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "permissions.mysql",
+    "description": "MySQL settings for LuckPerms storage",
+    "value_type": "object",
+    "default_value": "charset = \"utf8mb4\"\nconnection_timeout = \"30s\"\ndatabase = \"minecraft\"\nidle_timeout = \"5m\"\nip = \"127.0.0.1\"\noptions = []\npassword = \"Tx1zT0bKrVpLQvZUzzkY9\"\npool_max_size = 10\npool_min_idle = 2\nport = 3306\nuse_ssl = false\nusername = \"luckperms\"",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "permissions.mysql.charset",
+    "description": "MySQL connection charset",
+    "value_type": "string",
+    "default_value": "\"utf8mb4\"",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "permissions.mysql.connection_timeout",
+    "description": "MySQL connection timeout",
+    "value_type": "string",
+    "default_value": "\"30s\"",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "permissions.mysql.database",
+    "description": "MySQL database name",
+    "value_type": "string",
+    "default_value": "\"minecraft\"",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "permissions.mysql.idle_timeout",
+    "description": "MySQL idle connection timeout",
+    "value_type": "string",
+    "default_value": "\"5m\"",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "permissions.mysql.ip",
+    "description": "MySQL server address",
+    "value_type": "string",
+    "default_value": "\"127.0.0.1\"",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "permissions.mysql.options",
+    "description": "Additional MySQL connection options",
+    "value_type": "array",
+    "default_value": "[]",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "permissions.mysql.password",
+    "description": "MySQL password",
+    "value_type": "string",
+    "default_value": "<stored in .secrets>",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "permissions.mysql.pool_max_size",
+    "description": "Maximum MySQL connection pool size",
+    "value_type": "integer",
+    "default_value": "10",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "permissions.mysql.pool_min_idle",
+    "description": "Minimum idle MySQL connections",
+    "value_type": "integer",
+    "default_value": "2",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "permissions.mysql.port",
+    "description": "MySQL server port",
+    "value_type": "integer",
+    "default_value": "3306",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "permissions.mysql.use_ssl",
+    "description": "Enable SSL for MySQL connections",
+    "value_type": "boolean",
+    "default_value": "false",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "permissions.mysql.username",
+    "description": "MySQL username",
+    "value_type": "string",
+    "default_value": "\"luckperms\"",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "permissions.server",
+    "description": "LuckPerms server context used by Qexed. global accepts globally assigned permissions.",
+    "value_type": "string",
+    "default_value": "\"global\"",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "permissions.table_prefix",
+    "description": "LuckPerms SQL table prefix, usually luckperms_",
+    "value_type": "string",
+    "default_value": "\"luckperms_\"",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "permissions.world",
+    "description": "LuckPerms world context used by Qexed. global accepts globally assigned permissions.",
+    "value_type": "string",
+    "default_value": "\"global\"",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  }
+];
+
+export const configDocs = [
+  {
+    "name": "qexed",
+    "configPath": "config/qexed.toml",
+    "route": "qexed",
+    "description": "qexed.toml: Qexed main configuration. Keeps global switches; runtime modules are separate qexed_* app config files."
+  },
+  {
+    "name": "qexed_plugin_download",
+    "configPath": "config/qexed_plugin_download.toml",
+    "route": "qexed_plugin_download",
+    "description": "qexed_plugin_download.toml: plugin download source and authentication settings."
+  },
+  {
+    "name": "qexed_server",
+    "configPath": "config/qexed_server.toml",
+    "route": "qexed_server",
+    "description": "qexed_server.toml: core server runtime, network, proxy, rate-limit, MOTD, and favicon settings."
+  },
+  {
+    "name": "qexed_lan_discovery",
+    "configPath": "config/qexed_lan_discovery.toml",
+    "route": "qexed_lan_discovery",
+    "description": "qexed_lan_discovery.toml: Minecraft LAN discovery broadcast settings."
+  },
+  {
+    "name": "qexed_content_filter",
+    "configPath": "config/qexed_content_filter.toml",
+    "route": "qexed_content_filter",
+    "description": "qexed_content_filter.toml: chat content filter engine, word list, and external API settings."
+  },
+  {
+    "name": "qexed_entity",
+    "configPath": "config/qexed_entity.toml",
+    "route": "qexed_entity",
+    "description": "qexed_entity.toml: static entity, NPC, and hologram configuration."
+  },
+  {
+    "name": "qexed_entity_rendering",
+    "configPath": "config/qexed_entity_rendering.toml",
+    "route": "qexed_entity_rendering",
+    "description": "qexed_entity_rendering.toml: per-viewer entity render distance and entity stacking settings."
+  },
+  {
+    "name": "qexed_lobby",
+    "configPath": "config/qexed_lobby.toml",
+    "route": "qexed_lobby",
+    "description": "qexed_lobby.toml: lobby mode, backend selector, navigator item, broadcasts, and boss bar settings."
+  },
+  {
+    "name": "qexed_menus",
+    "configPath": "config/qexed_menus.toml",
+    "route": "qexed_menus",
+    "description": "qexed_menus.toml: inventory hotbar and chest menu definitions."
+  },
+  {
+    "name": "qexed_permissions",
+    "configPath": "config/qexed_permissions.toml",
+    "route": "qexed_permissions",
+    "description": "qexed_permissions.toml: local or LuckPerms permission backend settings."
+  },
+  {
+    "name": "qexed_placeholders",
+    "configPath": "config/qexed_placeholders.toml",
+    "route": "qexed_placeholders",
+    "description": "qexed_placeholders.toml: text placeholder formatting settings."
+  },
+  {
+    "name": "qexed_player_audit",
+    "configPath": "config/qexed_player_audit.toml",
+    "route": "qexed_player_audit",
+    "description": "qexed_player_audit.toml: player action audit switches and storage settings."
+  },
+  {
+    "name": "qexed_player_data",
+    "configPath": "config/qexed_player_data.toml",
+    "route": "qexed_player_data",
+    "description": "qexed_player_data.toml: player data persistence engine and database connection settings."
+  },
+  {
+    "name": "qexed_player_messages",
+    "configPath": "config/qexed_player_messages.toml",
+    "route": "qexed_player_messages",
+    "description": "qexed_player_messages.toml: player join and leave announcement templates."
+  },
+  {
+    "name": "qexed_resource_pack",
+    "configPath": "config/qexed_resource_pack.toml",
+    "route": "qexed_resource_pack",
+    "description": "qexed_resource_pack.toml: server resource pack delivery and object storage settings."
+  },
+  {
+    "name": "qexed_scoreboard",
+    "configPath": "config/qexed_scoreboard.toml",
+    "route": "qexed_scoreboard",
+    "description": "qexed_scoreboard.toml: sidebar scoreboard objective, title, and line settings."
+  },
+  {
+    "name": "world",
+    "configPath": "config/world.toml",
+    "route": "world",
+    "description": "world.toml: world save, generator, spawn, lighting, and GPU calculation settings."
+  },
+  {
+    "name": "qexed_warden",
+    "configPath": "config/qexed_warden.toml",
+    "route": "qexed_warden",
+    "description": "qexed_warden.toml: configuration file."
+  },
+  {
+    "name": "qexed_ip_connect_speed_test",
+    "configPath": "config/qexed_ip_connect_speed_test.toml",
+    "route": "qexed_ip_connect_speed_test",
+    "description": "qexed_ip_connect_speed_test.toml: configuration file."
+  }
+];
+
+export const configLabels = {
+  "clear": "Clear",
+  "complexDetails": "Complex Type Details",
+  "copied": "Copied",
+  "copy": "Copy",
+  "currentValue": "Current",
+  "danger": "Danger",
+  "defaultValue": "Default",
+  "deprecated": "Deprecated",
+  "description": "Description",
+  "detailsLink": "See #{path}",
+  "editorSubtitle": "Paste or upload a config file. Matching fields update in the table.",
+  "editorTitle": "TOML preview",
+  "fieldUnit": "fields",
+  "fileLabel": "TOML",
+  "matchedFields": "matched fields",
+  "migration": "Migration",
+  "missing": "Not provided",
+  "none": "None",
+  "notLoaded": "Paste or upload TOML to preview current values.",
+  "notice": "Notice",
+  "parseError": "TOML parse error",
+  "parseOk": "TOML parsed",
+  "pastePlaceholder": "Paste TOML here...",
+  "path": "Path",
+  "pendingDeprecated": "Pending deprecated",
+  "upload": "Upload TOML",
+  "valueType": "Type",
+  "viewDetails": "View details",
+  "warning": "Warning"
+};
+
+# qexed_permissions
+
+- Commit: `d50d1a52262bddceef0a8d154075e41ce3f19162`
+- Language: `en`
+- Config file: `config/qexed_permissions.toml`
+- Field count: `22`
+- Description: qexed_permissions.toml: local or LuckPerms permission backend settings.
+
+<ConfigDocProvider appName="qexed_permissions" configPath="config/qexed_permissions.toml" configDocs={configDocs} commit="d50d1a52262bddceef0a8d154075e41ce3f19162" lang="en" fields={configFields} labels={configLabels}>
+
+<ConfigDocEditor />
+
+<ConfigFieldTable />
+
+<ConfigComplexDetails />
+
+</ConfigDocProvider>

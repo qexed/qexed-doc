@@ -1,0 +1,825 @@
+import {
+  ConfigComplexDetails,
+  ConfigDocEditor,
+  ConfigDocProvider,
+  ConfigFieldTable,
+} from "../../ConfigDocClient";
+
+export const configFields = [
+  {
+    "path": "entities",
+    "description": "Entity, NPC, hologram, AI, and spawn settings.",
+    "value_type": "object",
+    "default_value": "dimension = \"minecraft:overworld\"\nenable = false\n\n[spawning]\nai_tick_interval_ms = 200\nenable = false\nglobal_cap = 70\nmax_spawn_per_tick = 4\nper_dimension_cap = 70\nper_type_cap = 20\nplayer_activation_range = 64.0\ntick_interval_ms = 1000",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "entities.dimension",
+    "description": "Dimension where configured static entities are visible",
+    "value_type": "string",
+    "default_value": "\"minecraft:overworld\"",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "entities.enable",
+    "description": "Enable configured static entities and NPCs",
+    "value_type": "boolean",
+    "default_value": "false",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "entities.list",
+    "description": "Configured static entity and NPC list",
+    "value_type": "array",
+    "default_value": null,
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "entities.list.ai",
+    "description": "Entity AI behavior: none, random_stroll, look_at_player, follow_nearest_player, or plugin:<id>",
+    "value_type": "string",
+    "default_value": null,
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "entities.list.attack_event",
+    "description": "Plugin API event name emitted when the NPC is attacked",
+    "value_type": "string",
+    "default_value": null,
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "entities.list.data",
+    "description": "Spawn data value passed to the Add Entity packet",
+    "value_type": "integer",
+    "default_value": null,
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "entities.list.display_name",
+    "description": "Custom display name shown above the entity. Supports JSON text and Unicode. Falls back to name when empty.",
+    "value_type": "string",
+    "default_value": null,
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "entities.list.entity_type",
+    "description": "Minecraft entity type resource key, for example minecraft:armor_stand or minecraft:villager",
+    "value_type": "string",
+    "default_value": null,
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "entities.list.id",
+    "description": "Stable entity identifier used by Qexed",
+    "value_type": "string",
+    "default_value": null,
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "entities.list.kind",
+    "description": "Entity kind: entity, npc, or hologram. NPCs are spawned as player entities; holograms use text display entities.",
+    "value_type": "string",
+    "default_value": null,
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "entities.list.look_at_players",
+    "description": "Rotate this NPC to face nearby players when it is visible",
+    "value_type": "boolean",
+    "default_value": null,
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "entities.list.main_hand_event",
+    "description": "Plugin API event name emitted when the NPC is clicked with the main hand",
+    "value_type": "string",
+    "default_value": null,
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "entities.list.name",
+    "description": "NPC player name or hologram text. Empty NPC names use the entity id.",
+    "value_type": "string",
+    "default_value": null,
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "entities.list.off_hand_event",
+    "description": "Plugin API event name emitted when the NPC is clicked with the off hand",
+    "value_type": "string",
+    "default_value": null,
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "entities.list.on_ground",
+    "description": "Whether the entity is on the ground",
+    "value_type": "boolean",
+    "default_value": null,
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "entities.list.pitch",
+    "description": "Entity pitch",
+    "value_type": "number",
+    "default_value": null,
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "entities.list.skin_player_id",
+    "description": "Player name or UUID used to resolve skin automatically when explicit texture fields are empty",
+    "value_type": "string",
+    "default_value": null,
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "entities.list.skin_signature",
+    "description": "Mojang signature paired with skin_textures",
+    "value_type": "string",
+    "default_value": null,
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "entities.list.skin_textures",
+    "description": "Base64 skin texture payload from the Mojang texture property",
+    "value_type": "string",
+    "default_value": null,
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "entities.list.x",
+    "description": "Entity X coordinate",
+    "value_type": "number",
+    "default_value": null,
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "entities.list.y",
+    "description": "Entity Y coordinate",
+    "value_type": "number",
+    "default_value": null,
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "entities.list.yaw",
+    "description": "Entity yaw",
+    "value_type": "number",
+    "default_value": null,
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "entities.list.z",
+    "description": "Entity Z coordinate",
+    "value_type": "number",
+    "default_value": null,
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "entities.spawning",
+    "description": "Natural entity spawning and AI tick settings",
+    "value_type": "object",
+    "default_value": "ai_tick_interval_ms = 200\nenable = false\nglobal_cap = 70\nmax_spawn_per_tick = 4\nper_dimension_cap = 70\nper_type_cap = 20\nplayer_activation_range = 64.0\ntick_interval_ms = 1000",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "entities.spawning.ai_tick_interval_ms",
+    "description": "Minimum interval between entity AI ticks in milliseconds",
+    "value_type": "integer",
+    "default_value": "200",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "entities.spawning.enable",
+    "description": "Enable configured natural entity spawning",
+    "value_type": "boolean",
+    "default_value": "false",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "entities.spawning.global_cap",
+    "description": "Global cap for entities spawned by spawn rules",
+    "value_type": "integer",
+    "default_value": "70",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "entities.spawning.max_spawn_per_tick",
+    "description": "Maximum entities spawned during one spawn tick",
+    "value_type": "integer",
+    "default_value": "4",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "entities.spawning.per_dimension_cap",
+    "description": "Per-dimension cap for entities spawned by spawn rules",
+    "value_type": "integer",
+    "default_value": "70",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "entities.spawning.per_type_cap",
+    "description": "Per Minecraft entity type cap for spawned entities",
+    "value_type": "integer",
+    "default_value": "20",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "entities.spawning.player_activation_range",
+    "description": "A spawn rule runs only when a player is near its configured area",
+    "value_type": "number",
+    "default_value": "64.0",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "entities.spawning.rules",
+    "description": "Weighted spawn rule list",
+    "value_type": "array",
+    "default_value": null,
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "entities.spawning.rules.activation_range",
+    "description": "Rule-level player activation range. 0 uses player_activation_range.",
+    "value_type": "number",
+    "default_value": null,
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "entities.spawning.rules.ai",
+    "description": "AI behavior for spawned entities: none, random_stroll, look_at_player, follow_nearest_player, or plugin:<id>",
+    "value_type": "string",
+    "default_value": null,
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "entities.spawning.rules.cap",
+    "description": "Maximum live entities from this rule",
+    "value_type": "integer",
+    "default_value": null,
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "entities.spawning.rules.data",
+    "description": "Spawn data value passed to the Add Entity packet",
+    "value_type": "integer",
+    "default_value": null,
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "entities.spawning.rules.dimension",
+    "description": "Dimension where this rule spawns entities. Empty uses the server default play dimension.",
+    "value_type": "string",
+    "default_value": null,
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "entities.spawning.rules.display_name",
+    "description": "Custom display name for spawned entities",
+    "value_type": "string",
+    "default_value": null,
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "entities.spawning.rules.enable",
+    "description": "Enable this spawn rule",
+    "value_type": "boolean",
+    "default_value": null,
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "entities.spawning.rules.entity_type",
+    "description": "Minecraft entity type or plugin custom entity id",
+    "value_type": "string",
+    "default_value": null,
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "entities.spawning.rules.id",
+    "description": "Stable spawn rule identifier",
+    "value_type": "string",
+    "default_value": null,
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "entities.spawning.rules.max_players",
+    "description": "Maximum players near the spawn area allowed for this rule. 0 means unlimited.",
+    "value_type": "integer",
+    "default_value": null,
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "entities.spawning.rules.max_x",
+    "description": "Maximum spawn area X",
+    "value_type": "number",
+    "default_value": null,
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "entities.spawning.rules.max_y",
+    "description": "Maximum spawn area Y",
+    "value_type": "number",
+    "default_value": null,
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "entities.spawning.rules.max_z",
+    "description": "Maximum spawn area Z",
+    "value_type": "number",
+    "default_value": null,
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "entities.spawning.rules.min_players",
+    "description": "Minimum players near the spawn area required for this rule",
+    "value_type": "integer",
+    "default_value": null,
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "entities.spawning.rules.min_x",
+    "description": "Minimum spawn area X",
+    "value_type": "number",
+    "default_value": null,
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "entities.spawning.rules.min_y",
+    "description": "Minimum spawn area Y",
+    "value_type": "number",
+    "default_value": null,
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "entities.spawning.rules.min_z",
+    "description": "Minimum spawn area Z",
+    "value_type": "number",
+    "default_value": null,
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "entities.spawning.rules.name",
+    "description": "Entity name used when display_name is empty",
+    "value_type": "string",
+    "default_value": null,
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "entities.spawning.rules.on_ground",
+    "description": "Whether spawned entities are initially on ground",
+    "value_type": "boolean",
+    "default_value": null,
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "entities.spawning.rules.position_attempts",
+    "description": "Maximum random position attempts when ground or air checks are enabled",
+    "value_type": "integer",
+    "default_value": null,
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "entities.spawning.rules.require_air",
+    "description": "Require the entity collision box at the spawn position to be empty",
+    "value_type": "boolean",
+    "default_value": null,
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "entities.spawning.rules.require_ground",
+    "description": "Require a solid block below the spawn position",
+    "value_type": "boolean",
+    "default_value": null,
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "entities.spawning.rules.spawn_chance",
+    "description": "Probability for this rule after weight selection, from 0.0 to 1.0",
+    "value_type": "number",
+    "default_value": null,
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "entities.spawning.rules.tick_interval_ms",
+    "description": "Rule-level minimum interval between successful spawns in milliseconds. 0 disables the rule-level cooldown; the global spawn tick still applies.",
+    "value_type": "integer",
+    "default_value": null,
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "entities.spawning.rules.weight",
+    "description": "Relative random weight for this rule",
+    "value_type": "integer",
+    "default_value": null,
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "entities.spawning.tick_interval_ms",
+    "description": "Minimum interval between spawn attempts in milliseconds",
+    "value_type": "integer",
+    "default_value": "1000",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  }
+];
+
+export const configDocs = [
+  {
+    "name": "qexed",
+    "configPath": "config/qexed.toml",
+    "route": "qexed",
+    "description": "qexed.toml: Qexed main configuration. Keeps global switches; runtime modules are separate qexed_* app config files."
+  },
+  {
+    "name": "qexed_plugin_download",
+    "configPath": "config/qexed_plugin_download.toml",
+    "route": "qexed_plugin_download",
+    "description": "qexed_plugin_download.toml: plugin download source and authentication settings."
+  },
+  {
+    "name": "qexed_server",
+    "configPath": "config/qexed_server.toml",
+    "route": "qexed_server",
+    "description": "qexed_server.toml: core server runtime, network, proxy, rate-limit, MOTD, and favicon settings."
+  },
+  {
+    "name": "qexed_lan_discovery",
+    "configPath": "config/qexed_lan_discovery.toml",
+    "route": "qexed_lan_discovery",
+    "description": "qexed_lan_discovery.toml: Minecraft LAN discovery broadcast settings."
+  },
+  {
+    "name": "qexed_content_filter",
+    "configPath": "config/qexed_content_filter.toml",
+    "route": "qexed_content_filter",
+    "description": "qexed_content_filter.toml: chat content filter engine, word list, and external API settings."
+  },
+  {
+    "name": "qexed_entity",
+    "configPath": "config/qexed_entity.toml",
+    "route": "qexed_entity",
+    "description": "qexed_entity.toml: static entity, NPC, and hologram configuration."
+  },
+  {
+    "name": "qexed_entity_rendering",
+    "configPath": "config/qexed_entity_rendering.toml",
+    "route": "qexed_entity_rendering",
+    "description": "qexed_entity_rendering.toml: per-viewer entity render distance and entity stacking settings."
+  },
+  {
+    "name": "qexed_lobby",
+    "configPath": "config/qexed_lobby.toml",
+    "route": "qexed_lobby",
+    "description": "qexed_lobby.toml: lobby mode, backend selector, navigator item, broadcasts, and boss bar settings."
+  },
+  {
+    "name": "qexed_menus",
+    "configPath": "config/qexed_menus.toml",
+    "route": "qexed_menus",
+    "description": "qexed_menus.toml: inventory hotbar and chest menu definitions."
+  },
+  {
+    "name": "qexed_permissions",
+    "configPath": "config/qexed_permissions.toml",
+    "route": "qexed_permissions",
+    "description": "qexed_permissions.toml: local or LuckPerms permission backend settings."
+  },
+  {
+    "name": "qexed_placeholders",
+    "configPath": "config/qexed_placeholders.toml",
+    "route": "qexed_placeholders",
+    "description": "qexed_placeholders.toml: text placeholder formatting settings."
+  },
+  {
+    "name": "qexed_player_audit",
+    "configPath": "config/qexed_player_audit.toml",
+    "route": "qexed_player_audit",
+    "description": "qexed_player_audit.toml: player action audit switches and storage settings."
+  },
+  {
+    "name": "qexed_player_data",
+    "configPath": "config/qexed_player_data.toml",
+    "route": "qexed_player_data",
+    "description": "qexed_player_data.toml: player data persistence engine and database connection settings."
+  },
+  {
+    "name": "qexed_player_messages",
+    "configPath": "config/qexed_player_messages.toml",
+    "route": "qexed_player_messages",
+    "description": "qexed_player_messages.toml: player join and leave announcement templates."
+  },
+  {
+    "name": "qexed_resource_pack",
+    "configPath": "config/qexed_resource_pack.toml",
+    "route": "qexed_resource_pack",
+    "description": "qexed_resource_pack.toml: server resource pack delivery and object storage settings."
+  },
+  {
+    "name": "qexed_scoreboard",
+    "configPath": "config/qexed_scoreboard.toml",
+    "route": "qexed_scoreboard",
+    "description": "qexed_scoreboard.toml: sidebar scoreboard objective, title, and line settings."
+  },
+  {
+    "name": "world",
+    "configPath": "config/world.toml",
+    "route": "world",
+    "description": "world.toml: world save, generator, spawn, lighting, and GPU calculation settings."
+  },
+  {
+    "name": "qexed_warden",
+    "configPath": "config/qexed_warden.toml",
+    "route": "qexed_warden",
+    "description": "qexed_warden.toml: configuration file."
+  },
+  {
+    "name": "qexed_ip_connect_speed_test",
+    "configPath": "config/qexed_ip_connect_speed_test.toml",
+    "route": "qexed_ip_connect_speed_test",
+    "description": "qexed_ip_connect_speed_test.toml: configuration file."
+  }
+];
+
+export const configLabels = {
+  "clear": "Clear",
+  "complexDetails": "Complex Type Details",
+  "copied": "Copied",
+  "copy": "Copy",
+  "currentValue": "Current",
+  "danger": "Danger",
+  "defaultValue": "Default",
+  "deprecated": "Deprecated",
+  "description": "Description",
+  "detailsLink": "See #{path}",
+  "editorSubtitle": "Paste or upload a config file. Matching fields update in the table.",
+  "editorTitle": "TOML preview",
+  "fieldUnit": "fields",
+  "fileLabel": "TOML",
+  "matchedFields": "matched fields",
+  "migration": "Migration",
+  "missing": "Not provided",
+  "none": "None",
+  "notLoaded": "Paste or upload TOML to preview current values.",
+  "notice": "Notice",
+  "parseError": "TOML parse error",
+  "parseOk": "TOML parsed",
+  "pastePlaceholder": "Paste TOML here...",
+  "path": "Path",
+  "pendingDeprecated": "Pending deprecated",
+  "upload": "Upload TOML",
+  "valueType": "Type",
+  "viewDetails": "View details",
+  "warning": "Warning"
+};
+
+# qexed_entity
+
+- Commit: `d50d1a52262bddceef0a8d154075e41ce3f19162`
+- Language: `en`
+- Config file: `config/qexed_entity.toml`
+- Field count: `59`
+- Description: qexed_entity.toml: static entity, NPC, and hologram configuration.
+
+<ConfigDocProvider appName="qexed_entity" configPath="config/qexed_entity.toml" configDocs={configDocs} commit="d50d1a52262bddceef0a8d154075e41ce3f19162" lang="en" fields={configFields} labels={configLabels}>
+
+<ConfigDocEditor />
+
+<ConfigFieldTable />
+
+<ConfigComplexDetails />
+
+</ConfigDocProvider>
