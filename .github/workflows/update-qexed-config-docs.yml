@@ -266,7 +266,7 @@ jobs:
           git add "${DOCS_DIR}"
           git add app/docs/config/versions.json
           git commit -m "${title}" -m "Source: ${SOURCE_REPOSITORY}@${QEXED_COMMIT}"
-          git push --force-with-lease origin "${branch}"
+          git push origin "${branch}"
 
           existing_pr="$(gh pr list --head "${branch}" --json number --jq '.[0].number // empty')"
           if [ -n "${existing_pr}" ]; then
