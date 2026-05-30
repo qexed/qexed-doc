@@ -4,6 +4,15 @@
   "dev": [
     {
       "channel": "dev",
+      "id": "06e733d605af",
+      "label": "06e733d605af",
+      "sourceRef": "v4",
+      "sourceSha": "06e733d605af717317e5415f3ed6171f981a6895",
+      "sourceDate": "2026-05-30",
+      "title": "AutoDoc兼容性加强"
+    },
+    {
+      "channel": "dev",
       "id": "c74f9372d610",
       "label": "c74f9372d610",
       "sourceRef": "v4",
