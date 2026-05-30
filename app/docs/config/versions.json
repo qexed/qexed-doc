@@ -4,6 +4,14 @@
   "dev": [
     {
       "channel": "dev",
+      "id": "035a3f325c7d",
+      "label": "035a3f325c7d",
+      "sourceRef": "v4",
+      "sourceSha": "035a3f325c7d62d6e1cab8e4d791cf184a45218d",
+      "title": "修复玩家默认没有权限时调用有权限的指令的Bug,例如tp"
+    },
+    {
+      "channel": "dev",
       "id": "9405804fc342",
       "label": "9405804fc342",
       "sourceRef": "v4",

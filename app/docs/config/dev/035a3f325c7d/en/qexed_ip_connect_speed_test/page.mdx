@@ -1,0 +1,440 @@
+import {
+  ConfigComplexDetails,
+  ConfigDocEditor,
+  ConfigDocProvider,
+  ConfigFieldTable,
+} from "../../ConfigDocClient";
+
+export const configFields = [
+  {
+    "path": "data",
+    "description": "IP connection speed test storage settings",
+    "value_type": "object",
+    "default_value": "storage_engine = \"Simple\"\nversion = 0\n\n[pika]\nconnection_timeout = \"1s\"\ndatabase = 0\nhost = \"127.0.0.1\"\nkey_prefix = \"ip_connection_speed_test\"\nmode = \"Standalone\"\nnodes = []\npassword = \"xkFkyItkW-IZLoX7jgNnI\"\npool_max_size = 10\npool_min_idle = 2\nport = 9221\ntimeout = \"5s\"\nuse_tls = false\n\n[simple]\nplayer_list = []",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "data.pika",
+    "description": "IP connection speed test Pika storage",
+    "value_type": "object",
+    "default_value": "connection_timeout = \"1s\"\ndatabase = 0\nhost = \"127.0.0.1\"\nkey_prefix = \"ip_connection_speed_test\"\nmode = \"Standalone\"\nnodes = []\npassword = \"xkFkyItkW-IZLoX7jgNnI\"\npool_max_size = 10\npool_min_idle = 2\nport = 9221\ntimeout = \"5s\"\nuse_tls = false",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "data.pika.connection_timeout",
+    "description": "Pika connection timeout",
+    "value_type": "string",
+    "default_value": "\"1s\"",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "data.pika.database",
+    "description": "Pika database index",
+    "value_type": "integer",
+    "default_value": "0",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "data.pika.host",
+    "description": "Pika server address",
+    "value_type": "string",
+    "default_value": "\"127.0.0.1\"",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "data.pika.key_prefix",
+    "description": "Key prefix for IP connection speed test records",
+    "value_type": "string",
+    "default_value": "\"ip_connection_speed_test\"",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "data.pika.master_name",
+    "description": "Pika sentinel master name",
+    "value_type": "string",
+    "default_value": null,
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "data.pika.mode",
+    "description": "Pika connection mode",
+    "value_type": "string",
+    "default_value": "\"Standalone\"",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "data.pika.nodes",
+    "description": "Pika sentinel or cluster nodes",
+    "value_type": "array",
+    "default_value": "[]",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "data.pika.password",
+    "description": "Pika password",
+    "value_type": "string",
+    "default_value": "<stored in .secrets>",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "data.pika.pool_max_size",
+    "description": "Maximum Pika connection pool size",
+    "value_type": "integer",
+    "default_value": "10",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "data.pika.pool_min_idle",
+    "description": "Minimum idle Pika connections",
+    "value_type": "integer",
+    "default_value": "2",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "data.pika.port",
+    "description": "Pika server port",
+    "value_type": "integer",
+    "default_value": "9221",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "data.pika.timeout",
+    "description": "Pika operation timeout",
+    "value_type": "string",
+    "default_value": "\"5s\"",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "data.pika.use_tls",
+    "description": "Enable TLS for Pika connections",
+    "value_type": "boolean",
+    "default_value": "false",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "data.simple",
+    "description": "In-memory IP connection speed storage",
+    "value_type": "object",
+    "default_value": "player_list = []",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "data.simple.player_list",
+    "description": "Tracked UUID list for simple storage",
+    "value_type": "array",
+    "default_value": "[]",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "data.storage_engine",
+    "description": "Storage engine used by IP connection speed detection",
+    "value_type": "string",
+    "default_value": "\"Simple\"",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "data.version",
+    "description": "IP connection speed test data configuration version",
+    "value_type": "integer",
+    "default_value": "0",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "enable",
+    "description": "Enable IP connection speed detection",
+    "value_type": "boolean",
+    "default_value": "true",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "ttl",
+    "description": "Connection rate tracking TTL in seconds",
+    "value_type": "integer",
+    "default_value": "30",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "version",
+    "description": "IP connection speed test configuration version",
+    "value_type": "integer",
+    "default_value": "0",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "violation_count",
+    "description": "Maximum allowed violations within the TTL",
+    "value_type": "integer",
+    "default_value": "5",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "whitelist_ips",
+    "description": "IP addresses excluded from connection speed detection",
+    "value_type": "array",
+    "default_value": "[\"127.0.0.1\", \"::1\"]",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  }
+];
+
+export const configDocs = [
+  {
+    "name": "qexed",
+    "configPath": "config/qexed.toml",
+    "route": "qexed",
+    "description": "qexed.toml: Qexed main configuration. Keeps global switches; runtime modules are separate qexed_* app config files."
+  },
+  {
+    "name": "qexed_plugin_download",
+    "configPath": "config/qexed_plugin_download.toml",
+    "route": "qexed_plugin_download",
+    "description": "qexed_plugin_download.toml: plugin download source and authentication settings."
+  },
+  {
+    "name": "qexed_server",
+    "configPath": "config/qexed_server.toml",
+    "route": "qexed_server",
+    "description": "qexed_server.toml: core server runtime, network, proxy, rate-limit, MOTD, and favicon settings."
+  },
+  {
+    "name": "qexed_lan_discovery",
+    "configPath": "config/qexed_lan_discovery.toml",
+    "route": "qexed_lan_discovery",
+    "description": "qexed_lan_discovery.toml: Minecraft LAN discovery broadcast settings."
+  },
+  {
+    "name": "qexed_content_filter",
+    "configPath": "config/qexed_content_filter.toml",
+    "route": "qexed_content_filter",
+    "description": "qexed_content_filter.toml: chat content filter engine, word list, and external API settings."
+  },
+  {
+    "name": "qexed_entity",
+    "configPath": "config/qexed_entity.toml",
+    "route": "qexed_entity",
+    "description": "qexed_entity.toml: static entity, NPC, and hologram configuration."
+  },
+  {
+    "name": "qexed_entity_rendering",
+    "configPath": "config/qexed_entity_rendering.toml",
+    "route": "qexed_entity_rendering",
+    "description": "qexed_entity_rendering.toml: per-viewer entity render distance and entity stacking settings."
+  },
+  {
+    "name": "qexed_lobby",
+    "configPath": "config/qexed_lobby.toml",
+    "route": "qexed_lobby",
+    "description": "qexed_lobby.toml: lobby mode, backend selector, navigator item, broadcasts, and boss bar settings."
+  },
+  {
+    "name": "qexed_menus",
+    "configPath": "config/qexed_menus.toml",
+    "route": "qexed_menus",
+    "description": "qexed_menus.toml: inventory hotbar and chest menu definitions."
+  },
+  {
+    "name": "qexed_permissions",
+    "configPath": "config/qexed_permissions.toml",
+    "route": "qexed_permissions",
+    "description": "qexed_permissions.toml: local or LuckPerms permission backend settings."
+  },
+  {
+    "name": "qexed_placeholders",
+    "configPath": "config/qexed_placeholders.toml",
+    "route": "qexed_placeholders",
+    "description": "qexed_placeholders.toml: text placeholder formatting settings."
+  },
+  {
+    "name": "qexed_player_audit",
+    "configPath": "config/qexed_player_audit.toml",
+    "route": "qexed_player_audit",
+    "description": "qexed_player_audit.toml: player action audit switches and storage settings."
+  },
+  {
+    "name": "qexed_player_data",
+    "configPath": "config/qexed_player_data.toml",
+    "route": "qexed_player_data",
+    "description": "qexed_player_data.toml: player data persistence engine and database connection settings."
+  },
+  {
+    "name": "qexed_player_messages",
+    "configPath": "config/qexed_player_messages.toml",
+    "route": "qexed_player_messages",
+    "description": "qexed_player_messages.toml: player join and leave announcement templates."
+  },
+  {
+    "name": "qexed_resource_pack",
+    "configPath": "config/qexed_resource_pack.toml",
+    "route": "qexed_resource_pack",
+    "description": "qexed_resource_pack.toml: server resource pack delivery and object storage settings."
+  },
+  {
+    "name": "qexed_scoreboard",
+    "configPath": "config/qexed_scoreboard.toml",
+    "route": "qexed_scoreboard",
+    "description": "qexed_scoreboard.toml: sidebar scoreboard objective, title, and line settings."
+  },
+  {
+    "name": "world",
+    "configPath": "config/world.toml",
+    "route": "world",
+    "description": "world.toml: world save, generator, spawn, lighting, and GPU calculation settings."
+  },
+  {
+    "name": "qexed_warden",
+    "configPath": "config/qexed_warden.toml",
+    "route": "qexed_warden",
+    "description": "qexed_warden.toml: configuration file."
+  },
+  {
+    "name": "qexed_ip_connect_speed_test",
+    "configPath": "config/qexed_ip_connect_speed_test.toml",
+    "route": "qexed_ip_connect_speed_test",
+    "description": "qexed_ip_connect_speed_test.toml: configuration file."
+  }
+];
+
+export const configLabels = {
+  "clear": "Clear",
+  "complexDetails": "Complex Type Details",
+  "copied": "Copied",
+  "copy": "Copy",
+  "currentValue": "Current",
+  "danger": "Danger",
+  "defaultValue": "Default",
+  "deprecated": "Deprecated",
+  "description": "Description",
+  "detailsLink": "See #{path}",
+  "editorSubtitle": "Paste or upload a config file. Matching fields update in the table.",
+  "editorTitle": "TOML preview",
+  "fieldUnit": "fields",
+  "fileLabel": "TOML",
+  "matchedFields": "matched fields",
+  "migration": "Migration",
+  "missing": "Not provided",
+  "none": "None",
+  "notLoaded": "Paste or upload TOML to preview current values.",
+  "notice": "Notice",
+  "parseError": "TOML parse error",
+  "parseOk": "TOML parsed",
+  "pastePlaceholder": "Paste TOML here...",
+  "path": "Path",
+  "pendingDeprecated": "Pending deprecated",
+  "upload": "Upload TOML",
+  "valueType": "Type",
+  "viewDetails": "View details",
+  "warning": "Warning"
+};
+
+# qexed_ip_connect_speed_test
+
+- Commit: `035a3f325c7d62d6e1cab8e4d791cf184a45218d`
+- Language: `en`
+- Config file: `config/qexed_ip_connect_speed_test.toml`
+- Field count: `24`
+- Description: qexed_ip_connect_speed_test.toml: configuration file.
+
+<ConfigDocProvider appName="qexed_ip_connect_speed_test" configPath="config/qexed_ip_connect_speed_test.toml" configDocs={configDocs} commit="035a3f325c7d62d6e1cab8e4d791cf184a45218d" lang="en" fields={configFields} labels={configLabels}>
+
+<ConfigDocEditor />
+
+<ConfigFieldTable />
+
+<ConfigComplexDetails />
+
+</ConfigDocProvider>
