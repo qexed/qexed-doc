@@ -4,6 +4,15 @@
   "dev": [
     {
       "channel": "dev",
+      "id": "3d0baac5031d",
+      "label": "3d0baac5031d",
+      "sourceRef": "v4",
+      "sourceSha": "3d0baac5031d5274df701268b625e48b96a3330e",
+      "sourceDate": "2026-05-30",
+      "title": "NPC支持看着玩家了(默认不启用)"
+    },
+    {
+      "channel": "dev",
       "id": "9405804fc342",
       "label": "9405804fc342",
       "sourceRef": "v4",
