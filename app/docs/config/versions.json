@@ -4,6 +4,15 @@
   "dev": [
     {
       "channel": "dev",
+      "id": "e38b46a34d94",
+      "label": "e38b46a34d94",
+      "sourceRef": "v4",
+      "sourceSha": "e38b46a34d945c22b1de4974a7a3eea674019a16",
+      "sourceDate": "2026-05-30",
+      "title": "构建性能优化,处理了shadow的实时构建时间导致的全量重编译"
+    },
+    {
+      "channel": "dev",
       "id": "d50d1a52262b",
       "label": "d50d1a52262b",
       "sourceRef": "v4",
