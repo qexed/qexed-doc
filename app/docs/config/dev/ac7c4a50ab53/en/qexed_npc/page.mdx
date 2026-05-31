@@ -1,0 +1,463 @@
+import {
+  ConfigComplexDetails,
+  ConfigDocEditor,
+  ConfigDocProvider,
+  ConfigFieldTable,
+} from "../../ConfigDocClient";
+
+export const configFields = [
+  {
+    "path": "npcs",
+    "description": "NPC definitions and non-plugin click actions.",
+    "value_type": "object",
+    "default_value": "dimension = \"minecraft:overworld\"\nenable = false",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "npcs.dimension",
+    "description": "Default dimension where configured NPCs are visible",
+    "value_type": "string",
+    "default_value": "\"minecraft:overworld\"",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "npcs.enable",
+    "description": "Enable configured NPCs",
+    "value_type": "boolean",
+    "default_value": "false",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "npcs.list",
+    "description": "Configured NPC list",
+    "value_type": "array",
+    "default_value": null,
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "npcs.list.actions",
+    "description": "Non-plugin actions executed for NPC interactions. Plugins run first; configured actions run only when plugins do not handle the event.",
+    "value_type": "object",
+    "default_value": null,
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "npcs.list.actions.attack",
+    "description": "Action executed when the NPC is attacked",
+    "value_type": "object",
+    "default_value": null,
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "npcs.list.actions.main_hand",
+    "description": "Action executed when the NPC is clicked with the main hand",
+    "value_type": "object",
+    "default_value": null,
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "npcs.list.actions.off_hand",
+    "description": "Action executed when the NPC is clicked with the off hand",
+    "value_type": "object",
+    "default_value": null,
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "npcs.list.attack_event",
+    "description": "Plugin API event name emitted when the NPC is attacked",
+    "value_type": "string",
+    "default_value": null,
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "npcs.list.display_name",
+    "description": "Custom display name shown above the NPC. Supports JSON text and Unicode. Falls back to name when empty.",
+    "value_type": "string",
+    "default_value": null,
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "npcs.list.entity_type",
+    "description": "Vanilla entity type shown to clients. Empty keeps the NPC as a player entity; for example people can be disguised as minecraft:zombie.",
+    "value_type": "string",
+    "default_value": null,
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "npcs.list.id",
+    "description": "Stable NPC identifier used by Qexed",
+    "value_type": "string",
+    "default_value": null,
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "npcs.list.look_at_players",
+    "description": "Rotate this NPC to face nearby players when it is visible",
+    "value_type": "boolean",
+    "default_value": null,
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "npcs.list.main_hand_event",
+    "description": "Plugin API event name emitted when the NPC is clicked with the main hand",
+    "value_type": "string",
+    "default_value": null,
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "npcs.list.name",
+    "description": "NPC player name. Empty names use the NPC id.",
+    "value_type": "string",
+    "default_value": null,
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "npcs.list.off_hand_event",
+    "description": "Plugin API event name emitted when the NPC is clicked with the off hand",
+    "value_type": "string",
+    "default_value": null,
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "npcs.list.on_ground",
+    "description": "Whether the NPC is on the ground",
+    "value_type": "boolean",
+    "default_value": null,
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "npcs.list.pitch",
+    "description": "NPC pitch",
+    "value_type": "number",
+    "default_value": null,
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "npcs.list.skin_player_id",
+    "description": "Player name or UUID used to resolve skin automatically when explicit texture fields are empty",
+    "value_type": "string",
+    "default_value": null,
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "npcs.list.skin_signature",
+    "description": "Mojang signature paired with skin_textures",
+    "value_type": "string",
+    "default_value": null,
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "npcs.list.skin_textures",
+    "description": "Base64 skin texture payload from the Mojang texture property",
+    "value_type": "string",
+    "default_value": null,
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "npcs.list.x",
+    "description": "NPC X coordinate",
+    "value_type": "number",
+    "default_value": null,
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "npcs.list.y",
+    "description": "NPC Y coordinate",
+    "value_type": "number",
+    "default_value": null,
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "npcs.list.yaw",
+    "description": "NPC yaw",
+    "value_type": "number",
+    "default_value": null,
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "npcs.list.z",
+    "description": "NPC Z coordinate",
+    "value_type": "number",
+    "default_value": null,
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  }
+];
+
+export const configDocs = [
+  {
+    "name": "qexed",
+    "configPath": "config/qexed.toml",
+    "route": "qexed",
+    "description": "qexed.toml: Qexed main configuration. Keeps global switches."
+  },
+  {
+    "name": "qexed_plugin_download",
+    "configPath": "config/qexed_plugin_download.toml",
+    "route": "qexed_plugin_download",
+    "description": "qexed_plugin_download.toml: plugin download source and authentication settings."
+  },
+  {
+    "name": "qexed_server",
+    "configPath": "config/qexed_server.toml",
+    "route": "qexed_server",
+    "description": "qexed_server.toml: core server runtime, network, rate-limit, MOTD, and favicon settings."
+  },
+  {
+    "name": "proxy",
+    "configPath": "config/proxy.toml",
+    "route": "proxy",
+    "description": "proxy.toml: proxy forwarding protocol and backend identity settings."
+  },
+  {
+    "name": "qexed_lan_discovery",
+    "configPath": "config/qexed_lan_discovery.toml",
+    "route": "qexed_lan_discovery",
+    "description": "qexed_lan_discovery.toml: Minecraft LAN discovery broadcast settings."
+  },
+  {
+    "name": "qexed_content_filter",
+    "configPath": "config/qexed_content_filter.toml",
+    "route": "qexed_content_filter",
+    "description": "qexed_content_filter.toml: chat content filter engine, word list, and external API settings."
+  },
+  {
+    "name": "qexed_entity",
+    "configPath": "config/qexed_entity.toml",
+    "route": "qexed_entity",
+    "description": "qexed_entity.toml: static non-NPC entity, hologram, spawning, and AI configuration."
+  },
+  {
+    "name": "qexed_npc",
+    "configPath": "config/qexed_npc.toml",
+    "route": "qexed_npc",
+    "description": "qexed_npc.toml: NPC definitions and non-plugin NPC click actions."
+  },
+  {
+    "name": "qexed_entity_rendering",
+    "configPath": "config/qexed_entity_rendering.toml",
+    "route": "qexed_entity_rendering",
+    "description": "qexed_entity_rendering.toml: per-viewer entity render distance and entity stacking settings."
+  },
+  {
+    "name": "qexed_lobby",
+    "configPath": "config/qexed_lobby.toml",
+    "route": "qexed_lobby",
+    "description": "qexed_lobby.toml: lobby mode, backend selector, navigator item, broadcasts, and boss bar settings."
+  },
+  {
+    "name": "qexed_menus",
+    "configPath": "config/qexed_menus.toml",
+    "route": "qexed_menus",
+    "description": "qexed_menus.toml: inventory hotbar and chest menu definitions."
+  },
+  {
+    "name": "qexed_permissions",
+    "configPath": "config/qexed_permissions.toml",
+    "route": "qexed_permissions",
+    "description": "qexed_permissions.toml: local or LuckPerms permission backend settings."
+  },
+  {
+    "name": "qexed_placeholders",
+    "configPath": "config/qexed_placeholders.toml",
+    "route": "qexed_placeholders",
+    "description": "qexed_placeholders.toml: text placeholder formatting settings."
+  },
+  {
+    "name": "qexed_player_audit",
+    "configPath": "config/qexed_player_audit.toml",
+    "route": "qexed_player_audit",
+    "description": "qexed_player_audit.toml: player action audit switches and storage settings."
+  },
+  {
+    "name": "qexed_player_data",
+    "configPath": "config/qexed_player_data.toml",
+    "route": "qexed_player_data",
+    "description": "qexed_player_data.toml: player data persistence engine and database connection settings."
+  },
+  {
+    "name": "qexed_player_messages",
+    "configPath": "config/qexed_player_messages.toml",
+    "route": "qexed_player_messages",
+    "description": "qexed_player_messages.toml: player join and leave announcement templates."
+  },
+  {
+    "name": "qexed_resource_pack",
+    "configPath": "config/qexed_resource_pack.toml",
+    "route": "qexed_resource_pack",
+    "description": "qexed_resource_pack.toml: server resource pack delivery and object storage settings."
+  },
+  {
+    "name": "qexed_scoreboard",
+    "configPath": "config/qexed_scoreboard.toml",
+    "route": "qexed_scoreboard",
+    "description": "qexed_scoreboard.toml: sidebar scoreboard objective, title, and line settings."
+  },
+  {
+    "name": "world",
+    "configPath": "config/world.toml",
+    "route": "world",
+    "description": "world.toml: world save, generator, spawn, lighting, and GPU calculation settings."
+  },
+  {
+    "name": "qexed_warden",
+    "configPath": "config/qexed_warden.toml",
+    "route": "qexed_warden",
+    "description": "qexed_warden.toml: configuration file."
+  },
+  {
+    "name": "qexed_ip_connect_speed_test",
+    "configPath": "config/qexed_ip_connect_speed_test.toml",
+    "route": "qexed_ip_connect_speed_test",
+    "description": "qexed_ip_connect_speed_test.toml: configuration file."
+  }
+];
+
+export const configLabels = {
+  "clear": "Clear",
+  "complexDetails": "Complex Type Details",
+  "copied": "Copied",
+  "copy": "Copy",
+  "currentValue": "Current",
+  "danger": "Danger",
+  "defaultValue": "Default",
+  "deprecated": "Deprecated",
+  "description": "Description",
+  "detailsLink": "See #{path}",
+  "editorSubtitle": "Paste or upload a config file. Matching fields update in the table.",
+  "editorTitle": "TOML preview",
+  "fieldUnit": "fields",
+  "fileLabel": "TOML",
+  "matchedFields": "matched fields",
+  "migration": "Migration",
+  "missing": "Not provided",
+  "none": "None",
+  "notLoaded": "Paste or upload TOML to preview current values.",
+  "notice": "Notice",
+  "parseError": "TOML parse error",
+  "parseOk": "TOML parsed",
+  "pastePlaceholder": "Paste TOML here...",
+  "path": "Path",
+  "pendingDeprecated": "Pending deprecated",
+  "upload": "Upload TOML",
+  "valueType": "Type",
+  "viewDetails": "View details",
+  "warning": "Warning"
+};
+
+# qexed_npc
+
+- Commit: `ac7c4a50ab5302e7ef02107c3d631accf102ad63`
+- Language: `en`
+- Config file: `config/qexed_npc.toml`
+- Field count: `25`
+- Description: qexed_npc.toml: NPC definitions and non-plugin NPC click actions.
+
+<ConfigDocProvider appName="qexed_npc" configPath="config/qexed_npc.toml" configDocs={configDocs} commit="ac7c4a50ab5302e7ef02107c3d631accf102ad63" lang="en" fields={configFields} labels={configLabels}>
+
+<ConfigDocEditor />
+
+<ConfigFieldTable />
+
+<ConfigComplexDetails />
+
+</ConfigDocProvider>
