@@ -4,6 +4,15 @@
   "dev": [
     {
       "channel": "dev",
+      "id": "32167034ce6f",
+      "label": "32167034ce6f",
+      "sourceRef": "v4",
+      "sourceSha": "32167034ce6f8d6a8f2ef872ebefbd134e293fde",
+      "sourceDate": "2026-05-31",
+      "title": "物品堆叠支持"
+    },
+    {
+      "channel": "dev",
       "id": "a909a844520c",
       "label": "a909a844520c",
       "sourceRef": "v4",
