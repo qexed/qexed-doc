@@ -4,6 +4,15 @@
   "dev": [
     {
       "channel": "dev",
+      "id": "ac7c4a50ab53",
+      "label": "ac7c4a50ab53",
+      "sourceRef": "v4",
+      "sourceSha": "ac7c4a50ab5302e7ef02107c3d631accf102ad63",
+      "sourceDate": "2026-05-31",
+      "title": "配置文件处理调整"
+    },
+    {
+      "channel": "dev",
       "id": "9e0222dd7725",
       "label": "9e0222dd7725",
       "sourceRef": "v4",
