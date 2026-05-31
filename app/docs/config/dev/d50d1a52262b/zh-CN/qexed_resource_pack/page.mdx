@@ -1,0 +1,385 @@
+import {
+  ConfigComplexDetails,
+  ConfigDocEditor,
+  ConfigDocProvider,
+  ConfigFieldTable,
+} from "../../ConfigDocClient";
+
+export const configFields = [
+  {
+    "path": "resource_pack",
+    "description": "服务器资源包设置",
+    "value_type": "object",
+    "default_value": "disconnect_message = \"This server requires its resource pack.\"\ndownload_bind = \"0.0.0.0:25566\"\ndownload_host = \"\"\nenable = false\nhash = \"\"\nid = \"11111111-2222-3333-4444-555555555555\"\npath = \"resourcepacks/server.zip\"\nprompt = \"\"\nrequired = false\nsource = \"url\"\nurl = \"\"\n\n[object_storage]\nbucket = \"\"\nendpoint = \"\"\nforce_path_style = false\nobject_key = \"resourcepacks/server.zip\"\nprovider = \"generic\"\npublic_base_url = \"\"",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "resource_pack.disconnect_message",
+    "description": "强制资源包被拒绝或下载失败时的断开提示",
+    "value_type": "string",
+    "default_value": "\"This server requires its resource pack.\"",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "resource_pack.download_bind",
+    "description": "本地资源包 HTTP 下载服务监听地址",
+    "value_type": "string",
+    "default_value": "\"0.0.0.0:25566\"",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "resource_pack.download_host",
+    "description": "客户端下载本地资源包时使用的公网主机名或 URL。为空时使用登录地址。",
+    "value_type": "string",
+    "default_value": "\"\"",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "resource_pack.enable",
+    "description": "启用配置阶段服务端资源包下发",
+    "value_type": "boolean",
+    "default_value": "false",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "resource_pack.hash",
+    "description": "资源包 SHA-1 哈希。为空时客户端不按哈希校验。",
+    "value_type": "string",
+    "default_value": "\"\"",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "resource_pack.id",
+    "description": "资源包 UUID，客户端使用它跟踪该资源包",
+    "value_type": "string",
+    "default_value": "\"11111111-2222-3333-4444-555555555555\"",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "resource_pack.object_storage",
+    "description": "source 为 object_storage 时使用的对象存储与 CDN 设置",
+    "value_type": "object",
+    "default_value": "bucket = \"\"\nendpoint = \"\"\nforce_path_style = false\nobject_key = \"resourcepacks/server.zip\"\nprovider = \"generic\"\npublic_base_url = \"\"",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "resource_pack.object_storage.bucket",
+    "description": "public_base_url 为空时使用的对象存储 bucket 名称",
+    "value_type": "string",
+    "default_value": "\"\"",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "resource_pack.object_storage.endpoint",
+    "description": "public_base_url 为空时使用的对象存储 endpoint 主机名或 URL",
+    "value_type": "string",
+    "default_value": "\"\"",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "resource_pack.object_storage.force_path_style",
+    "description": "使用路径风格 URL：endpoint/bucket/object_key。关闭时使用虚拟主机风格：bucket.endpoint/object_key。",
+    "value_type": "boolean",
+    "default_value": "false",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "resource_pack.object_storage.object_key",
+    "description": "资源包 zip 在 bucket 或 public_base_url 下的对象键/路径",
+    "value_type": "string",
+    "default_value": "\"resourcepacks/server.zip\"",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "resource_pack.object_storage.provider",
+    "description": "对象存储/CDN 提供商提示：generic、tencent_cos、tencent_eo、huawei_obs、huawei_cdn、aliyun_oss 或 aws_s3",
+    "value_type": "string",
+    "default_value": "\"generic\"",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "resource_pack.object_storage.public_base_url",
+    "description": "公网 CDN 或对象 URL 前缀。腾讯云 EdgeOne、CDN 加速域名和自定义域名优先使用此字段。",
+    "value_type": "string",
+    "default_value": "\"\"",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "resource_pack.path",
+    "description": "source 为 local 时使用的本地资源包 zip 路径",
+    "value_type": "string",
+    "default_value": "\"resourcepacks/server.zip\"",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "resource_pack.prompt",
+    "description": "客户端应用资源包前显示的可选提示",
+    "value_type": "string",
+    "default_value": "\"\"",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "resource_pack.required",
+    "description": "要求玩家接受并下载该资源包",
+    "value_type": "boolean",
+    "default_value": "false",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "resource_pack.source",
+    "description": "资源包来源：url、local 或 object_storage。本地文件会由 Qexed 通过 HTTP 提供下载。",
+    "value_type": "string",
+    "default_value": "\"url\"",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  },
+  {
+    "path": "resource_pack.url",
+    "description": "资源包下载地址。支持公开 URL 和完整预签名 URL。为空时不会发送资源包。",
+    "value_type": "string",
+    "default_value": "\"\"",
+    "warning": null,
+    "danger": null,
+    "pending_deprecated": null,
+    "deprecated": null,
+    "migration_notice": null
+  }
+];
+
+export const configDocs = [
+  {
+    "name": "qexed",
+    "configPath": "config/qexed.toml",
+    "route": "qexed",
+    "description": "qexed.toml: Qexed 主配置。用于全局开关；运行时模块拆分为独立的 qexed_* 应用配置文件。"
+  },
+  {
+    "name": "qexed_plugin_download",
+    "configPath": "config/qexed_plugin_download.toml",
+    "route": "qexed_plugin_download",
+    "description": "qexed_plugin_download.toml: 插件下载源和认证设置。"
+  },
+  {
+    "name": "qexed_server",
+    "configPath": "config/qexed_server.toml",
+    "route": "qexed_server",
+    "description": "qexed_server.toml: 核心服务端运行、网络、代理、速率限制、MOTD 和图标设置。"
+  },
+  {
+    "name": "qexed_lan_discovery",
+    "configPath": "config/qexed_lan_discovery.toml",
+    "route": "qexed_lan_discovery",
+    "description": "qexed_lan_discovery.toml: Minecraft 局域网发现广播设置。"
+  },
+  {
+    "name": "qexed_content_filter",
+    "configPath": "config/qexed_content_filter.toml",
+    "route": "qexed_content_filter",
+    "description": "qexed_content_filter.toml: 聊天内容审核引擎、词库和外部 API 设置。"
+  },
+  {
+    "name": "qexed_entity",
+    "configPath": "config/qexed_entity.toml",
+    "route": "qexed_entity",
+    "description": "qexed_entity.toml: 静态实体、NPC 和悬浮字配置。"
+  },
+  {
+    "name": "qexed_entity_rendering",
+    "configPath": "config/qexed_entity_rendering.toml",
+    "route": "qexed_entity_rendering",
+    "description": "qexed_entity_rendering.toml: 按玩家视角的实体渲染距离和实体堆叠显示设置。"
+  },
+  {
+    "name": "qexed_lobby",
+    "configPath": "config/qexed_lobby.toml",
+    "route": "qexed_lobby",
+    "description": "qexed_lobby.toml: 大厅模式、后端选择器、导航器物品、广播和 BossBar 设置。"
+  },
+  {
+    "name": "qexed_menus",
+    "configPath": "config/qexed_menus.toml",
+    "route": "qexed_menus",
+    "description": "qexed_menus.toml: 物品栏快捷菜单和箱子菜单定义。"
+  },
+  {
+    "name": "qexed_permissions",
+    "configPath": "config/qexed_permissions.toml",
+    "route": "qexed_permissions",
+    "description": "qexed_permissions.toml: 本地权限或 LuckPerms 权限后端设置。"
+  },
+  {
+    "name": "qexed_placeholders",
+    "configPath": "config/qexed_placeholders.toml",
+    "route": "qexed_placeholders",
+    "description": "qexed_placeholders.toml: 文本占位符格式化设置。"
+  },
+  {
+    "name": "qexed_player_audit",
+    "configPath": "config/qexed_player_audit.toml",
+    "route": "qexed_player_audit",
+    "description": "qexed_player_audit.toml: 玩家行为审计开关和存储设置。"
+  },
+  {
+    "name": "qexed_player_data",
+    "configPath": "config/qexed_player_data.toml",
+    "route": "qexed_player_data",
+    "description": "qexed_player_data.toml: 玩家数据持久化引擎和数据库连接设置。"
+  },
+  {
+    "name": "qexed_player_messages",
+    "configPath": "config/qexed_player_messages.toml",
+    "route": "qexed_player_messages",
+    "description": "qexed_player_messages.toml: 玩家进服和退服提示模板。"
+  },
+  {
+    "name": "qexed_resource_pack",
+    "configPath": "config/qexed_resource_pack.toml",
+    "route": "qexed_resource_pack",
+    "description": "qexed_resource_pack.toml: 服务端资源包下发和对象存储设置。"
+  },
+  {
+    "name": "qexed_scoreboard",
+    "configPath": "config/qexed_scoreboard.toml",
+    "route": "qexed_scoreboard",
+    "description": "qexed_scoreboard.toml: 侧边栏计分板目标、标题和行内容设置。"
+  },
+  {
+    "name": "world",
+    "configPath": "config/world.toml",
+    "route": "world",
+    "description": "world.toml: 世界存档、生成器、出生点、光照和 GPU 计算设置。"
+  },
+  {
+    "name": "qexed_warden",
+    "configPath": "config/qexed_warden.toml",
+    "route": "qexed_warden",
+    "description": "qexed_warden.toml: 配置文件。"
+  },
+  {
+    "name": "qexed_ip_connect_speed_test",
+    "configPath": "config/qexed_ip_connect_speed_test.toml",
+    "route": "qexed_ip_connect_speed_test",
+    "description": "qexed_ip_connect_speed_test.toml: 配置文件。"
+  }
+];
+
+export const configLabels = {
+  "clear": "清空",
+  "complexDetails": "复杂类型详情",
+  "copied": "已复制",
+  "copy": "复制",
+  "currentValue": "当前值",
+  "danger": "危险",
+  "defaultValue": "默认值",
+  "deprecated": "已废弃",
+  "description": "说明",
+  "detailsLink": "见 #{path}",
+  "editorSubtitle": "粘贴或上传配置文件，文档中的匹配字段会显示当前值。",
+  "editorTitle": "TOML 在线预览",
+  "fieldUnit": "个字段",
+  "fileLabel": "TOML",
+  "matchedFields": "个字段匹配",
+  "migration": "迁移",
+  "missing": "未提供",
+  "none": "无",
+  "notLoaded": "粘贴或上传 TOML 后预览当前值。",
+  "notice": "提示",
+  "parseError": "TOML 解析失败",
+  "parseOk": "TOML 已解析",
+  "pastePlaceholder": "在这里粘贴 TOML...",
+  "path": "配置项",
+  "pendingDeprecated": "即将废弃",
+  "upload": "上传 TOML",
+  "valueType": "类型",
+  "viewDetails": "查看详情",
+  "warning": "警告"
+};
+
+# qexed_resource_pack
+
+- 提交: `d50d1a52262bddceef0a8d154075e41ce3f19162`
+- 语言: `zh-CN`
+- 配置文件: `config/qexed_resource_pack.toml`
+- 字段数量: `19`
+- 说明: qexed_resource_pack.toml: 服务端资源包下发和对象存储设置。
+
+<ConfigDocProvider appName="qexed_resource_pack" configPath="config/qexed_resource_pack.toml" configDocs={configDocs} commit="d50d1a52262bddceef0a8d154075e41ce3f19162" lang="zh-CN" fields={configFields} labels={configLabels}>
+
+<ConfigDocEditor />
+
+<ConfigFieldTable />
+
+<ConfigComplexDetails />
+
+</ConfigDocProvider>

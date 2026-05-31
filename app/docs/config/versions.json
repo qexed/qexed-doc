@@ -4,6 +4,51 @@
   "dev": [
     {
       "channel": "dev",
+      "id": "32167034ce6f",
+      "label": "32167034ce6f",
+      "sourceRef": "v4",
+      "sourceSha": "32167034ce6f8d6a8f2ef872ebefbd134e293fde",
+      "sourceDate": "2026-05-31",
+      "title": "物品堆叠支持"
+    },
+    {
+      "channel": "dev",
+      "id": "a909a844520c",
+      "label": "a909a844520c",
+      "sourceRef": "v4",
+      "sourceSha": "a909a844520cad2e579dbf93a8020bfe3a68c0c7",
+      "sourceDate": "2026-05-31",
+      "title": "AI性能优化"
+    },
+    {
+      "channel": "dev",
+      "id": "a40e7105530a",
+      "label": "a40e7105530a",
+      "sourceRef": "v4",
+      "sourceSha": "a40e7105530a7578ed7a19f6e2fbacef4c10f2e6",
+      "sourceDate": "2026-05-31",
+      "title": "npc碰撞优化"
+    },
+    {
+      "channel": "dev",
+      "id": "e38b46a34d94",
+      "label": "e38b46a34d94",
+      "sourceRef": "v4",
+      "sourceSha": "e38b46a34d945c22b1de4974a7a3eea674019a16",
+      "sourceDate": "2026-05-30",
+      "title": "构建性能优化,处理了shadow的实时构建时间导致的全量重编译"
+    },
+    {
+      "channel": "dev",
+      "id": "d50d1a52262b",
+      "label": "d50d1a52262b",
+      "sourceRef": "v4",
+      "sourceSha": "d50d1a52262bddceef0a8d154075e41ce3f19162",
+      "sourceDate": "2026-05-30",
+      "title": "AIBug修复,现在AI有重力支持了。"
+    },
+    {
+      "channel": "dev",
       "id": "06e733d605af",
       "label": "06e733d605af",
       "sourceRef": "v4",
