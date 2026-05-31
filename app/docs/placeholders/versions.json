@@ -1,0 +1,15 @@
+{
+  "beta": [],
+  "dev": [
+    {
+      "channel": "dev",
+      "id": "a40e7105530a",
+      "label": "a40e7105530a",
+      "sourceDate": "2026-05-31",
+      "sourceRef": "v4",
+      "sourceSha": "a40e7105530a7578ed7a19f6e2fbacef4c10f2e6",
+      "title": "Placeholder AutoDoc"
+    }
+  ],
+  "stable": []
+}

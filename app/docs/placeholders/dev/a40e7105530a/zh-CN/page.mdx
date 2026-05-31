@@ -1,0 +1,41 @@
+# Placeholder AutoDoc
+
+> AutoDoc: qexed_config_to_mdx
+
+- 提交: `a40e7105530a7578ed7a19f6e2fbacef4c10f2e6`
+- 语言: `zh-CN`
+- 占位符数量: `9`
+
+本页列出 Qexed 运行时内置占位符。启用 `qexed_placeholders.toml` 后，计分板、菜单、NPC、广播等服务端文本可使用这些占位符。
+
+| 占位符 | 别名 | 作用域 | 开始版本 | 示例值 | 说明 |
+| --- | --- | --- | --- | --- | --- |
+| `%online_players%` | - | 全局 | `0.1.0` | `12` | 当前在线玩家数量。 |
+| `%max_players%` | - | 全局 | `0.1.0` | `100` | 服务器最大玩家数量；配置为无限制时显示为本地化文本。 |
+| `%lobby_online_servers%` | `{online_servers}` | 大厅 | `0.1.0` | `3` | 大厅后端中当前在线的服务器数量。 |
+| `%lobby_total_servers%` | `{total_servers}` | 大厅 | `0.1.0` | `5` | 大厅配置中的后端服务器总数。 |
+| `%lobby_servers%` | `{servers}` | 大厅 | `0.1.0` | `survival, prison` | 大厅后端服务器状态摘要文本。 |
+| `%player_name%` | - | 玩家 | `0.1.0` | `Steve` | 当前玩家名称；仅在有玩家上下文的文本中可用。 |
+| `%player_uuid%` | - | 玩家 | `0.1.0` | `00000000-0000-0000-0000-000000000000` | 当前玩家 UUID；仅在有玩家上下文的文本中可用。 |
+| `%player_language%` | - | 玩家 | `0.1.0` | `zh-CN` | 当前玩家客户端语言；仅在有玩家上下文的文本中可用。 |
+| `%player_dimension%` | - | 玩家 | `0.1.0` | `minecraft:overworld` | 当前玩家所在维度；仅在有玩家上下文的文本中可用。 |
+
+## 插件占位符
+
+插件可导出 `qexed_plugin_placeholders` 动态返回占位符。返回项的 `key` 可写成 `example` 或 `%example%`；运行时会同时替换 `%example%` 和 `{example}`。
+
+```rust
+use qexed_plugin_sdk::{PlaceholderQuery, PlaceholderReplacement, PlaceholderResponse};
+
+#[unsafe(no_mangle)]
+pub extern "C" fn qexed_plugin_placeholders(ptr: i32, len: i32) -> i64 {
+    qexed_plugin_sdk::query(ptr, len, |query: PlaceholderQuery| {
+        PlaceholderResponse {
+            replacements: vec![PlaceholderReplacement {
+                key: "rank".to_string(),
+                value: query.player.map(|p| p.username).unwrap_or_default(),
+            }],
+        }
+    })
+}
+```

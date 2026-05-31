@@ -3,6 +3,7 @@ import { Container } from "react-bootstrap";
 import DocsBreadcrumb from "./DocsBreadcrumb";
 import EditPageLink from "./EditPageLink";
 import DocsConfigVersionSwitcher from "./DocsConfigVersionSwitcher";
+import DocsPlaceholderVersionSwitcher from "./DocsPlaceholderVersionSwitcher";
 import DocsSidebar from "./DocsSidebar";
 
 export const metadata: Metadata = {
@@ -17,6 +18,7 @@ export default function DocsLayout({ children }: { children: React.ReactNode }) 
         <article className="docs-article">
           <DocsBreadcrumb />
           <DocsConfigVersionSwitcher />
+          <DocsPlaceholderVersionSwitcher />
           {children}
           <EditPageLink />
         </article>

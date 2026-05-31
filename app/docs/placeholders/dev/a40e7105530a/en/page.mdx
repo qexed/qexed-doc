@@ -1,0 +1,41 @@
+# Placeholder AutoDoc
+
+> AutoDoc: qexed_config_to_mdx
+
+- Commit: `a40e7105530a7578ed7a19f6e2fbacef4c10f2e6`
+- Language: `en`
+- Placeholder count: `9`
+
+This page lists Qexed runtime built-in placeholders. When `qexed_placeholders.toml` is enabled, server-side text such as scoreboards, menus, NPCs, and broadcasts can use these placeholders.
+
+| Placeholder | Aliases | Scope | Since | Example | Description |
+| --- | --- | --- | --- | --- | --- |
+| `%online_players%` | - | Global | `0.1.0` | `12` | Current online player count. |
+| `%max_players%` | - | Global | `0.1.0` | `100` | Maximum player count; renders as localized text when the server is unlimited. |
+| `%lobby_online_servers%` | `{online_servers}` | Lobby | `0.1.0` | `3` | Number of currently online lobby backend servers. |
+| `%lobby_total_servers%` | `{total_servers}` | Lobby | `0.1.0` | `5` | Total number of backend servers configured for the lobby. |
+| `%lobby_servers%` | `{servers}` | Lobby | `0.1.0` | `survival, prison` | Lobby backend server status summary text. |
+| `%player_name%` | - | Player | `0.1.0` | `Steve` | Current player name; only available when player context exists. |
+| `%player_uuid%` | - | Player | `0.1.0` | `00000000-0000-0000-0000-000000000000` | Current player UUID; only available when player context exists. |
+| `%player_language%` | - | Player | `0.1.0` | `zh-CN` | Current player's client language; only available when player context exists. |
+| `%player_dimension%` | - | Player | `0.1.0` | `minecraft:overworld` | Current player's dimension; only available when player context exists. |
+
+## Plugin Placeholders
+
+Plugins can export `qexed_plugin_placeholders` to return dynamic placeholders. A returned `key` may be `example` or `%example%`; runtime replaces both `%example%` and `{example}`.
+
+```rust
+use qexed_plugin_sdk::{PlaceholderQuery, PlaceholderReplacement, PlaceholderResponse};
+
+#[unsafe(no_mangle)]
+pub extern "C" fn qexed_plugin_placeholders(ptr: i32, len: i32) -> i64 {
+    qexed_plugin_sdk::query(ptr, len, |query: PlaceholderQuery| {
+        PlaceholderResponse {
+            replacements: vec![PlaceholderReplacement {
+                key: "rank".to_string(),
+                value: query.player.map(|p| p.username).unwrap_or_default(),
+            }],
+        }
+    })
+}
+```

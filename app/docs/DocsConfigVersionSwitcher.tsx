@@ -16,6 +16,7 @@ import {
 
 export default function DocsConfigVersionSwitcher() {
   const pathname = usePathname() ?? "/docs";
+  const isConfigPath = pathname.startsWith("/docs/config");
   const channel = getDocsConfigChannel(pathname);
   const versionId = getDocsConfigVersionId(pathname);
   const locale = getDocsLocale(pathname);
@@ -30,7 +31,7 @@ export default function DocsConfigVersionSwitcher() {
   const channelLinks = DOCS_CONFIG_CHANNELS.map((item) => ({
     channel: item,
     href: getDocsConfigChannelSwitchHref(pathname, item),
-  })).filter((item) => item.href !== null);
+  })).filter((item): item is { channel: typeof item.channel; href: string } => item.href !== null);
 
   const versionGroups = useMemo(() => getDocsConfigVersionGroups(channel), [channel]);
   const allVersions = useMemo(
@@ -65,6 +66,10 @@ export default function DocsConfigVersionSwitcher() {
 
   const dateLabel = locale === "en" ? "Date" : "日期";
   const commitLabel = locale === "en" ? "Commit" : "提交";
+
+  if (!isConfigPath) {
+    return null;
+  }
 
   return (
     <div className="docs-config-version-tools">

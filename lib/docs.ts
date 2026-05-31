@@ -1,4 +1,5 @@
 ﻿import configDocsVersions from "@/app/docs/config/versions.json";
+import placeholderDocsVersions from "@/app/docs/placeholders/versions.json";
 
 export type DocsLocale = "zh-CN" | "en";
 export type DocsConfigChannel = "stable" | "beta" | "dev";
@@ -29,6 +30,10 @@ type DocsBreadcrumbItem = {
 };
 
 export const CONFIG_DOCS_VERSIONS = configDocsVersions as Record<
+  DocsConfigChannel,
+  ConfigDocsVersion[]
+>;
+export const PLACEHOLDER_DOCS_VERSIONS = placeholderDocsVersions as Record<
   DocsConfigChannel,
   ConfigDocsVersion[]
 >;
@@ -74,7 +79,13 @@ export const DOCS_NAVIGATION: Record<DocsLocale, DocsNavGroup[]> = {
         
       ],
     },
-    { title: "功能", items: [{ title: "AutoDoc 文档系统", href: "/docs/autodoc" }] },
+    {
+      title: "功能",
+      items: [
+        { title: "AutoDoc 文档系统", href: "/docs/autodoc" },
+        { title: "占位符", href: getDocsPlaceholderHref("zh-CN") },
+      ],
+    },
     { title: "插件 API", items: [{ title: "插件 API 说明", href: "/docs/plugin-api" }] },
     { title: "配置文件", items: [{ title: "配置说明", href: getDocsConfigHref("zh-CN") }] },
   ],
@@ -88,7 +99,13 @@ export const DOCS_NAVIGATION: Record<DocsLocale, DocsNavGroup[]> = {
         { title: "Plugin Installation", href: "/docs/install/plugins/en" },
       ],
     },
-    { title: "Features", items: [{ title: "AutoDoc System", href: "/docs/autodoc/en" }] },
+    {
+      title: "Features",
+      items: [
+        { title: "AutoDoc System", href: "/docs/autodoc/en" },
+        { title: "Placeholders", href: getDocsPlaceholderHref("en") },
+      ],
+    },
     { title: "Plugin API", items: [{ title: "Plugin API Guide", href: "/docs/plugin-api/en" }] },
     { title: "Config Files", items: [{ title: "Configuration", href: getDocsConfigHref("en") }] },
   ],
@@ -106,6 +123,10 @@ export function getDocsConfigHref(locale: DocsLocale): string {
   return getDocsConfigChannelHref("stable", locale);
 }
 
+export function getDocsPlaceholderHref(locale: DocsLocale): string {
+  return getDocsPlaceholderChannelHref("dev", locale);
+}
+
 export function getSiteHomeHref(locale: DocsLocale): string {
   return locale === "en" ? "/en" : "/";
 }
@@ -113,9 +134,14 @@ export function getSiteHomeHref(locale: DocsLocale): string {
 export function getDocsLocale(pathname: string): DocsLocale {
   const normalizedPath = normalizePathname(pathname);
   const configPath = getDocsConfigPath(normalizedPath);
+  const placeholderPath = getDocsPlaceholderPath(normalizedPath);
 
   if (configPath) {
     return configPath.locale;
+  }
+
+  if (placeholderPath) {
+    return placeholderPath.locale;
   }
 
   if (normalizedPath === "/en" || normalizedPath.startsWith("/en/")) {
@@ -158,6 +184,16 @@ export function getDocsLocalizedHref(pathname: string, locale: DocsLocale): stri
       versionId: configPath.versionId,
       locale,
       rest: configPath.rest,
+    });
+  }
+
+  const placeholderPath = getDocsPlaceholderPath(normalizedPath);
+  if (placeholderPath) {
+    return getDocsPlaceholderPathHref({
+      channel: placeholderPath.channel,
+      versionId: placeholderPath.versionId,
+      locale,
+      rest: placeholderPath.rest,
     });
   }
 
@@ -237,6 +273,30 @@ export function getDocsBreadcrumbs(pathname: string): DocsBreadcrumbItem[] {
         });
       });
     }
+
+    return breadcrumbs;
+  }
+
+  const placeholderPath = getDocsPlaceholderPath(normalizedPath);
+  if (placeholderPath) {
+    const placeholderTitle = locale === "en" ? "Placeholders" : "占位符";
+    const channelTitle = DOCS_CONFIG_CHANNEL_LABELS[locale][placeholderPath.channel];
+    const versionTitle =
+      PLACEHOLDER_DOCS_VERSIONS[placeholderPath.channel].find(
+        (item) => item.id === placeholderPath.versionId,
+      )?.title ?? placeholderPath.versionId;
+    const baseHref = getDocsPlaceholderVersionHref(
+      locale,
+      placeholderPath.channel,
+      placeholderPath.versionId,
+    );
+
+    breadcrumbs.push({ title: placeholderTitle, href: getDocsPlaceholderHref(locale) });
+    breadcrumbs.push({
+      title: channelTitle,
+      href: getDocsPlaceholderChannelHref(placeholderPath.channel, locale),
+    });
+    breadcrumbs.push({ title: versionTitle, href: baseHref });
 
     return breadcrumbs;
   }
@@ -322,7 +382,82 @@ export function getDocsConfigVersionSwitchHref(
 }
 
 export function getDocsConfigVersionGroups(channel: DocsConfigChannel): ConfigDocsVersionGroup[] {
-  const versions = CONFIG_DOCS_VERSIONS[channel];
+  return getDocsVersionGroups(CONFIG_DOCS_VERSIONS[channel]);
+}
+
+export function getDocsPlaceholderChannel(pathname: string): DocsConfigChannel {
+  return getDocsPlaceholderPath(pathname)?.channel ?? "dev";
+}
+
+export function getDocsPlaceholderVersionId(pathname: string): string {
+  const placeholderPath = getDocsPlaceholderPath(pathname);
+  return (
+    placeholderPath?.versionId ??
+    getDefaultPlaceholderVersionId(getDocsPlaceholderChannel(pathname))
+  );
+}
+
+export function getDocsPlaceholderVersionHref(
+  locale: DocsLocale,
+  channel: DocsConfigChannel,
+  versionId: string,
+): string {
+  return getDocsPlaceholderPathHref({ channel, versionId, locale, rest: "" });
+}
+
+export function getDocsPlaceholderChannelHref(
+  channel: DocsConfigChannel,
+  locale: DocsLocale,
+): string {
+  const versionId = getDefaultPlaceholderVersionId(channel);
+  return versionId
+    ? getDocsPlaceholderVersionHref(locale, channel, versionId)
+    : `/docs/placeholders/${channel}`;
+}
+
+export function getDocsPlaceholderChannelSwitchHref(
+  pathname: string,
+  channel: DocsConfigChannel,
+): string | null {
+  const placeholderPath = getDocsPlaceholderPath(pathname);
+
+  if (!placeholderPath) {
+    return null;
+  }
+
+  return getDocsPlaceholderPathHref({
+    channel,
+    versionId: getDefaultPlaceholderVersionId(channel) ?? "",
+    locale: placeholderPath.locale,
+    rest: placeholderPath.rest,
+  });
+}
+
+export function getDocsPlaceholderVersionSwitchHref(
+  pathname: string,
+  versionId: string,
+): string | null {
+  const placeholderPath = getDocsPlaceholderPath(pathname);
+
+  if (!placeholderPath) {
+    return null;
+  }
+
+  return getDocsPlaceholderPathHref({
+    channel: placeholderPath.channel,
+    versionId,
+    locale: placeholderPath.locale,
+    rest: placeholderPath.rest,
+  });
+}
+
+export function getDocsPlaceholderVersionGroups(
+  channel: DocsConfigChannel,
+): ConfigDocsVersionGroup[] {
+  return getDocsVersionGroups(PLACEHOLDER_DOCS_VERSIONS[channel]);
+}
+
+function getDocsVersionGroups(versions: ConfigDocsVersion[]): ConfigDocsVersionGroup[] {
   const groups = new Map<string, ConfigDocsVersion[]>();
 
   versions.forEach((version) => {
@@ -368,15 +503,32 @@ export function getDocsSourcePath(pathname: string): string {
     return "app/docs/config/page.mdx";
   }
 
+  if (normalizedPath === "/docs/placeholders") {
+    return "app/docs/placeholders/page.mdx";
+  }
+
   const versionIndexMatch = normalizedPath.match(/^\/docs\/config\/(stable|beta|dev)\/([^/]+)$/);
   if (versionIndexMatch) {
     return `app/docs/config/${versionIndexMatch[1]}/${versionIndexMatch[2]}/page.mdx`;
+  }
+
+  const placeholderVersionIndexMatch = normalizedPath.match(
+    /^\/docs\/placeholders\/(stable|beta|dev)\/([^/]+)$/,
+  );
+  if (placeholderVersionIndexMatch) {
+    return `app/docs/placeholders/${placeholderVersionIndexMatch[1]}/${placeholderVersionIndexMatch[2]}/page.mdx`;
   }
 
   const configPath = getDocsConfigPath(normalizedPath);
   if (configPath) {
     const suffix = configPath.rest ? `/${configPath.rest}` : "";
     return `app/docs/config/${configPath.channel}/${configPath.versionId}/${configPath.locale}${suffix}/page.mdx`;
+  }
+
+  const placeholderPath = getDocsPlaceholderPath(normalizedPath);
+  if (placeholderPath) {
+    const suffix = placeholderPath.rest ? `/${placeholderPath.rest}` : "";
+    return `app/docs/placeholders/${placeholderPath.channel}/${placeholderPath.versionId}/${placeholderPath.locale}${suffix}/page.mdx`;
   }
 
   const docsPath = normalizedPath.replace(/^\/docs\/?/, "");
@@ -391,9 +543,22 @@ export function isDocsNavigationActive(pathname: string, href: string): boolean 
     return true;
   }
 
+  if (
+    normalizedPath === "/docs/placeholders" &&
+    normalizedHref.startsWith("/docs/placeholders/")
+  ) {
+    return true;
+  }
+
   const currentConfigPath = getDocsConfigPath(normalizedPath);
   const hrefConfigPath = getDocsConfigPath(normalizedHref);
   if (currentConfigPath && hrefConfigPath) {
+    return true;
+  }
+
+  const currentPlaceholderPath = getDocsPlaceholderPath(normalizedPath);
+  const hrefPlaceholderPath = getDocsPlaceholderPath(normalizedHref);
+  if (currentPlaceholderPath && hrefPlaceholderPath) {
     return true;
   }
 
@@ -406,6 +571,10 @@ export function isDocsNavigationActive(pathname: string, href: string): boolean 
 
 function getDefaultConfigVersionId(channel: DocsConfigChannel): string {
   return CONFIG_DOCS_VERSIONS[channel][0]?.id ?? "";
+}
+
+function getDefaultPlaceholderVersionId(channel: DocsConfigChannel): string {
+  return PLACEHOLDER_DOCS_VERSIONS[channel][0]?.id ?? "";
 }
 
 function getDocsConfigPath(pathname: string): {
@@ -466,6 +635,69 @@ function getDocsConfigPathHref({
   return versionId
     ? `/docs/config/${channel}/${versionId}/${locale}${suffix}`
     : `/docs/config/${channel}`;
+}
+
+function getDocsPlaceholderPath(pathname: string): {
+  channel: DocsConfigChannel;
+  versionId: string;
+  locale: DocsLocale;
+  rest: string;
+} | null {
+  const normalizedPath = normalizePathname(pathname);
+  const parts = normalizedPath.split("/").filter(Boolean);
+
+  if (parts[0] !== "docs" || parts[1] !== "placeholders") {
+    return null;
+  }
+
+  if (!parts[2]) {
+    return {
+      channel: "dev",
+      versionId: getDefaultPlaceholderVersionId("dev"),
+      locale: "zh-CN",
+      rest: "",
+    };
+  }
+
+  if (isDocsConfigChannel(parts[2])) {
+    const channel = parts[2];
+    const versionId =
+      parts[3] && !isDocsLocale(parts[3])
+        ? parts[3]
+        : getDefaultPlaceholderVersionId(channel);
+    const localeIndex = parts[3] && !isDocsLocale(parts[3]) ? 4 : 3;
+    const locale = isDocsLocale(parts[localeIndex]) ? parts[localeIndex] : "zh-CN";
+    const restStart = isDocsLocale(parts[localeIndex]) ? localeIndex + 1 : localeIndex;
+    return { channel, versionId, locale, rest: parts.slice(restStart).join("/") };
+  }
+
+  if (isDocsLocale(parts[2])) {
+    return {
+      channel: "dev",
+      versionId: getDefaultPlaceholderVersionId("dev"),
+      locale: parts[2],
+      rest: parts.slice(3).join("/"),
+    };
+  }
+
+  return null;
+}
+
+function getDocsPlaceholderPathHref({
+  channel,
+  versionId,
+  locale,
+  rest,
+}: {
+  channel: DocsConfigChannel;
+  versionId: string;
+  locale: DocsLocale;
+  rest: string;
+}): string {
+  const suffix = rest ? `/${rest}` : "";
+  return versionId
+    ? `/docs/placeholders/${channel}/${versionId}/${locale}${suffix}`
+    : `/docs/placeholders/${channel}`;
 }
 
 function normalizePathname(pathname: string): string {
