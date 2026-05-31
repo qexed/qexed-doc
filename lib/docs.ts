@@ -1,5 +1,6 @@
 ﻿import configDocsVersions from "@/app/docs/config/versions.json";
 import placeholderDocsVersions from "@/app/docs/placeholders/versions.json";
+import pluginApiDocsVersions from "@/app/docs/plugin-api/versions.json";
 
 export type DocsLocale = "zh-CN" | "en";
 export type DocsConfigChannel = "stable" | "beta" | "dev";
@@ -34,6 +35,10 @@ export const CONFIG_DOCS_VERSIONS = configDocsVersions as Record<
   ConfigDocsVersion[]
 >;
 export const PLACEHOLDER_DOCS_VERSIONS = placeholderDocsVersions as Record<
+  DocsConfigChannel,
+  ConfigDocsVersion[]
+>;
+export const PLUGIN_API_DOCS_VERSIONS = pluginApiDocsVersions as Record<
   DocsConfigChannel,
   ConfigDocsVersion[]
 >;
@@ -86,7 +91,7 @@ export const DOCS_NAVIGATION: Record<DocsLocale, DocsNavGroup[]> = {
         { title: "占位符", href: getDocsPlaceholderHref("zh-CN") },
       ],
     },
-    { title: "插件 API", items: [{ title: "插件 API 说明", href: "/docs/plugin-api" }] },
+    { title: "插件 API", items: [{ title: "插件 API 说明", href: getDocsPluginApiHref("zh-CN") }] },
     { title: "配置文件", items: [{ title: "配置说明", href: getDocsConfigHref("zh-CN") }] },
   ],
   en: [
@@ -106,7 +111,7 @@ export const DOCS_NAVIGATION: Record<DocsLocale, DocsNavGroup[]> = {
         { title: "Placeholders", href: getDocsPlaceholderHref("en") },
       ],
     },
-    { title: "Plugin API", items: [{ title: "Plugin API Guide", href: "/docs/plugin-api/en" }] },
+    { title: "Plugin API", items: [{ title: "Plugin API Guide", href: getDocsPluginApiHref("en") }] },
     { title: "Config Files", items: [{ title: "Configuration", href: getDocsConfigHref("en") }] },
   ],
 };
@@ -127,6 +132,10 @@ export function getDocsPlaceholderHref(locale: DocsLocale): string {
   return getDocsPlaceholderChannelHref("dev", locale);
 }
 
+export function getDocsPluginApiHref(locale: DocsLocale): string {
+  return getDocsPluginApiChannelHref("dev", locale);
+}
+
 export function getSiteHomeHref(locale: DocsLocale): string {
   return locale === "en" ? "/en" : "/";
 }
@@ -135,6 +144,7 @@ export function getDocsLocale(pathname: string): DocsLocale {
   const normalizedPath = normalizePathname(pathname);
   const configPath = getDocsConfigPath(normalizedPath);
   const placeholderPath = getDocsPlaceholderPath(normalizedPath);
+  const pluginApiPath = getDocsPluginApiPath(normalizedPath);
 
   if (configPath) {
     return configPath.locale;
@@ -142,6 +152,10 @@ export function getDocsLocale(pathname: string): DocsLocale {
 
   if (placeholderPath) {
     return placeholderPath.locale;
+  }
+
+  if (pluginApiPath) {
+    return pluginApiPath.locale;
   }
 
   if (normalizedPath === "/en" || normalizedPath.startsWith("/en/")) {
@@ -194,6 +208,16 @@ export function getDocsLocalizedHref(pathname: string, locale: DocsLocale): stri
       versionId: placeholderPath.versionId,
       locale,
       rest: placeholderPath.rest,
+    });
+  }
+
+  const pluginApiPath = getDocsPluginApiPath(normalizedPath);
+  if (pluginApiPath) {
+    return getDocsPluginApiPathHref({
+      channel: pluginApiPath.channel,
+      versionId: pluginApiPath.versionId,
+      locale,
+      rest: pluginApiPath.rest,
     });
   }
 
@@ -295,6 +319,30 @@ export function getDocsBreadcrumbs(pathname: string): DocsBreadcrumbItem[] {
     breadcrumbs.push({
       title: channelTitle,
       href: getDocsPlaceholderChannelHref(placeholderPath.channel, locale),
+    });
+    breadcrumbs.push({ title: versionTitle, href: baseHref });
+
+    return breadcrumbs;
+  }
+
+  const pluginApiPath = getDocsPluginApiPath(normalizedPath);
+  if (pluginApiPath) {
+    const pluginTitle = locale === "en" ? "Plugin API" : "插件 API";
+    const channelTitle = DOCS_CONFIG_CHANNEL_LABELS[locale][pluginApiPath.channel];
+    const versionTitle =
+      PLUGIN_API_DOCS_VERSIONS[pluginApiPath.channel].find(
+        (item) => item.id === pluginApiPath.versionId,
+      )?.title ?? pluginApiPath.versionId;
+    const baseHref = getDocsPluginApiVersionHref(
+      locale,
+      pluginApiPath.channel,
+      pluginApiPath.versionId,
+    );
+
+    breadcrumbs.push({ title: pluginTitle, href: getDocsPluginApiHref(locale) });
+    breadcrumbs.push({
+      title: channelTitle,
+      href: getDocsPluginApiChannelHref(pluginApiPath.channel, locale),
     });
     breadcrumbs.push({ title: versionTitle, href: baseHref });
 
@@ -457,6 +505,75 @@ export function getDocsPlaceholderVersionGroups(
   return getDocsVersionGroups(PLACEHOLDER_DOCS_VERSIONS[channel]);
 }
 
+export function getDocsPluginApiChannel(pathname: string): DocsConfigChannel {
+  return getDocsPluginApiPath(pathname)?.channel ?? "dev";
+}
+
+export function getDocsPluginApiVersionId(pathname: string): string {
+  const pluginApiPath = getDocsPluginApiPath(pathname);
+  return pluginApiPath?.versionId ?? getDefaultPluginApiVersionId(getDocsPluginApiChannel(pathname));
+}
+
+export function getDocsPluginApiVersionHref(
+  locale: DocsLocale,
+  channel: DocsConfigChannel,
+  versionId: string,
+): string {
+  return getDocsPluginApiPathHref({ channel, versionId, locale, rest: "" });
+}
+
+export function getDocsPluginApiChannelHref(
+  channel: DocsConfigChannel,
+  locale: DocsLocale,
+): string {
+  const versionId = getDefaultPluginApiVersionId(channel);
+  return versionId
+    ? getDocsPluginApiVersionHref(locale, channel, versionId)
+    : `/docs/plugin-api/${channel}`;
+}
+
+export function getDocsPluginApiChannelSwitchHref(
+  pathname: string,
+  channel: DocsConfigChannel,
+): string | null {
+  const pluginApiPath = getDocsPluginApiPath(pathname);
+
+  if (!pluginApiPath) {
+    return null;
+  }
+
+  return getDocsPluginApiPathHref({
+    channel,
+    versionId: getDefaultPluginApiVersionId(channel) ?? "",
+    locale: pluginApiPath.locale,
+    rest: pluginApiPath.rest,
+  });
+}
+
+export function getDocsPluginApiVersionSwitchHref(
+  pathname: string,
+  versionId: string,
+): string | null {
+  const pluginApiPath = getDocsPluginApiPath(pathname);
+
+  if (!pluginApiPath) {
+    return null;
+  }
+
+  return getDocsPluginApiPathHref({
+    channel: pluginApiPath.channel,
+    versionId,
+    locale: pluginApiPath.locale,
+    rest: pluginApiPath.rest,
+  });
+}
+
+export function getDocsPluginApiVersionGroups(
+  channel: DocsConfigChannel,
+): ConfigDocsVersionGroup[] {
+  return getDocsVersionGroups(PLUGIN_API_DOCS_VERSIONS[channel]);
+}
+
 function getDocsVersionGroups(versions: ConfigDocsVersion[]): ConfigDocsVersionGroup[] {
   const groups = new Map<string, ConfigDocsVersion[]>();
 
@@ -507,6 +624,10 @@ export function getDocsSourcePath(pathname: string): string {
     return "app/docs/placeholders/page.mdx";
   }
 
+  if (normalizedPath === "/docs/plugin-api") {
+    return "app/docs/plugin-api/page.mdx";
+  }
+
   const versionIndexMatch = normalizedPath.match(/^\/docs\/config\/(stable|beta|dev)\/([^/]+)$/);
   if (versionIndexMatch) {
     return `app/docs/config/${versionIndexMatch[1]}/${versionIndexMatch[2]}/page.mdx`;
@@ -519,6 +640,13 @@ export function getDocsSourcePath(pathname: string): string {
     return `app/docs/placeholders/${placeholderVersionIndexMatch[1]}/${placeholderVersionIndexMatch[2]}/page.mdx`;
   }
 
+  const pluginApiVersionIndexMatch = normalizedPath.match(
+    /^\/docs\/plugin-api\/(stable|beta|dev)\/([^/]+)$/,
+  );
+  if (pluginApiVersionIndexMatch) {
+    return `app/docs/plugin-api/${pluginApiVersionIndexMatch[1]}/${pluginApiVersionIndexMatch[2]}/page.mdx`;
+  }
+
   const configPath = getDocsConfigPath(normalizedPath);
   if (configPath) {
     const suffix = configPath.rest ? `/${configPath.rest}` : "";
@@ -529,6 +657,12 @@ export function getDocsSourcePath(pathname: string): string {
   if (placeholderPath) {
     const suffix = placeholderPath.rest ? `/${placeholderPath.rest}` : "";
     return `app/docs/placeholders/${placeholderPath.channel}/${placeholderPath.versionId}/${placeholderPath.locale}${suffix}/page.mdx`;
+  }
+
+  const pluginApiPath = getDocsPluginApiPath(normalizedPath);
+  if (pluginApiPath) {
+    const suffix = pluginApiPath.rest ? `/${pluginApiPath.rest}` : "";
+    return `app/docs/plugin-api/${pluginApiPath.channel}/${pluginApiPath.versionId}/${pluginApiPath.locale}${suffix}/page.mdx`;
   }
 
   const docsPath = normalizedPath.replace(/^\/docs\/?/, "");
@@ -550,6 +684,13 @@ export function isDocsNavigationActive(pathname: string, href: string): boolean 
     return true;
   }
 
+  if (
+    normalizedPath === "/docs/plugin-api" &&
+    normalizedHref.startsWith("/docs/plugin-api/")
+  ) {
+    return true;
+  }
+
   const currentConfigPath = getDocsConfigPath(normalizedPath);
   const hrefConfigPath = getDocsConfigPath(normalizedHref);
   if (currentConfigPath && hrefConfigPath) {
@@ -559,6 +700,12 @@ export function isDocsNavigationActive(pathname: string, href: string): boolean 
   const currentPlaceholderPath = getDocsPlaceholderPath(normalizedPath);
   const hrefPlaceholderPath = getDocsPlaceholderPath(normalizedHref);
   if (currentPlaceholderPath && hrefPlaceholderPath) {
+    return true;
+  }
+
+  const currentPluginApiPath = getDocsPluginApiPath(normalizedPath);
+  const hrefPluginApiPath = getDocsPluginApiPath(normalizedHref);
+  if (currentPluginApiPath && hrefPluginApiPath) {
     return true;
   }
 
@@ -575,6 +722,10 @@ function getDefaultConfigVersionId(channel: DocsConfigChannel): string {
 
 function getDefaultPlaceholderVersionId(channel: DocsConfigChannel): string {
   return PLACEHOLDER_DOCS_VERSIONS[channel][0]?.id ?? "";
+}
+
+function getDefaultPluginApiVersionId(channel: DocsConfigChannel): string {
+  return PLUGIN_API_DOCS_VERSIONS[channel][0]?.id ?? "";
 }
 
 function getDocsConfigPath(pathname: string): {
@@ -698,6 +849,67 @@ function getDocsPlaceholderPathHref({
   return versionId
     ? `/docs/placeholders/${channel}/${versionId}/${locale}${suffix}`
     : `/docs/placeholders/${channel}`;
+}
+
+function getDocsPluginApiPath(pathname: string): {
+  channel: DocsConfigChannel;
+  versionId: string;
+  locale: DocsLocale;
+  rest: string;
+} | null {
+  const normalizedPath = normalizePathname(pathname);
+  const parts = normalizedPath.split("/").filter(Boolean);
+
+  if (parts[0] !== "docs" || parts[1] !== "plugin-api") {
+    return null;
+  }
+
+  if (!parts[2]) {
+    return {
+      channel: "dev",
+      versionId: getDefaultPluginApiVersionId("dev"),
+      locale: "zh-CN",
+      rest: "",
+    };
+  }
+
+  if (isDocsConfigChannel(parts[2])) {
+    const channel = parts[2];
+    const versionId =
+      parts[3] && !isDocsLocale(parts[3]) ? parts[3] : getDefaultPluginApiVersionId(channel);
+    const localeIndex = parts[3] && !isDocsLocale(parts[3]) ? 4 : 3;
+    const locale = isDocsLocale(parts[localeIndex]) ? parts[localeIndex] : "zh-CN";
+    const restStart = isDocsLocale(parts[localeIndex]) ? localeIndex + 1 : localeIndex;
+    return { channel, versionId, locale, rest: parts.slice(restStart).join("/") };
+  }
+
+  if (isDocsLocale(parts[2])) {
+    return {
+      channel: "dev",
+      versionId: getDefaultPluginApiVersionId("dev"),
+      locale: parts[2],
+      rest: parts.slice(3).join("/"),
+    };
+  }
+
+  return null;
+}
+
+function getDocsPluginApiPathHref({
+  channel,
+  versionId,
+  locale,
+  rest,
+}: {
+  channel: DocsConfigChannel;
+  versionId: string;
+  locale: DocsLocale;
+  rest: string;
+}): string {
+  const suffix = rest ? `/${rest}` : "";
+  return versionId
+    ? `/docs/plugin-api/${channel}/${versionId}/${locale}${suffix}`
+    : `/docs/plugin-api/${channel}`;
 }
 
 function normalizePathname(pathname: string): string {

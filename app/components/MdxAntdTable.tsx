@@ -93,9 +93,8 @@ function buildColumns(headerCells: ReactNode[], bodyRows: TableRow[]): ColumnsTy
 
     return {
       title,
-      dataIndex: index,
+      dataIndex: ["cells", index],
       key: `column-${index}`,
-      render: (_value: unknown, row: TableRow) => row.cells[index] ?? null,
       ellipsis: false,
       width: titleText.length <= 8 ? 160 : undefined,
     };
