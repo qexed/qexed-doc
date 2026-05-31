@@ -4,6 +4,15 @@
   "dev": [
     {
       "channel": "dev",
+      "id": "a909a844520c",
+      "label": "a909a844520c",
+      "sourceRef": "v4",
+      "sourceSha": "a909a844520cad2e579dbf93a8020bfe3a68c0c7",
+      "sourceDate": "2026-05-31",
+      "title": "AI性能优化"
+    },
+    {
+      "channel": "dev",
       "id": "e38b46a34d94",
       "label": "e38b46a34d94",
       "sourceRef": "v4",
