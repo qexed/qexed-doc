@@ -4,6 +4,15 @@
   "dev": [
     {
       "channel": "dev",
+      "id": "a40e7105530a",
+      "label": "a40e7105530a",
+      "sourceRef": "v4",
+      "sourceSha": "a40e7105530a7578ed7a19f6e2fbacef4c10f2e6",
+      "sourceDate": "2026-05-31",
+      "title": "npc碰撞优化"
+    },
+    {
+      "channel": "dev",
       "id": "e38b46a34d94",
       "label": "e38b46a34d94",
       "sourceRef": "v4",
