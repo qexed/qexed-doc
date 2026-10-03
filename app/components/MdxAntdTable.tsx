@@ -1,6 +1,6 @@
 "use client";
 
-import { Children, isValidElement, type ReactElement, type ReactNode } from "react";
+import { Children, isValidElement, useEffect, useState, type ReactElement, type ReactNode } from "react";
 import { Table } from "antd";
 import type { ColumnsType } from "antd/es/table";
 
@@ -102,6 +102,16 @@ function buildColumns(headerCells: ReactNode[], bodyRows: TableRow[]): ColumnsTy
 }
 
 export function MdxAntdTable({ children }: { children?: ReactNode }) {
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+  if (!mounted) {
+    return (
+      <div className="docs-ant-table-wrapper">
+        <table>{children}</table>
+      </div>
+    );
+  }
+
   const rows = extractRows(children);
   if (rows.length === 0) {
     return null;

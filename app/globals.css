@@ -801,8 +801,36 @@ html:has(.window-controls) .site-scroll {
 }
 
 .docs-edit-footer ul {
+  display: grid;
+  gap: 8px;
   margin: 8px 0 0;
-  padding-left: 18px;
+  padding-left: 0;
+  list-style: none;
+}
+
+.docs-article .docs-edit-author,
+.docs-article .docs-edit-footer li,
+.docs-article .docs-edit-footer a,
+.docs-article .docs-edit-footer span {
+  line-height: 22px !important;
+}
+
+.docs-article .docs-edit-author,
+.docs-article .docs-edit-footer li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 22px;
+  margin: 10px 0 0;
+  padding: 0;
+}
+
+.docs-article .docs-edit-footer img {
+  display: block;
+  width: 22px;
+  height: 22px;
+  flex: 0 0 22px;
+  border-radius: 50%;
 }
 
 .docs-edit-link {
