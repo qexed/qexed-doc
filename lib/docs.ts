@@ -1,4 +1,4 @@
-﻿import configDocsVersions from "@/app/docs/config/versions.json";
+import configDocsVersions from "@/app/docs/config/versions.json";
 import placeholderDocsVersions from "@/app/docs/placeholders/versions.json";
 import pluginApiDocsVersions from "@/app/docs/plugin-api/versions.json";
 
@@ -42,6 +42,13 @@ export const PLUGIN_API_DOCS_VERSIONS = pluginApiDocsVersions as Record<
   DocsConfigChannel,
   ConfigDocsVersion[]
 >;
+
+// Only the newest snapshot of each channel is compiled. Older snapshots are
+// copied into out/ from the previous deployment export, so their pages stay on
+// this same site without being recompiled.
+export function isBuiltConfigDocsVersion(channel: DocsConfigChannel, versionId: string): boolean {
+  return CONFIG_DOCS_VERSIONS[channel][0]?.id === versionId;
+}
 
 export const DOCS_LOCALES: DocsLocale[] = ["zh-CN", "en"];
 export const DOCS_CONFIG_CHANNELS: DocsConfigChannel[] = ["stable", "beta", "dev"];
@@ -87,7 +94,6 @@ export const DOCS_NAVIGATION: Record<DocsLocale, DocsNavGroup[]> = {
     {
       title: "功能",
       items: [
-        { title: "AutoDoc 文档系统", href: "/docs/autodoc" },
         { title: "占位符", href: getDocsPlaceholderHref("zh-CN") },
       ],
     },
@@ -107,7 +113,6 @@ export const DOCS_NAVIGATION: Record<DocsLocale, DocsNavGroup[]> = {
     {
       title: "Features",
       items: [
-        { title: "AutoDoc System", href: "/docs/autodoc/en" },
         { title: "Placeholders", href: getDocsPlaceholderHref("en") },
       ],
     },
@@ -259,14 +264,6 @@ export function getDocsBreadcrumbs(pathname: string): DocsBreadcrumbItem[] {
     breadcrumbs.push({
       title: locale === "en" ? "Install & Build" : "安装与构建",
       href: getDocsInstallHref(locale),
-    });
-    return breadcrumbs;
-  }
-
-  if (normalizedPath === "/docs/autodoc" || normalizedPath === "/docs/autodoc/en") {
-    breadcrumbs.push({
-      title: "AutoDoc",
-      href: locale === "en" ? "/docs/autodoc/en" : "/docs/autodoc",
     });
     return breadcrumbs;
   }
@@ -425,7 +422,7 @@ export function getDocsConfigVersionSwitchHref(
     channel: configPath.channel,
     versionId,
     locale: configPath.locale,
-    rest: configPath.rest,
+    rest: isBuiltConfigDocsVersion(configPath.channel, versionId) ? configPath.rest : "",
   });
 }
 

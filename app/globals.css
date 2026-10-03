@@ -18,6 +18,98 @@ a {
 .site-nav {
   backdrop-filter: blur(14px);
   background: rgba(255, 255, 255, 0.9) !important;
+  user-select: none;
+}
+
+.site-header:has(.window-controls) .site-nav {
+  --bs-navbar-padding-y: 0;
+  min-height: 46px;
+  height: 46px;
+  align-items: stretch;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+.site-header:has(.window-controls) .site-nav > .container {
+  height: 100%;
+}
+
+.site-nav .container {
+  display: flex;
+  align-items: center;
+}
+
+html:has(.window-controls),
+html:has(.window-controls) body {
+  height: 100%;
+  overflow: hidden;
+}
+
+.site-shell {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.site-scroll {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+}
+
+.site-scroll > main {
+  flex: 1 0 auto;
+}
+
+html:has(.window-controls) .site-shell {
+  height: 100vh;
+  min-height: 0;
+}
+
+html:has(.window-controls) .site-scroll {
+  overflow-y: auto;
+}
+
+.window-controls {
+  display: flex;
+  align-self: stretch;
+  height: 100%;
+}
+
+.window-controls button {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: #1f1f1f;
+}
+
+.window-controls svg {
+  width: 10px;
+  height: 10px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1;
+  stroke-linecap: square;
+}
+
+.window-controls button:hover {
+  background: rgba(0, 0, 0, 0.06);
+}
+
+.window-controls button:active {
+  background: rgba(0, 0, 0, 0.1);
+}
+
+.window-controls .window-close:hover {
+  background: #c42b1c;
+  color: #fff;
+}
+
+.window-controls .window-close:active {
+  background: #a82418;
 }
 
 .brand-link {
@@ -30,6 +122,92 @@ a {
   width: 32px;
   height: 32px;
   object-fit: contain;
+}
+
+.config-version-match {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.config-version-match-controls {
+  display: flex;
+  justify-content: flex-start;
+  gap: 8px;
+  width: min(560px, 100%);
+}
+
+.config-version-match-controls select {
+  max-width: 360px;
+}
+
+.config-version-match .running-qexed {
+  width: min(560px, 100%);
+}
+
+.config-version-match .running-qexed + .running-qexed {
+  margin-top: 0;
+}
+
+.install-rust {
+  margin: 16px 0 28px;
+}
+
+.install-rust-platforms {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.install-rust pre {
+  margin-bottom: 12px;
+}
+
+.install-rust-action {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.install-rust-action p {
+  margin: 0;
+}
+
+.install-rust-progress {
+  width: min(420px, 100%);
+}
+
+.install-rust-progress .progress {
+  height: 22px;
+  background: #ece9df;
+}
+
+.running-qexed {
+  width: min(760px, 100%);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+  padding: 14px 16px;
+}
+
+.running-qexed p {
+  margin: 0 0 6px;
+  overflow-wrap: anywhere;
+}
+
+.client-update-banner {
+  position: sticky;
+  top: 0;
+  z-index: 1040;
+  padding: 10px 16px;
+  background: #fff4d6;
+  border-bottom: 1px solid #e2c57a;
+  color: #5c4510;
+  text-align: center;
 }
 
 .site-footer {
@@ -610,6 +788,21 @@ a {
   border-top: 1px solid var(--line);
   margin-top: 44px;
   padding-top: 18px;
+}
+
+.docs-edit-footer p,
+.docs-edit-footer details {
+  margin-top: 10px;
+  color: var(--muted);
+}
+
+.docs-edit-footer summary {
+  cursor: pointer;
+}
+
+.docs-edit-footer ul {
+  margin: 8px 0 0;
+  padding-left: 18px;
 }
 
 .docs-edit-link {

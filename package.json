@@ -1,16 +1,23 @@
 {
-  "name": "qexed-website",
-  "version": "0.1.0",
+  "name": "qexed-doc",
   "private": true,
+  "version": "0.1.0",
   "scripts": {
-    "dev": "next dev --webpack",
-    "build": "next build --webpack",
-    "start": "next start",
+    "dev": "next dev --hostname 127.0.0.1 --port 8080 --webpack",
+    "build": "node scripts/stage-config-docs.mjs && next build --webpack && node scripts/restore-config-docs.mjs && node scripts/merge-frozen-config-docs.mjs",
+    "build:restore-config-docs": "node scripts/restore-config-docs.mjs",
+    "start": "next start --hostname 127.0.0.1 --port 8080",
     "lint": "eslint",
+    "tauri": "tauri",
+    "tauri:dev": "tauri dev",
+    "tauri:build": "tauri build",
     "docs:fill-version-dates": "node scripts/fill-config-version-dates.mjs"
   },
   "dependencies": {
     "@next/mdx": "^16.2.3",
+    "@tauri-apps/api": "2.11.1",
+    "@tauri-apps/plugin-dialog": "^2",
+    "@tauri-apps/plugin-opener": "2.5.4",
     "@types/mdx": "^2.0.13",
     "antd": "^6.4.3",
     "bootstrap": "^5.3.8",
@@ -22,7 +29,8 @@
     "react-dom": "19.2.4"
   },
   "devDependencies": {
-    "@types/node": "^20",
+    "@tauri-apps/cli": "^2",
+    "@types/node": "^22.15.0",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "acorn": "^8.15.0",

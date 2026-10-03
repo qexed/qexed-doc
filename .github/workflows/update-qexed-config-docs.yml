@@ -1,4 +1,4 @@
-﻿name: Update Qexed config docs
+name: Update Qexed config docs
 
 on:
   repository_dispatch:
@@ -43,12 +43,16 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 12
+
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
           node-version: "22"
-          cache: npm
-          cache-dependency-path: package-lock.json
+          cache: pnpm
 
       - name: Resolve Qexed source
         id: qexed
@@ -165,10 +169,29 @@ jobs:
         run: |
           set -euo pipefail
 
-          rm -rf "${DOCS_DIR}"
-          mkdir -p "$(dirname "${DOCS_DIR}")"
+          # Only the newest snapshot of a channel is compiled. Older snapshots
+          # stay in the repo so the version list can link to their published pages.
+          channel_dir="$(dirname "${DOCS_DIR}")"
+          version_name="$(basename "${DOCS_DIR}")"
+          archive_dir="${RUNNER_TEMP}/previous-config-docs"
+          rm -rf "${archive_dir}"
+          mkdir -p "${archive_dir}" "${channel_dir}"
+
+          for snapshot in "${channel_dir}"/*/; do
+            [ -d "${snapshot}" ] || continue
+            mv "${snapshot}" "${archive_dir}/"
+          done
+
+          mkdir -p "${DOCS_DIR}"
           cp -a "${GENERATED_DOCS_DIR}/." "${DOCS_DIR}/"
 
+          for snapshot in "${archive_dir}"/*/; do
+            [ -d "${snapshot}" ] || continue
+            if [ "$(basename "${snapshot}")" = "${version_name}" ]; then
+              continue
+            fi
+            mv "${snapshot}" "${channel_dir}/"
+          done
       - name: Update docs version index
         shell: bash
         run: |
@@ -206,12 +229,12 @@ jobs:
         run: |
           set -euo pipefail
 
-          if git diff --quiet -- "${DOCS_DIR}" app/docs/config/versions.json; then
+          if git diff --quiet -- "app/docs/config/${QEXED_CHANNEL}" app/docs/config/versions.json app/docs/config/page.mdx; then
             echo "changed=false" >> "${GITHUB_OUTPUT}"
             echo "No config docs changes."
           else
             echo "changed=true" >> "${GITHUB_OUTPUT}"
-            git diff --stat -- "${DOCS_DIR}" app/docs/config/versions.json
+            git diff --stat -- "app/docs/config/${QEXED_CHANNEL}" app/docs/config/versions.json app/docs/config/page.mdx
           fi
 
       - name: Validate website
@@ -220,15 +243,8 @@ jobs:
         run: |
           set -euo pipefail
 
-          npm config set fetch-retries 5
-          npm config set fetch-retry-factor 2
-          npm config set fetch-retry-mintimeout 20000
-          npm config set fetch-retry-maxtimeout 120000
-          npm config set audit false
-          npm config set fund false
-
           for attempt in 1 2 3; do
-            if npm ci --prefer-offline; then
+            if pnpm install --frozen-lockfile --prefer-offline; then
               break
             fi
 
@@ -237,12 +253,12 @@ jobs:
             fi
 
             sleep_seconds=$((attempt * 20))
-            echo "npm ci failed, retrying in ${sleep_seconds}s..."
+            echo "pnpm install failed, retrying in ${sleep_seconds}s..."
             sleep "${sleep_seconds}"
           done
 
-          npm run lint
-          npm run build
+          pnpm lint
+          pnpm build
 
       - name: Create pull request
         if: steps.diff.outputs.changed == 'true'
@@ -263,8 +279,8 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout -B "${branch}"
-          git add "${DOCS_DIR}"
-          git add app/docs/config/versions.json
+          git add "app/docs/config/${QEXED_CHANNEL}"
+          git add app/docs/config/versions.json app/docs/config/page.mdx
           git commit -m "${title}" -m "Source: ${SOURCE_REPOSITORY}@${QEXED_COMMIT}"
           git push origin "${branch}"
 

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
+import ConfigVersionMatch from "./ConfigVersionMatch";
 
 export const metadata: Metadata = {
   title: "Qexed 配置说明",
@@ -7,5 +8,10 @@ export const metadata: Metadata = {
 };
 
 export default function ConfigLayout({ children }: { children: ReactNode }) {
-  return children;
+  return (
+    <>
+      <ConfigVersionMatch />
+      {children}
+    </>
+  );
 }

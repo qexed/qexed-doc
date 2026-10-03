@@ -1,4 +1,6 @@
-﻿# 插件安装教学
+import InstallPlugin from "@components/InstallPlugin";
+
+# 插件安装教学
 
 本文基于 `E:/code/qexed_doc_pr` 的最新实现（`f57af391ad79823aac42b78399cefdc381ed31fc`），演示如何构建并安装 WASM 插件。
 
@@ -29,6 +31,12 @@ cargo build --manifest-path "plugins/examples/Cargo.toml" --target wasm32-unknow
 ```
 
 构建产物在 `plugins/examples/target/wasm32-unknown-unknown/release/`。
+
+## 从客户端安装
+
+选择正在运行的 Qexed 后，插件会保存到该进程启动参数 `--plugins-path` 指定的目录；未指定时使用 Qexed 所在目录下的 `plugins`。也可以直接选择任意文件夹。保存后需要重启 Qexed。
+
+<InstallPlugin />
 
 ## 安装步骤
 

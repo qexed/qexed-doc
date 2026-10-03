@@ -1,0 +1,4 @@
+[[permission]]
+identifier = "allow-install-rust"
+description = "允许桌面文档客户端检测安装状态、下载并启动 Rust 官方安装程序。"
+commands.allow = ["install_rust", "rust_is_installed", "rust_install_running", "rust_install_progress", "app_is_installed", "install_git", "client_capability", "run_doc_commands", "scan_running_qexed", "install_plugin"]

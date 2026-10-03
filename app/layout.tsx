@@ -3,6 +3,7 @@ import "antd/dist/reset.css";
 import "bootstrap/dist/css/bootstrap.min.css";
 import "highlight.js/styles/vs2015.css";
 import "./globals.css";
+import ClientCompatibility from "./components/ClientCompatibility";
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
 
@@ -34,11 +35,15 @@ export default function RootLayout({
   return (
     <html lang="zh-CN" data-scroll-behavior="smooth">
       <body>
-        <div className="d-flex flex-column min-vh-100">
+        <ClientCompatibility>
+        <div className="site-shell">
           <Navbar />
-          <main className="flex-grow-1">{children}</main>
-          <Footer />
+          <div className="site-scroll">
+            <main>{children}</main>
+            <Footer />
+          </div>
         </div>
+        </ClientCompatibility>
       </body>
     </html>
   );

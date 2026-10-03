@@ -1,29 +1,47 @@
 # Qexed 文档
 
-Qexed 文档站源码，域名为 `doc.qexed.com`。
+Qexed 文档站源码，域名为 `doc.qexed.com`。站点是 Next.js 静态导出；Tauri 桌面客户端不打包页面，只加载一个地址：
+
+| 模式 | 加载地址 |
+| --- | --- |
+| `pnpm tauri dev`（debug） | http://127.0.0.1:8080 |
+| `pnpm tauri build`（正式） | https://doc.qexed.com |
+
 # 警告
-> "app\docs\config" 目录使用Qexed的 qexed_config_to_mdx 工具生成的,若需要修改，请在github.com/qexed/qexed项目中修改i18n.yml来更正文案错误，若修改相应页面布局同样的是得修改qexed_config_to_mdx工具
+
+> `app/docs/config` 目录使用 Qexed 的 `qexed_config_to_mdx` 工具生成。若需要修改文案，请在 github.com/qexed/qexed 项目中修改 i18n.yml；若修改页面布局，同样需要修改 `qexed_config_to_mdx` 工具。
+
 ## 技术栈
 
 - Next.js 静态导出
 - React
 - Bootstrap
 - `app/docs` 内静态导入的 MDX 文档
+- Tauri 桌面壳
 
 ## 开发
 
 ```bash
-npm install
-npm run dev
+pnpm install
+pnpm dev
 ```
+
+开发服务器监听 `127.0.0.1:8080`。
 
 ## 构建
 
 ```bash
-npm run build
+pnpm build
 ```
 
 构建产物输出到 `out/`。
+
+## 桌面客户端
+
+```bash
+pnpm tauri dev
+pnpm tauri build
+```
 
 ## 自动更新配置文档
 

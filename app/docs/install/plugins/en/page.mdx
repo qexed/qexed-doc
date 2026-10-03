@@ -1,4 +1,6 @@
-﻿# Plugin Installation Guide
+import InstallPlugin from "@components/InstallPlugin";
+
+# Plugin Installation Guide
 
 This guide is aligned with the latest implementation in `E:/code/qexed_doc_pr` (`f57af391ad79823aac42b78399cefdc381ed31fc`).
 
@@ -29,6 +31,19 @@ cargo build --manifest-path "plugins/examples/Cargo.toml" --target wasm32-unknow
 ```
 
 Build outputs are under `plugins/examples/target/wasm32-unknown-unknown/release/`.
+
+## Install From The Desktop Client
+
+Choosing a running Qexed saves the plugin into the directory from its `--plugins-path` startup argument. When the argument is absent, the `plugins` directory beside `qexed.exe` is used. A folder can also be selected directly. Restart Qexed after saving.
+
+<InstallPlugin
+  chooseProcessText="Scan running Qexed"
+  chooseDirectoryText="Choose plugin folder"
+  uploadText="Save plugin"
+  uploadingText="Saving"
+  successText="Saved to {}"
+  errorText="Save failed: {}"
+/>
 
 ## Installation Steps
 

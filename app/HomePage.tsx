@@ -16,7 +16,7 @@ const content = {
   "zh-CN": {
     badge: "一个普通的日志-Qexed 官方网站",
     title: "Qexed 官方网站",
-    copy: "Qexed 是基于 Rust 的闭源 Minecraft Java Edition 服务端项目。",
+    copy: "Qexed 是基于 Rust 的 Minecraft Java Edition 服务端项目。",
     docsCta: "进入文档",
     features: [
       {

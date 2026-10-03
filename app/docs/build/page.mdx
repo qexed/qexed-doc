@@ -1,57 +1,94 @@
-﻿# 构建（开发者）
+import CheckGithubButton from "@components/CheckGithubButton";
+import IFInstall from "@components/IFInstall";
+import InstallGitClient from "@components/InstallGitClient";
+import RunningQexed from "@components/RunningQexed";
+import RunCommands from "@components/RunCommands";
+import InstallRustClient from "@components/InstallRustClient";
+
+# 构建（开发者）
 
 这篇面向开发者，说明如何从源码构建 Qexed 及相关工具。
 
 ## 环境要求
 
-- Rust stable（建议 `rustup` 安装，当前建议 `1.91+`）
-- Git
-- Windows 下建议 `x86_64-pc-windows-msvc`
+- Rust stable（建议 `rustup` 安装，当前建议 `1.91+`） <IFInstall app="rust">(已安装)</IFInstall>
+- Git <IFInstall app="git">(已安装)</IFInstall>
+
+<InstallRustClient>
+## 安装 Rust
+Rust官网 [Rust 程序设计语言](https://rust-lang.org) ，你也可以快捷方式下载。
+若已安装/浏览器，则不会显示这个教程
+
+<InstallRustClient.Install
+  text="安装"
+  downloadText="下载中"
+  bar="{}/{}"
+  downloadFinishText="下载完成"
+  downloadErrorText="下载失败,原因:{}"
+  runBeginText="准备启动"
+  runText="启动中"
+  runFinishText="启动安装程序完成"
+  runningText="安装程序正在运行中"
+  haveRustText="系统已安装,无需重复下载"
+/>
+</InstallRustClient>
+
+<InstallGitClient>
+## 安装 Git
+
+Git 用于获取 Qexed 源码。Windows 客户端可以直接下载 Git for Windows 安装程序。
+
+<InstallGitClient.Install text="安装 Git" />
+</InstallGitClient>
+
+## GitHub 网络
+
+克隆源码前可以先检测当前网络能否访问 GitHub。
+如果没有你应该自己搜索怎么解决了。
+这里就不推荐镜像站啥的了
+
+<CheckGithubButton />
+
+## 运行中的 Qexed
+
+扫描本机正在运行的 Qexed，并读取 `qexed.exe --doc-api-version` 的版本信息。
+
+<RunningQexed />
 
 ## 获取源码
 
-```powershell
-git clone https://github.com/qexed/Qexed.git
-Set-Location "Qexed"
-rustup update stable
-```
+<RunCommands>
+{`git clone https://github.com/qexed/Qexed.git
+rustup update stable`}
+</RunCommands>
 
 ## 构建服务端
 
-```powershell
-cargo build --release --bin qexed
-```
+<RunCommands>
+{`cargo build --release --bin qexed`}
+</RunCommands>
 
 ## 构建完整工作区
 
-```powershell
-cargo build --release --workspace
-```
+<RunCommands>
+{`cargo build --release --workspace`}
+</RunCommands>
 
 可执行文件位于 `target/release`。
 
 ## 构建 WASM 插件示例（可选）
 
-```powershell
-rustup target add wasm32-unknown-unknown
-cargo build --manifest-path "plugins/examples/Cargo.toml" --target wasm32-unknown-unknown --release
-```
+<RunCommands>
+{`rustup target add wasm32-unknown-unknown
+cargo build --manifest-path plugins/examples/Cargo.toml --target wasm32-unknown-unknown --release`}
+</RunCommands>
 
 ## 常用工具
 
-```powershell
-cargo build --release -p qexed_tools --bins
-cargo build --release -p qexed_config --bin qexed_config_to_mdx
-```
-
-## 生成 AutoDoc 文档
-
-配置文档和插件 API 文档都由 `qexed_config_to_mdx` 生成。官网仓库使用 Next.js app router，插件 API 页面目标目录是 `app/docs/plugin-api`。
-
-```powershell
-cargo run -p qexed_config --bin qexed_config_to_mdx -- --format next-app --out "target/autodoc-config"
-cargo run -p qexed_config --bin qexed_config_to_mdx -- --format json --out "target/autodoc-smoke" --plugin-docs-out "E:/code/qexed-website/app/docs/plugin-api"
-```
+<RunCommands>
+{`cargo build --release -p qexed_tools --bins
+cargo build --release -p qexed_config --bin qexed_config_to_mdx`}
+</RunCommands>
 
 ## 开发建议
 
