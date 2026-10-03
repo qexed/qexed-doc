@@ -5,6 +5,7 @@ import {
   createContext,
   useContext,
   useMemo,
+  useEffect,
   useRef,
   useState,
   type ChangeEvent,
@@ -12,6 +13,8 @@ import {
   type ReactNode,
 } from "react";
 import { usePathname } from "next/navigation";
+import seti from "@/app/components/seti-icons.json";
+import { setiFont } from "@/app/components/seti-font";
 
 type ConfigField = {
   path: string;
@@ -329,6 +332,21 @@ export function ConfigDocEditor() {
   );
 }
 
+
+function SetiIcon({ name }: { name: string }) {
+  const data = seti as {
+    icons: Record<string, { char: string; color: string }>;
+    extensions: Record<string, { icon: string; color: string }>;
+  };
+  const extension = name.includes(".") ? name.split(".").pop()?.toLowerCase() : undefined;
+  const mapped = name === "folder" || name === "folder-open" ? undefined : data.extensions[extension ?? ""];
+  const icon = name === "folder" || name === "folder-open"
+    ? data.icons.folder
+    : data.icons[mapped?.icon ?? "default"] ?? data.icons.default;
+  const color = name === "folder" || name === "folder-open" ? "#dcb67a" : mapped?.color ?? icon.color;
+  return <span className="qexed-seti-icon" style={{ color }} aria-hidden="true">{icon.char}</span>;
+}
+
 function ConfigFileExplorer({
   configDocs,
   configPath,
@@ -338,6 +356,8 @@ function ConfigFileExplorer({
 }) {
   const pathname = usePathname();
   const currentPath = normalizeConfigPath(configPath);
+  const [realFiles, setRealFiles] = useState<string[] | null>(null);
+  const [localStatus, setLocalStatus] = useState("未连接本机进程");
   const configTree = useMemo(() => buildConfigTree(configDocs), [configDocs]);
   const basePath = useMemo(() => {
     const normalizedPath = pathname.replace(/\/$/, "");
@@ -346,12 +366,44 @@ function ConfigFileExplorer({
     return segments.length > 0 ? `/${segments.join("/")}` : "/";
   }, [pathname]);
 
+  useEffect(() => {
+    let disposed = false;
+    const load = () => {
+      void import("@tauri-apps/api/core")
+        .then(async ({ invoke, isTauri }) => {
+          if (!isTauri()) return null;
+          const selectedPid = window.localStorage.getItem("qexed-selected-pid");
+          const processes = await invoke<Array<{ pid: number; configPath: string; files: string[] }>>("scan_running_qexed");
+          return processes.find((item) => String(item.pid) === selectedPid) ?? null;
+        })
+        .then((process) => {
+          if (disposed) return;
+          setRealFiles(process?.files ?? null);
+          setLocalStatus(process ? "本机 PID " + process.pid + " · " + process.configPath : "未连接本机进程");
+        })
+        .catch(() => {
+          if (!disposed) {
+            setRealFiles(null);
+            setLocalStatus("读取本机配置目录失败");
+          }
+        });
+    };
+    load();
+    window.addEventListener("qexed-process-changed", load);
+    return () => {
+      disposed = true;
+      window.removeEventListener("qexed-process-changed", load);
+    };
+  }, []);
+
+  const statusFor = (name: string) => (realFiles && !realFiles.includes(name) ? "is-missing" : "");
+  const unusedFiles = realFiles?.filter((name) => !configDocs.some((doc) => doc.configPath.endsWith("/" + name))) ?? [];
+
   return (
     <>
       <div className="qexed-vscode-sidebar-header">
         <div className="qexed-vscode-sidebar-title">
-          <span className="qexed-vscode-tree-arrow is-open" aria-hidden="true" />
-          RUN
+          <span>RUN</span><small>{localStatus}</small>
         </div>
         <div className="qexed-vscode-sidebar-actions" aria-hidden="true">
           <span />
@@ -361,17 +413,23 @@ function ConfigFileExplorer({
         </div>
       </div>
       <div className="qexed-vscode-tree" aria-label="RUN">
-        <ConfigTreeNodes basePath={basePath} currentPath={currentPath} nodes={configTree} />
+        <ConfigTreeNodes basePath={basePath} currentPath={currentPath} nodes={configTree} statusFor={statusFor} />
         {["logs", "plugins", "resourcepacks", "world"].map((folder) => (
           <div className="qexed-vscode-tree-folder" key={folder}>
             <span className="qexed-vscode-tree-arrow" aria-hidden="true" />
-            <span className="qexed-vscode-folder-icon" aria-hidden="true" />
             <span>{folder}</span>
+          </div>
+        ))}
+        {unusedFiles.map((file) => (
+          <div className="qexed-vscode-tree-file is-unused" key={file}>
+            <span className="qexed-vscode-tree-twist" />
+            <SetiIcon name={file} />
+            <span>{file}</span>
           </div>
         ))}
         {["qexed.exe"].map((file) => (
           <div className="qexed-vscode-tree-file" key={file}>
-            <span className="qexed-vscode-file-icon" aria-hidden="true" />
+            <SetiIcon name={file} />
             <span>{file}</span>
           </div>
         ))}
@@ -384,10 +442,12 @@ function ConfigTreeNodes({
   basePath,
   currentPath,
   nodes,
+  statusFor,
 }: {
   basePath: string;
   currentPath: string;
   nodes: ConfigTreeNode[];
+  statusFor: (name: string) => string;
 }) {
   return (
     <>
@@ -395,23 +455,23 @@ function ConfigTreeNodes({
         node.doc ? (
           <a
             aria-current={normalizeConfigPath(node.doc.configPath) === currentPath ? "page" : undefined}
-            className={`qexed-vscode-tree-file ${normalizeConfigPath(node.doc.configPath) === currentPath ? "is-active" : ""}`}
+            className={`qexed-vscode-tree-file ${normalizeConfigPath(node.doc.configPath) === currentPath ? "is-active" : ""} ${statusFor(node.name)}`}
             href={`${basePath === "/" ? "" : basePath}/${node.doc.route}`}
             key={node.path}
             title={node.doc.description}
           >
-            <span className="qexed-vscode-file-icon" aria-hidden="true" />
+            <span className="qexed-vscode-tree-twist" />
+            <SetiIcon name={node.name} />
             <span>{node.name}</span>
           </a>
         ) : (
           <Fragment key={node.path}>
             <div className="qexed-vscode-tree-folder is-open">
               <span className="qexed-vscode-tree-arrow is-open" aria-hidden="true" />
-              <span className="qexed-vscode-folder-icon" aria-hidden="true" />
               <span>{node.name}</span>
             </div>
             <div className="qexed-vscode-tree-group">
-              <ConfigTreeNodes basePath={basePath} currentPath={currentPath} nodes={node.children} />
+              <ConfigTreeNodes basePath={basePath} currentPath={currentPath} nodes={node.children} statusFor={statusFor} />
             </div>
           </Fragment>
         ),
@@ -1447,7 +1507,16 @@ function ConfigDocStyles() {
         font: 13px/1.45 "Segoe UI", system-ui, sans-serif;
       }
       .qexed-vscode-tree-group {
-        margin-left: 18px;
+        position: relative;
+        margin-left: 16px;
+      }
+      .qexed-vscode-tree-group::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: 7px;
+        border-left: 1px solid #404040;
       }
       .qexed-vscode-tree-folder,
       .qexed-vscode-tree-file {
@@ -1466,7 +1535,18 @@ function ConfigDocStyles() {
       }
       .qexed-vscode-tree-file.is-active {
         background: #37373d;
-        color: #ffffff;
+      }
+      .qexed-vscode-tree-file.is-missing,
+      .qexed-vscode-tree-file.is-missing:hover {
+        color: #f14c4c;
+      }
+      .qexed-vscode-tree-file.is-deprecated-field,
+      .qexed-vscode-tree-file.is-deprecated-field:hover {
+        color: #cca700;
+      }
+      .qexed-vscode-tree-file.is-unused,
+      .qexed-vscode-tree-file.is-unused:hover {
+        color: #8a8a8a;
       }
       .qexed-vscode-tree-folder span:last-child,
       .qexed-vscode-tree-file span:last-child {
@@ -1474,43 +1554,42 @@ function ConfigDocStyles() {
         text-overflow: ellipsis;
         white-space: nowrap;
       }
-      .qexed-vscode-tree-arrow {
-        width: 8px;
-        height: 8px;
-        border-right: 1px solid #cccccc;
-        border-bottom: 1px solid #cccccc;
-        transform: rotate(-45deg);
-        flex: 0 0 auto;
-      }
-      .qexed-vscode-tree-arrow.is-open {
-        transform: rotate(45deg);
-      }
-      .qexed-vscode-folder-icon {
-        width: 14px;
-        height: 11px;
-        border: 1px solid #c5c5c5;
-        border-top-width: 3px;
-        border-radius: 2px;
-        flex: 0 0 auto;
-      }
-      .qexed-vscode-file-icon {
+      .qexed-vscode-tree-arrow,
+      .qexed-vscode-tree-twist {
         position: relative;
-        width: 12px;
-        height: 15px;
-        border: 1px solid #c5c5c5;
-        border-radius: 1px;
-        flex: 0 0 auto;
+        width: 16px;
+        height: 16px;
+        flex: 0 0 16px;
       }
-      .qexed-vscode-file-icon::after {
+      .qexed-vscode-tree-arrow::before {
         content: "";
         position: absolute;
-        top: -1px;
-        right: -1px;
-        width: 5px;
-        height: 5px;
-        border-left: 1px solid #c5c5c5;
-        border-bottom: 1px solid #c5c5c5;
-        background: #252526;
+        top: 4px;
+        left: 5px;
+        border-top: 4px solid transparent;
+        border-bottom: 4px solid transparent;
+        border-left: 5px solid #c5c5c5;
+      }
+      .qexed-vscode-tree-arrow.is-open::before {
+        top: 5px;
+        left: 3px;
+        border-left: 4px solid transparent;
+        border-right: 4px solid transparent;
+        border-top: 5px solid #c5c5c5;
+        border-bottom: 0;
+      }
+
+      @font-face {
+        font-family: "qexed-seti";
+        src: url("${setiFont}") format("woff");
+      }
+      .qexed-seti-icon {
+        width: 18px;
+        flex: 0 0 18px;
+        font-family: "qexed-seti";
+        font-size: 18px;
+        line-height: 18px;
+        text-align: center;
       }
       .qexed-vscode-main {
         min-width: 0;

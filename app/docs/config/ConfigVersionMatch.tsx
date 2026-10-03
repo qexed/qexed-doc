@@ -60,7 +60,9 @@ export default function ConfigVersionMatch() {
         docs: item.hash ? allVersions.find((version) => matches(version, item.hash ?? "")) : undefined,
       }));
       setItems(matched);
-      setSelectedPid(matched[0] ? String(matched[0].pid) : "");
+      const pid = matched[0] ? String(matched[0].pid) : "";
+      setSelectedPid(pid);
+      window.localStorage.setItem("qexed-selected-pid", pid); window.dispatchEvent(new Event("qexed-process-changed"));
       setMessage(matched.length === 0 ? "没有检测到正在运行的 Qexed。" : "");
     } catch (error) {
       setItems([]);
@@ -77,7 +79,7 @@ export default function ConfigVersionMatch() {
     <div className="config-version-match">
       <div className="config-version-match-controls">
         {items.length > 0 && (
-          <Form.Select value={selected ? String(selected.pid) : ""} onChange={(event) => setSelectedPid(event.target.value)} aria-label="选择 Qexed 进程">
+          <Form.Select value={selected ? String(selected.pid) : ""} onChange={(event) => { setSelectedPid(event.target.value); window.localStorage.setItem("qexed-selected-pid", event.target.value); window.dispatchEvent(new Event("qexed-process-changed")); }} aria-label="选择 Qexed 进程">
             {items.map((item) => (
               <option key={item.pid} value={item.pid}>PID {item.pid} · {item.version ? "Qexed " + item.version : "版本未知"}</option>
             ))}

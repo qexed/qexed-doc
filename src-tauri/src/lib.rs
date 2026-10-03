@@ -252,6 +252,8 @@ struct RunningQexed {
     path: String,
     pid: u32,
     plugins_path: String,
+    config_path: String,
+    files: Vec<String>,
     supported: bool,
     hash: Option<String>,
     version: Option<String>,
@@ -297,6 +299,8 @@ fn scan_running_qexed() -> Result<Vec<RunningQexed>, String> {
         let pid = process.get("ProcessId").and_then(|value| value.as_u64()).unwrap_or(0) as u32;
         let command_line = process.get("CommandLine").and_then(|value| value.as_str()).unwrap_or("");
         let plugins_path = plugins_dir(std::path::Path::new(path), command_line).display().to_string();
+        let config_path = config_dir(std::path::Path::new(path), command_line);
+        let files = list_config_files(&config_path);
         let info = Command::new(path).arg("--doc-api-version").output();
         let parsed = info.ok().filter(|output| output.status.success()).and_then(|output| {
             serde_json::from_slice::<QexedDocApi>(&output.stdout).ok()
@@ -306,6 +310,8 @@ fn scan_running_qexed() -> Result<Vec<RunningQexed>, String> {
                 path: path.to_string(),
                 pid,
                 plugins_path: plugins_path.clone(),
+                config_path: config_path.display().to_string(),
+                files: files.clone(),
                 supported: true,
                 hash: Some(parsed.hash),
                 version: Some(parsed.version),
@@ -315,6 +321,8 @@ fn scan_running_qexed() -> Result<Vec<RunningQexed>, String> {
                 path: path.to_string(),
                 pid,
                 plugins_path: plugins_path.clone(),
+                config_path: config_path.display().to_string(),
+                files: files.clone(),
                 supported: false,
                 hash: None,
                 version: None,
@@ -338,6 +346,31 @@ fn command_arg(command_line: &str, name: &str) -> Option<String> {
         }
     }
     None
+}
+
+
+fn config_dir(executable: &std::path::Path, command_line: &str) -> std::path::PathBuf {
+    let configured = command_arg(command_line, "config-path").unwrap_or_else(|| "config".to_string());
+    let path = std::path::PathBuf::from(configured);
+    if path.is_absolute() { path } else { executable.parent().unwrap_or(std::path::Path::new(".")).join(path) }
+}
+
+fn list_config_files(directory: &std::path::Path) -> Vec<String> {
+    let mut files = Vec::new();
+    let entries = match std::fs::read_dir(directory) {
+        Ok(entries) => entries,
+        Err(_) => return files,
+    };
+    for entry in entries.flatten() {
+        let path = entry.path();
+        if path.extension().and_then(|value| value.to_str()) == Some("toml") {
+            if let Some(name) = path.file_name().and_then(|value| value.to_str()) {
+                files.push(name.to_string());
+            }
+        }
+    }
+    files.sort();
+    files
 }
 
 fn plugins_dir(executable: &std::path::Path, command_line: &str) -> std::path::PathBuf {
