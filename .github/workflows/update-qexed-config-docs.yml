@@ -13,7 +13,7 @@ on:
       qexed_ref:
         description: "Qexed branch, tag, or commit to build"
         required: false
-        default: "v4"
+        default: "v6"
       qexed_channel:
         description: "Config docs channel: stable, beta, or dev"
         required: false
