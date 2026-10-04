@@ -105,9 +105,12 @@ export function MdxAntdTable({ children }: { children?: ReactNode }) {
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
   if (!mounted) {
+    // HTML 规范不允许 <table> 的直接子级是文本节点：只保留 thead/tbody/tr 元素，
+    // 丢弃 MDX 源码换行产生的空白文本节点，避免 SSR 水合错误。
+    const elements = compactChildren(children).filter((child) => isValidElement(child));
     return (
       <div className="docs-ant-table-wrapper">
-        <table>{children}</table>
+        <table>{elements}</table>
       </div>
     );
   }

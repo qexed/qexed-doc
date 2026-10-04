@@ -87,6 +87,7 @@ export const DOCS_NAVIGATION: Record<DocsLocale, DocsNavGroup[]> = {
       items: [
         { title: "安装", href: "/docs/install" },
         { title: "插件安装", href: "/docs/install/plugins" },
+        { title: "AutoDoc", href: "/docs/autodoc" },
         { title: "构建", href: "/docs/build" },
         
       ],
@@ -108,6 +109,7 @@ export const DOCS_NAVIGATION: Record<DocsLocale, DocsNavGroup[]> = {
         { title: "Install", href: "/docs/install/en" },
         { title: "Build (Developers)", href: "/docs/build/en" },
         { title: "Plugin Installation", href: "/docs/install/plugins/en" },
+        { title: "AutoDoc", href: "/docs/autodoc/en" },
       ],
     },
     {
@@ -194,6 +196,10 @@ export function getDocsLocalizedHref(pathname: string, locale: DocsLocale): stri
 
   if (normalizedPath === "/docs/install" || normalizedPath === "/docs/install/en") {
     return locale === "en" ? "/docs/install/en" : "/docs/install";
+  }
+
+  if (normalizedPath === "/docs/autodoc" || normalizedPath === "/docs/autodoc/en") {
+    return locale === "en" ? "/docs/autodoc/en" : "/docs/autodoc";
   }
 
   const configPath = getDocsConfigPath(normalizedPath);

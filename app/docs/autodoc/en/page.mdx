@@ -1,0 +1,256 @@
+# AutoDoc Documentation System
+
+> Author: InotArt
+> Updated: June 2026
+
+## What AutoDoc Is
+
+AutoDoc is Qexed's config documentation system. You write a \`\`\`autodoc doc block on Rust structs; a compile-time macro turns it into a machine-readable schema (JSON). The docs site, config validation, and `.secrets` extraction all start from that single declaration.
+
+Core principle: **docs equal real behavior**. Defaults in the schema are evaluated values, not expression source; key names follow serde's actual keys; validation rules match deserialization exactly. The docs cannot lie because they share a source with the program.
+
+## Syntax Overview
+
+Write a \`\`\`autodoc block above a struct or field containing custom XML tags:
+
+```rust
+use qexed_doc_macros::Doc;
+
+#[derive(Debug, Serialize, Deserialize, Doc)]
+#[qexed_config_macros::app_config("/", "log")]
+pub struct LogConfig {
+    /// \`\`\`autodoc
+    /// <Name>qexed.crates.log.config.LogConfig.level</Name>
+    /// <Value name="system">LogLevel::default()</Value>
+    /// <Default>Info</Default>
+    /// <Select>
+    ///     <Select.Value>Trace</Select.Value>
+    ///     <Select.Value>Debug</Select.Value>
+    ///     <Select.Value>Info</Select.Value>
+    /// </Select>
+    /// \`\`\`
+    pub level: LogLevel,
+}
+```
+
+Notes:
+
+- The struct-level block is **optional**: types only referenced by nesting need no block.
+- **Attribute value rule**: when `bbb` in `<xxx aaa=bbb>` is a plain string it **must be quoted** (`aaa="bbb"`; double or single quotes). Bare values fail to compile.
+- XML comments `<!-- ... -->` (multi-line allowed) are stripped before parsing.
+- Derive macros: `#[derive(Doc)]` for structs, `#[derive(DocValue)]` for enums.
+
+## Tag Reference
+
+### \<Name\>: i18n key
+
+```autodoc
+<Name>qexed.crates.log.config.LogConfig.level</Name>
+```
+
+Becomes the schema `key` field; the docs site and translation files align localized text by it. The schema itself contains no description — all human-readable text goes through i18n.
+
+### \<Value name="x"\>expression\</Value\>: i18n interpolation
+
+```autodoc
+<Value name="system">LogLevel::default()</Value>
+```
+
+The expression is **evaluated at compile time** and stored in the schema `values` map. Translations interpolate with `%{system}`: `"Log level: %{system}"` renders as `"Log level: Info"`. The output is the evaluated result, not the expression source.
+
+### \<Default\>: default value
+
+```autodoc
+<Default>Info</Default>
+```
+
+A pure literal (unrelated to i18n): parsed as JSON when possible (numbers, booleans), otherwise treated as a string. Schema output: `"default": "Info"`.
+
+Fallback order for defaults: `<Default>` literal → first `<Value>` result → serde `default = "path"` function evaluated → `Default::default()` → `null` for `Option`.
+
+### \<Select\> / \<Select.Value\>: options
+
+```autodoc
+<Select>
+    <Select.Value>Trace</Select.Value>
+    <Select.Value>Debug</Select.Value>
+</Select>
+```
+
+Schema output `"select": [...]`; the docs site renders a dropdown. It also serves as **supplementary value validation**: lower priority than `<Check>` and built-in enum variants; for plain types (like `String`) with no variants, Select enforces membership and reports `expected one of ...`.
+
+**Inferable**: when the field type is a `DocValue` enum, omitting `<Select>` uses the variant table as options automatically; if you write one, yours wins.
+
+### \<Check\>: TypeScript validation function
+
+```autodoc
+<Check>
+(value: string): boolean =>
+["Trace", "Debug", "Info"].includes(value)
+</Check>
+```
+
+The function **source** is emitted verbatim as a schema data field; the docs site executes it directly. AutoDoc does no syntax processing — you are defining an anonymous validation function, not generating code.
+
+### \<CheckErrorTip\>: validation failure message
+
+```autodoc
+<CheckErrorTip>Must be one of Trace, Debug, Info</CheckErrorTip>
+```
+
+Custom failure message replacing the default. **Inferable**: for enum fields with neither `<Check>` nor a tip written, `"expected one of Trace, Debug, ..."` is generated; writing either one keeps yours.
+
+### \<Min\> / \<Max\>: numeric bounds (inclusive)
+
+```autodoc
+<Min>1</Min>
+<Max>65535</Max>
+```
+
+Schema output `"min"` / `"max"`; violations report `must be >= 1` / `must be <= 65535`.
+
+**Inferable**: integer types (`u8`..`u64`, `i8`..`i64`, `usize`/`isize`, including `Option<...>`) get full-range bounds from their bit width when omitted (`u16` → `0..65535`); writing either one (even just one) keeps yours entirely; floats are not inferred.
+
+### \<IsPassword /\>: masking flag
+
+```autodoc
+<IsPassword />
+```
+
+The field outputs `"password": true` for masked rendering on the docs site. A flag only; it does not enter `SECRETS`.
+
+### \<Secret /\>: secret member (recommended)
+
+```rust
+/// <Secret />
+pub api_token: String,
+```
+
+Three effects at once: the schema marks `password`; the field's serde name enters the schema `secrets` pattern table; and when the type carries `app_config`, it enters the `SECRETS` constant automatically. Secret fields may be absent from the main config (filled on load), and validation exempts the `<stored in .secrets>` placeholder.
+
+### \<Secrets\>: nested/wildcard secret patterns
+
+A struct-level tag, newline or comma separated:
+
+```autodoc
+<Secrets>
+auth.password
+servers.*.api_key
+</Secrets>
+```
+
+`a.b` is an exact path; `*` wildcards one segment. Matched fields are automatically marked `password`.
+
+**Frontend note**: a user's `.secrets` file may contain custom secret fields beyond the declaration. The masking set = schema `secrets` patterns ∪ paths actually present in the user's file — take the union before rendering; trusting the schema alone leaks.
+
+### \<Attr name="writable" /\>: writable flag
+
+```autodoc
+<Attr name="writable" />
+```
+
+A struct-level switch: once declared, every field of the config outputs `"writable": true` (the docs-site form allows editing and submission); without it, fields default to read-only. The attribute value is a string; quotes are optional but recommended for consistency.
+
+### \<Attr name="sub" /\>: nested types
+
+```rust
+/// <Attr name="sub" />
+pub mysql: MysqlConfig,
+```
+
+The child type's full schema is embedded recursively in the field (`sub`). Referenced types need no struct-level block of their own. Field paths are dotted in the schema (`data.mysql.host`). `#[serde(flatten)]` fields are treated as sub automatically and appear at the parent level.
+
+## serde Compatibility: Docs Equal Behavior
+
+The macro reads `#[serde(...)]` directly, so the real config and the docs never drift:
+
+| serde attribute | AutoDoc behavior |
+| --- | --- |
+| `rename` | schema keys and validation use the renamed key |
+| `rename_all` | all seven casing rules, on fields and enum variants |
+| `alias` | validation accepts aliases; schema emits `aliases` |
+| `skip` / `skip_serializing` / `skip_deserializing` | excluded from schema / validation |
+| `flatten` | child fields merge into the parent level; validation delegates the same JSON object |
+| `default` / `default = "path"` / container `default` | missing allowed; defaults emitted as evaluated results |
+| `Option<T>` | both `null` and absence are valid; `optional: true` |
+
+## app_config: One Declaration
+
+```rust
+#[qexed_config_macros::app_config("/", "log")]
+```
+
+Generates `impl qexed_config::Config` (`PATH`/`NAME`/`SECRETS`). `SECRETS` is not hand-written — it is collected automatically from the autodoc `<Secret />` and `<Secrets>` tags. Place it **above** `#[derive(... Doc)]` (attribute macros run before derives).
+
+## Schema Output
+
+`LogConfig::schema_json()` produces:
+
+```json
+{
+  "name": "LogConfig",
+  "key": "qexed.crates.log.config.LogConfig",
+  "secrets": [
+    "api_token"
+  ],
+  "secret_placeholder": "<stored in .secrets>",
+  "fields": [
+    {
+      "path": "api_token",
+      "key": "qexed.crates.log.config.LogConfig.api_token",
+      "value_type": "String",
+      "writable": true,
+      "values": {},
+      "default": null,
+      "variants": [],
+      "check": null,
+      "check_error_tip": null,
+      "password": true
+    },
+    {
+      "path": "level",
+      "key": "qexed.crates.log.config.LogConfig.level",
+      "value_type": "LogLevel",
+      "writable": true,
+      "values": {
+        "system": "Info"
+      },
+      "default": "Info",
+      "variants": [
+        "Trace",
+        "Debug",
+        "Info",
+        "Warn",
+        "Error",
+        "Off"
+      ],
+      "check": "(value: string): boolean =>\n[\"Trace\", \"Debug\", \"Info\", \"Warn\", \"Error\", \"Off\"].includes(value)",
+      "check_error_tip": "只支支持 \"Trace\", \"Debug\", \"Info\", \"Warn\", \"Error\", \"Off\" 这几种值",
+      "select": [
+        "Trace",
+        "Debug",
+        "Info",
+        "Warn",
+        "Error",
+        "Off"
+      ]
+    }
+  ]
+}
+```
+
+Empty fields (`sub`/`aliases`/`select`/`min`/`max`/`password` etc.) are omitted to keep the output clean.
+
+## Value Validation
+
+`validate_json` / `validate_struct` turn the documented semantics into runtime checks:
+
+- Missing is legal with a default, serde default, `Option`, or a secret field.
+- The `<stored in .secrets>` placeholder skips value validation (a placeholder is not a real value).
+- The validation chain: type/variants (`DocValue`) → `<Select>` → `<Min>/<Max>`, each reporting independently.
+- Error message format: `{field path}: {message}`.
+- serde aliases are accepted; `flatten` delegates the same object; nested types validate recursively.
+
+## When It Runs
+
+The schema is generated at compile time and ships with the program. The docs site consumes it at build or request time; `validate_json` runs on config loading and docs-site upload preview.

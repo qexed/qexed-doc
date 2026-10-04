@@ -939,3 +939,125 @@ html:has(.window-controls) .site-scroll {
     width: 100%;
   }
 }
+
+/* VSCode Dark+ 风格 hljs 主题 */
+.docs-article pre code.hljs {
+  display: block;
+  background: transparent;
+  color: #d4d4d4;
+}
+
+.docs-article pre code.hljs .hljs-comment,
+.docs-article pre code.hljs .hljs-quote {
+  color: #6a9955;
+}
+
+.docs-article pre code.hljs .hljs-keyword,
+.docs-article pre code.hljs .hljs-selector-tag,
+.docs-article pre code.hljs .hljs-literal,
+.docs-article pre code.hljs .hljs-section {
+  color: #569cd6;
+}
+
+.docs-article pre code.hljs .hljs-string,
+.docs-article pre code.hljs .hljs-template-variable,
+.docs-article pre code.hljs .hljs-addition {
+  color: #ce9178;
+}
+
+.docs-article pre code.hljs .hljs-attr {
+  color: #9cdcfe;
+}
+
+.docs-article pre code.hljs .hljs-title,
+.docs-article pre code.hljs .hljs-name,
+.docs-article pre code.hljs .hljs-function .hljs-title,
+.docs-article pre code.hljs .hljs-title.function_ {
+  color: #dcdcaa;
+}
+
+.docs-article pre code.hljs .hljs-number,
+.docs-article pre code.hljs .hljs-symbol,
+.docs-article pre code.hljs .hljs-bullet {
+  color: #b5cea8;
+}
+
+.docs-article pre code.hljs .hljs-type,
+.docs-article pre code.hljs .hljs-built_in,
+.docs-article pre code.hljs .hljs-title.class_,
+.docs-article pre code.hljs .hljs-class .hljs-title {
+  color: #4ec9b0;
+}
+
+.docs-article pre code.hljs .hljs-attr[camel],
+.docs-article pre code.hljs .hljs-variable,
+.docs-article pre code.hljs .hljs-attribute {
+  color: #9cdcfe;
+}
+
+.docs-article pre code.hljs .hljs-meta,
+.docs-article pre code.hljs .hljs-params {
+  color: #c586c0;
+}
+
+.docs-article pre code.hljs .hljs-deletion {
+  color: #f14c4c;
+}
+
+.docs-article pre code.hljs .hljs-regexp {
+  color: #d16969;
+}
+
+.docs-article pre code.hljs .hljs-emphasis {
+  font-style: italic;
+}
+
+.docs-article pre code.hljs .hljs-strong {
+  font-weight: 700;
+}
+
+/* autodoc 文档块：VSCode 风格行容器 + 语言徽标 */
+.docs-article pre {
+  position: relative;
+}
+
+.docs-article pre .autodoc-lang {
+  position: absolute;
+  top: 8px;
+  right: 12px;
+  font-family: Consolas, monospace;
+  font-size: 11px;
+  line-height: 1;
+  color: #858585;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 4px;
+  padding: 3px 7px;
+  pointer-events: none;
+}
+
+.docs-article pre code.autodoc-doc .autodoc-line-comment {
+  color: #6a9955;
+}
+
+.docs-article pre code.autodoc-doc .autodoc-tag {
+  color: #569cd6;
+}
+
+.docs-article pre code.autodoc-doc .autodoc-tag-bracket {
+  color: #808080;
+}
+
+.docs-article pre code.autodoc-doc .autodoc-attr-name {
+  color: #9cdcfe;
+}
+
+.docs-article pre code.autodoc-doc .autodoc-attr-value {
+  color: #ce9178;
+}
+
+.docs-article pre code.autodoc-doc .autodoc-fence {
+  color: #6a9955;
+  font-style: italic;
+}
+

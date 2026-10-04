@@ -1,0 +1,255 @@
+# AutoDoc 文档系统
+
+> 作者：InotArt
+> 更新时间：2026 年 10 月
+
+## AutoDoc 是什么
+
+AutoDoc 是 Qexed 的配置文档系统。你在 Rust 结构体上写 \`\`\`autodoc 文档块，编译期宏把它变成机器可读的 schema（JSON），文档站、配置校验、`.secrets` 抽取都从这一份声明出发。
+
+核心原则：**文档 = 真实行为**。schema 里的默认值是执行后的值而不是表达式原文；键名以 serde 的真实键名为准；校验规则与反序列化行为严格一致。文档不会撒谎，因为它和程序同源。
+
+## 写法总览
+
+在结构体或字段上方写 \`\`\`autodoc 代码块，块内是自定义 XML 标签：
+
+```rust
+use qexed_doc_macros::Doc;
+
+#[derive(Debug, Serialize, Deserialize, Doc)]
+#[qexed_config_macros::app_config("/", "log")]
+pub struct LogConfig {
+    /// ```autodoc
+    /// <Name>qexed.crates.log.config.LogConfig.level</Name>
+    /// <Value name="system">LogLevel::default()</Value>
+    /// <Default>Info</Default>
+    /// <Select>
+    ///     <Select.Value>Trace</Select.Value>
+    ///     <Select.Value>Debug</Select.Value>
+    ///     <Select.Value>Info</Select.Value>
+    /// </Select>
+    /// ```
+    pub level: LogLevel,
+}
+```
+
+要点：
+
+- 结构体级块**可选**：只被嵌套引用的类型可以不写块。
+- **属性值规范**：`<xxx aaa=bbb>` 的 `bbb` 是普通字符串时**必须带引号**（`aaa="bbb"`，双单引号均可）；裸值编译报错。
+- 块内支持 XML 注释 `<!-- ... -->`（可跨行），解析前会被剥离。
+- 派生宏是 `#[derive(Doc)]`（结构体）与 `#[derive(DocValue)]`（枚举）。
+
+## 标签参考
+
+### \<Name>：i18n 键
+
+```autodoc
+<Name>qexed.crates.log.config.LogConfig.level</Name>
+```
+
+schema 里的 `key` 字段，文档站与翻译文件用它对齐多语言文案。schema 本身不含 description——所有人类可读文字都走 i18n。
+
+### \<Value name="x">表达式\</Value>：i18n 插值
+
+```autodoc
+<Value name="system">LogLevel::default()</Value>
+```
+
+编译期**求值**表达式并把结果存进 schema 的 `values` 表。翻译文案里用 `%{system}` 插值，例如 `"日志级别:%{system}"` 渲染成 `"日志级别:Info"`。输出的是执行结果，不是表达式原文。
+
+### \<Default>：默认值
+
+```autodoc
+<Default>Info</Default>
+```
+
+纯字面量（与翻译无关）：能解析成 JSON 就用 JSON（数字、布尔），否则当字符串。schema 输出 `"default": "Info"`。
+
+默认值的兜底顺序：`<Default>` 字面量 → 第一个 `<Value>` 的执行结果 → serde `default = "路径"` 函数求值 → `Default::default()` → `Option` 为 `null`。
+
+### \<Select> / \<Select.Value>：候选值
+
+```autodoc
+<Select>
+    <Select.Value>Trace</Select.Value>
+    <Select.Value>Debug</Select.Value>
+</Select>
+```
+
+schema 输出 `"select": [...]`，文档站渲染下拉框。它也是**值校验补全**：优先级低于 `<Check>` 和类型自带变体，普通类型（如 `String`）没有变体校验时由 Select 兜底，越界值报 `expected one of ...`。
+
+**可推断**：字段类型是 `DocValue` 枚举时不写 `<Select>` 也自动用变体表当候选值；写了就保留你的。
+
+### \<Check>：TypeScript 校验函数
+
+```autodoc
+<Check>
+(value: string): boolean =>
+["Trace", "Debug", "Info"].includes(value)
+</Check>
+```
+函数**原文**作为 schema 数据字段输出，文档站直接当函数体执行。AutoDoc 不做语法处理——你要的是定义匿名函数校验，而不是生成代码。
+
+### \<CheckErrorTip>：校验失败提示
+
+```autodoc
+<CheckErrorTip>只能是 Trace、Debug、Info 之一</CheckErrorTip>
+```
+
+自定义失败提示，替换默认消息。**可推断**：枚举字段没写 `<Check>` 也没写 tip 时，自动生成 `"expected one of Trace, Debug, ..."`；写了任意一个就保留你的。
+
+### \<Min> / \<Max>：数值边界（含端点）
+
+```autodoc
+<Min>1</Min>
+<Max>65535</Max>
+```
+
+schema 输出 `"min"` / `"max"`；越界报 `must be >= 1` / `must be <= 65535`。
+
+**可推断**：整数类型（`u8`..`u64`、`i8`..`i64`、`usize`/`isize`，含 `Option<...>`）不写时按位宽自动给全范围边界（`u16` → `0..65535`）；写了（哪怕只写一个）就完全保留你的；浮点不推。
+
+### \<IsPassword />：脱敏标记
+
+```autodoc
+<IsPassword />
+```
+
+字段输出 `"password": true`，文档站脱敏渲染。只做标记，不进 `SECRETS`。
+
+### \<Secret />：机密成员（推荐）
+
+```autodoc
+<Secret />
+pub api_token: String,
+```
+
+三合一：schema 标 `password`；字段 serde 名进 schema `secrets` 模式表；类型挂 `app_config` 时自动进 `SECRETS` 常量。机密字段在主配置文件可缺省（加载时回填），值校验对 `<stored in .secrets>` 占位符豁免。
+
+### \<Secrets>：嵌套/通配机密模式
+
+结构体级标签，换行或逗号分隔：
+
+```autodoc
+<Secrets>
+auth.password
+servers.*.api_key
+</Secrets>
+```
+
+`a.b` 精确路径，`*` 通配单层。模式命中的字段自动标 `password`。
+
+**前端必须注意**：用户的 `.secrets` 文件里可能有声明之外的自定义机密字段。脱敏集合 = schema `secrets` 模式 ∪ 用户文件实际出现的字段路径，求并集后再渲染，只信 schema 会漏。
+
+### \<Attr name="writable" />：可写标记
+
+```autodoc
+<Attr name="writable" />
+```
+
+结构体级开关：声明后该配置所有字段输出 `"writable": true`（文档站表单可编辑提交）；不写默认只读。属性值是字符串，引号可省但推荐统一带上。
+
+### \<Attr name="sub" />：嵌套类型
+
+```autodoc
+<Attr name="sub" />
+pub mysql: MysqlConfig,
+```
+
+子类型的完整 schema 递归嵌入字段（`sub`）。被引用的类型不需要自己的结构体级块。字段路径在 schema 里是点分形式（`data.mysql.host`）。`#[serde(flatten)]` 字段自动按 sub 处理，且拍平后与父级同级。
+
+## serde 兼容：文档 = 真实行为
+
+宏直接读 `#[serde(...)]`，避免实际配置和文档有差异：
+
+| serde 属性 | AutoDoc 行为 |
+| --- | --- |
+| `rename` | schema 键名与校验都用 rename 后的名字 |
+| `rename_all` | 七种大小写规则，作用于字段与枚举变体 |
+| `alias` | 校验接受别名查找；schema 输出 `aliases` |
+| `skip` / `skip_serializing` / `skip_deserializing` | 不进 schema / 不参与校验 |
+| `flatten` | 子字段与父级同级，校验委托同一 JSON 对象 |
+| `default` / `default = "路径"` / 容器级 `default` | 缺省合法，默认值按求值结果输出 |
+| `Option<T>` | `null` 与缺省都合法，`optional: true` |
+
+## app_config：一处声明
+
+```rust
+#[qexed_config_macros::app_config("/", "log")]
+```
+
+生成 `impl qexed_config::Config`（`PATH`/`NAME`/`SECRETS`），其中 `SECRETS` 不手写——从 autodoc 的 `<Secret />` 与 `<Secrets>` 标签自动收集。必须写在 `#[derive(... Doc)]` **上方**（属性宏先于 Derive 执行）。
+
+## schema 产物
+
+`LogConfig::schema_json()` 输出：
+
+```json
+{
+  "name": "LogConfig",
+  "key": "qexed.crates.log.config.LogConfig",
+  "secrets": [
+    "api_token"
+  ],
+  "secret_placeholder": "<stored in .secrets>",
+  "fields": [
+    {
+      "path": "api_token",
+      "key": "qexed.crates.log.config.LogConfig.api_token",
+      "value_type": "String",
+      "writable": true,
+      "values": {},
+      "default": null,
+      "variants": [],
+      "check": null,
+      "check_error_tip": null,
+      "password": true
+    },
+    {
+      "path": "level",
+      "key": "qexed.crates.log.config.LogConfig.level",
+      "value_type": "LogLevel",
+      "writable": true,
+      "values": {
+        "system": "Info"
+      },
+      "default": "Info",
+      "variants": [
+        "Trace",
+        "Debug",
+        "Info",
+        "Warn",
+        "Error",
+        "Off"
+      ],
+      "check": "(value: string): boolean =>\n[\"Trace\", \"Debug\", \"Info\", \"Warn\", \"Error\", \"Off\"].includes(value)",
+      "check_error_tip": "只支支持 \"Trace\", \"Debug\", \"Info\", \"Warn\", \"Error\", \"Off\" 这几种值",
+      "select": [
+        "Trace",
+        "Debug",
+        "Info",
+        "Warn",
+        "Error",
+        "Off"
+      ]
+    }
+  ]
+}
+```
+
+空值字段（`sub`/`aliases`/`select`/`min`/`max`/`password` 等）不输出，保持产物干净。
+
+## 值校验
+
+`validate_json` / `validate_struct` 把文档语义直接变成运行时校验：
+
+- 缺省合法性：有 default、serde default、`Option`、或机密字段 → 缺省放行。
+- 机密占位符 `<stored in .secrets>` 跳过值校验（占位符不是真实值）。
+- 校验链：类型/变体（`DocValue`）→ `<Select>` → `<Min>/<Max>`，各自独立报错。
+- 错误消息格式：`{字段路径}: {消息}`。
+- serde 别名接受；`flatten` 同对象委托；嵌套类型递归校验。
+
+## 何时运行
+
+schema 在编译期生成，随程序携带。文档站构建或接口请求时直接取用；`validate_json` 在配置加载、文档站上传预览时运行。
