@@ -1,23 +1,22 @@
 import CheckGithubButton from "@components/CheckGithubButton";
 import IFInstall from "@components/IFInstall";
 import InstallGitClient from "@components/InstallGitClient";
+import RunningQexed from "@components/RunningQexed";
 import RunCommands from "@components/RunCommands";
 import InstallRustClient from "@components/InstallRustClient";
 
-# Build (For Developers)
+# Build (Developers)
 
-This page is for developers who build Qexed from source.
+This page is for developers and covers building Qexed and related tools from source.
 
 ## Requirements
 
 - Rust stable (`rustup` recommended, currently `1.91+`) <IFInstall app="rust">(installed)</IFInstall>
 - Git <IFInstall app="git">(installed)</IFInstall>
-- On Windows, `x86_64-pc-windows-msvc` is recommended
 
 <InstallRustClient>
 ## Install Rust
-
-See the [Rust programming language](https://rust-lang.org) website, or use the desktop installer below.
+See the [Rust programming language](https://rust-lang.org) website, or use the shortcut download below.
 This section is hidden in a browser and when Rust is already installed.
 
 <InstallRustClient.Install
@@ -37,24 +36,16 @@ This section is hidden in a browser and when Rust is already installed.
 <InstallGitClient>
 ## Install Git
 
-Git is required to clone the Qexed source. The Windows client can download the Git for Windows installer.
+Git is used to get the Qexed source. The Windows client can download the Git for Windows installer.
 
-<InstallGitClient.Install
-  text="Install Git"
-  downloadText="Downloading"
-  downloadFinishText="Download complete"
-  downloadErrorText="Download failed: {}"
-  runBeginText="Preparing to launch"
-  runText="Launching"
-  runFinishText="Installer launched"
-  runningText="Installer is running"
-  haveRustText="Git is already installed"
-/>
+<InstallGitClient.Install text="Install Git" />
 </InstallGitClient>
 
-## GitHub Connectivity
+## GitHub connectivity
 
-Check whether this machine can reach GitHub before cloning the source.
+You can check whether this machine can reach GitHub before cloning the source.
+If it cannot, you will need to look up a fix yourself.
+This page does not recommend mirrors.
 
 <CheckGithubButton
   text="Check GitHub"
@@ -63,42 +54,45 @@ Check whether this machine can reach GitHub before cloning the source.
   errorText="GitHub is unreachable: {}"
 />
 
-## Get Source
+## Running Qexed
+
+Scan Qexed processes running on this machine and read version info from `qexed.exe --doc-api-version`.
+
+<RunningQexed />
+
+## Get the source
 
 <RunCommands label="Run locally">
 {`git clone https://github.com/qexed/Qexed.git
 rustup update stable`}
 </RunCommands>
 
-## Build Server Binary
+## Build the server
 
 <RunCommands label="Run locally">
 {`cargo build --release --bin qexed`}
 </RunCommands>
 
-## Build Full Workspace
+## Build the full workspace
 
 <RunCommands label="Run locally">
 {`cargo build --release --workspace`}
 </RunCommands>
 
-Binaries are under `target/release`.
+Binaries are under `target/release`. Current compatible Minecraft Java Edition is `26.3` (protocol `777`).
 
-## Build WASM Plugin Example (Optional)
+## Plugins
 
-<RunCommands label="Run locally">
-{`rustup target add wasm32-unknown-unknown
-cargo build --manifest-path plugins/examples/Cargo.toml --target wasm32-unknown-unknown --release`}
-</RunCommands>
+v6 loads `plugins/*.dll` (Windows) or `plugins/*.so` (Linux) with `libloading`. WASM is no longer used. The repository currently has no bundled plugin example project; see [Plugin Installation](/docs/install/plugins/en) for the plugin ABI.
 
-## Build Tool Packages
+## Common tools
 
 <RunCommands label="Run locally">
 {`cargo build --release -p qexed_tools --bins
 cargo build --release -p qexed_config --bin qexed_config_to_mdx`}
 </RunCommands>
 
-## Developer Notes
+## Developer notes
 
-- Prefer stable API for plugin/config integration first.
-- After upgrading Rust/deps, run isolated regression checks.
+- Prefer the stable-branch API when integrating plugins and config.
+- After upgrading Rust or dependencies, run regression checks in an isolated environment.

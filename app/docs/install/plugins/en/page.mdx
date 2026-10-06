@@ -2,39 +2,32 @@ import InstallPlugin from "@components/InstallPlugin";
 
 # Plugin Installation Guide
 
-This guide is aligned with the latest implementation in `E:/code/qexed_doc_pr` (`f57af391ad79823aac42b78399cefdc381ed31fc`).
+Qexed v6 loads native dynamic-library plugins with `libloading` (Windows `.dll` / Unix `.so`). It no longer scans WASM.
 
 ## Prerequisites
 
 - Completed [Install](/docs/install/en)
-- A runnable Qexed server directory
-- Rust toolchain installed (only needed when building plugins from source)
+- The server directory can start `qexed.exe` normally
+- The platform Rust toolchain is installed when you need to build plugins from source
 
-## Directory Layout
+## Directory layout
 
-Qexed scans `plugins/*.wasm` on startup:
+On startup it scans `.dll` / `.so` files in the `plugins/` root (case-insensitive; subdirectories are not scanned):
 
 ```text
 server/
   qexed.exe
   config/
   plugins/
-    hello_world.wasm
-    player_audit.wasm
+    hello_world.dll
+    player_audit.dll
 ```
 
-## Build Example Plugins
+The current assembly layer hard-codes the plugin directory to `./plugins` under the working directory. `--plugins-path` is already declared as a startup flag, but the main program has not yet wired it into `PluginManager`.
 
-```powershell
-rustup target add wasm32-unknown-unknown
-cargo build --manifest-path "plugins/examples/Cargo.toml" --target wasm32-unknown-unknown --release
-```
+## Install from the client
 
-Build outputs are under `plugins/examples/target/wasm32-unknown-unknown/release/`.
-
-## Install From The Desktop Client
-
-Choosing a running Qexed saves the plugin into the directory from its `--plugins-path` startup argument. When the argument is absent, the `plugins` directory beside `qexed.exe` is used. A folder can also be selected directly. Restart Qexed after saving.
+After you pick a running Qexed, the plugin is saved to the directory from that process’s `--plugins-path` startup argument; when the argument is absent, `plugins` next to the Qexed executable is used. You can also pick any folder directly. Restart Qexed after saving.
 
 <InstallPlugin
   chooseProcessText="Scan running Qexed"
@@ -45,33 +38,36 @@ Choosing a running Qexed saves the plugin into the directory from its `--plugins
   errorText="Save failed: {}"
 />
 
-## Installation Steps
+## Installation steps
 
-1. Ensure `plugins` exists in server root.
-2. Copy `.wasm` files into `plugins/` (flat directory).
-3. Restart Qexed and verify plugin load logs.
+1. Ensure a `plugins` directory exists in the server root.
+2. Copy `.dll` (Windows) or `.so` (Linux) into `plugins/` (not a subdirectory).
+3. Restart Qexed and check the logs for a successful load.
 
-Example:
+## Plugin ABI
 
-```powershell
-Copy-Item "plugins/examples/target/wasm32-unknown-unknown/release/hello_world.wasm" "plugins/"
-Copy-Item "plugins/examples/target/wasm32-unknown-unknown/release/player_audit.wasm" "plugins/"
-```
+Each dynamic library must export at least:
 
-## Quick Verification
+- `qexed_plugin_host_table` — returns the host-injected `HostContext` table pointer
+- `qexed_plugin_alloc` — event payload buffer allocation
 
-- Startup logs should show plugin loading.
-- `chunk_trace` is noisy and should be used only for ABI debugging.
-- `slime_jump` and `double_jump` are useful for event callback validation.
+Optional exports:
 
-## Common Issues
+- `qexed_plugin_dealloc` — buffer return
+- `qexed_plugin_priority` — load priority (default `0`)
+- `qexed_plugin_manifest` — plugin manifest
+- `qexed_plugin_<event>` — fire / query callbacks for each event
 
-### Plugin Not Discovered
+The config file is `config/plugins.toml` (`plugin_dir` defaults to `"plugins"`). Current `PluginManager::from_dir("./plugins")` does not read that field, so changing `plugin_dir` does not change the scan path.
 
-- File extension must be `.wasm`.
-- Files must be in `plugins/` root, not nested directories.
+## Common issues
 
-### ABI/Symbol Errors
+### Plugin not discovered
 
-- Build target must be `wasm32-unknown-unknown`.
-- Export `memory` and `qexed_plugin_alloc(len: i32) -> i32`.
+- Confirm the file extension is `.dll` or `.so`, not `.wasm`.
+- Confirm the file is in the `plugins/` root, not `plugins/<name>/`.
+
+### Symbol errors at startup
+
+- Confirm `qexed_plugin_host_table` and `qexed_plugin_alloc` are exported.
+- `qexed_plugin_host_table` must not return a null pointer.

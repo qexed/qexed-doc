@@ -1,0 +1,49 @@
+# 插件与经济
+
+插件系统在 `qexed_plugins`：用 `libloading` 加载 `plugins/*.dll`（Windows）或 `plugins/*.so`（Linux）。配置文件是 `config/plugins.toml`（`app_config("/", "plugins")`）。
+
+当前 `QexedRuntime` 用 `PluginManager::from_dir("./plugins")`，**不**读 `plugins.toml` 的 `plugin_dir`。目录不存在会自动创建。加载失败只记警告，不中断启动。
+
+安装步骤见 [插件安装](/docs/install/plugins)。
+
+## 配置文件
+
+```toml
+plugin_dir = "plugins"
+
+[economy]
+currencies = []
+
+[structured_storage]
+engine = "Sqlite"
+```
+
+| 字段 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `plugin_dir` | 字符串 | `plugins` | 相对工作目录。当前扫描路径写死 `./plugins` |
+| `economy.currencies` | 数组 | 空 | 货币列表，空则没有默认货币 |
+| `structured_storage.engine` | 枚举 | `Sqlite` | `Sqlite` / `Mysql` / `Mongodb` |
+
+单条货币默认形状（往 `currencies` 里加时）：
+
+| 字段 | 默认 |
+| --- | --- |
+| `id` | `qexed:coin` |
+| `name` | `Coin` |
+| `symbol` | `Q` |
+| `fractional_digits` | `2` |
+| `storage` | `Sqlite`（也可 `Mysql` / `Redis` / `Mongodb`） |
+
+非 Sqlite 引擎在 v6 workspace 里没有对应依赖：运行时回退 Sqlite 并打警告（`TODO(storage)`）。
+
+## 加载顺序
+
+1. 列出 `plugins/` 根目录下的 `.dll` / `.so`（忽略大小写，不扫子目录）；
+2. 每个库必须导出 `qexed_plugin_host_table` 与 `qexed_plugin_alloc`；
+3. 按清单依赖过滤，再拓扑排序；
+4. 日志打印加载顺序（插件 id 用 ` -> ` 连接）；
+5. `ensure_initialized(language)` 时依次发 init、`config/plugins.toml` 重载、语言变更事件。
+
+可选导出：`qexed_plugin_dealloc`、`qexed_plugin_priority`（缺省 0）、`qexed_plugin_manifest`、以及 `qexed_plugin_<event>` 事件/查询回调。
+
+事件 payload 上限 1 MiB。控制台 `plugins` 命令列出 `plugin_summaries()`；当前运行时已接线，目录为空时输出 `Plugins (0): none`。

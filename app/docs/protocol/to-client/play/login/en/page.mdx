@@ -1,0 +1,27 @@
+import CommitToGithubHref from "@components/CommitToGithubHref";
+
+# Login
+
+- Minecraft version: `26.3`
+- Qexed commit: <CommitToGithubHref commit="a015983ae6dd9ed11289f77b0e210622676f9b89"/>
+- Packet ID: `0x31` (49)
+- Direction: Server → Client
+- Connection state: `play`
+- Rust type: `Login`
+
+## Fields
+
+| Field | Type |
+| --- | --- |
+| `player_id` | `i32` |
+| `hardcore` | `bool` |
+| `levels` | `Vec<String>` |
+| `max_players` | `VarInt` |
+| `chunk_radius` | `VarInt` |
+| `simulation_distance` | `VarInt` |
+| `reduced_debug_info` | `bool` |
+| `show_death_screen` | `bool` |
+| `do_limited_crafting` | `bool` |
+| `common_player_spawn_info` | `CommonPlayerSpawnInfo` |
+| `online_mode` | `bool` |
+| `enforces_secure_chat` | `bool` |

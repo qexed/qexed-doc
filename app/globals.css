@@ -616,6 +616,62 @@ html:has(.window-controls) .site-scroll {
   max-width: 860px;
 }
 
+.docs-verify-banner {
+  margin: 0 0 20px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+  padding: 12px 14px;
+}
+
+.docs-verify-banner.is-ok {
+  border-color: #b7d7bf;
+  background: #f3faf4;
+}
+
+.docs-verify-banner.is-stale {
+  border-color: #e2c57a;
+  background: #fff7e3;
+}
+
+.docs-verify-banner.is-checking {
+  border-color: var(--line);
+  background: #fff;
+}
+
+.docs-verify-banner-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.docs-verify-retry {
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #fff;
+  color: #111;
+  padding: 4px 10px;
+  font-size: 13px;
+}
+
+.docs-verify-retry:disabled {
+  opacity: 0.55;
+}
+
+.docs-verify-note,
+.docs-verify-meta,
+.docs-verify-issue {
+  margin: 8px 0 0;
+  color: #46443f;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.docs-verify-issue {
+  color: #8a5a12;
+}
+
 .docs-breadcrumb {
   display: flex;
   flex-wrap: wrap;
@@ -704,6 +760,9 @@ html:has(.window-controls) .site-scroll {
 .docs-article h1 {
   font-size: 42px;
   font-weight: 780;
+  line-height: 1.25;
+  overflow: visible;
+  padding-top: 0.08em;
   margin-bottom: 12px;
 }
 
@@ -712,6 +771,8 @@ html:has(.window-controls) .site-scroll {
   margin-bottom: 14px;
   font-size: 26px;
   font-weight: 730;
+  line-height: 1.35;
+  overflow: visible;
 }
 
 .docs-article p,
@@ -767,6 +828,10 @@ html:has(.window-controls) .site-scroll {
 
 .docs-ant-table-wrapper code {
   white-space: nowrap;
+}
+
+.docs-table-cell {
+  min-height: 1em;
 }
 
 .docs-ant-table-wrapper p {

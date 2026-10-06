@@ -49,3 +49,11 @@ app/data/git-logs.json
 
 # tauri
 /src-tauri/target/
+
+# 文档构建预览复现缓存（键 = 示例代码 + verify 清单，不含 MDX 说明文字）
+/.docs-verify-cache/
+/app/data/docs-verify-preview.json
+
+
+# local commit-triggered doc actors
+/.docs-actors/

@@ -1,0 +1,26 @@
+import CommitToGithubHref from "@components/CommitToGithubHref";
+
+# AddEntity
+
+- Minecraft 版本: `26.3`
+- Qexed 提交: <CommitToGithubHref commit="e0142d09999a650cf99c138cc5ddd883b34c3b49"/>
+- 数据包 ID: `0x01` (1)
+- 方向: 服务器 → 客户端
+- 连接状态: `play`
+- Rust 类型: `AddEntity`
+
+## 字段
+
+| 字段 | 类型 |
+| --- | --- |
+| `id` | `VarInt` |
+| `uuid` | `uuid::Uuid` |
+| `entity_type` | `VarInt` |
+| `x` | `f64` |
+| `y` | `f64` |
+| `z` | `f64` |
+| `movement` | `LpVec3` |
+| `x_rot` | `i8` |
+| `y_rot` | `i8` |
+| `y_head_rot` | `i8` |
+| `data` | `VarInt` |

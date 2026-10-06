@@ -1,0 +1,21 @@
+import CommitToGithubHref from "@components/CommitToGithubHref";
+
+# SoundEntity
+
+- Minecraft version: `26.3`
+- Qexed commit: <CommitToGithubHref commit="a015983ae6dd9ed11289f77b0e210622676f9b89"/>
+- Packet ID: `0x76` (118)
+- Direction: Server → Client
+- Connection state: `play`
+- Rust type: `SoundEntity`
+
+## Fields
+
+| Field | Type |
+| --- | --- |
+| `sound_event` | `VarInt` |
+| `sound_source` | `VarInt` |
+| `entity_id` | `VarInt` |
+| `volume` | `f32` |
+| `pitch` | `f32` |
+| `seed` | `i64` |

@@ -1,0 +1,110 @@
+name: docs-translate
+
+# 审计 PR 改了中文功能页但没带对应英文页时，派 docs-translator。
+
+on:
+  pull_request:
+    types: [opened, synchronize]
+    paths:
+      - "app/docs/**/page.mdx"
+      - "lib/docs.ts"
+
+permissions:
+  issues: write
+  pull-requests: read
+  contents: read
+
+jobs:
+  assign-translator:
+    runs-on: ubuntu-latest
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event.pull_request.head.sha }}
+
+      - name: Detect Chinese feature pages without English in this PR
+        id: need
+        shell: bash
+        run: |
+          set -euo pipefail
+          base="${{ github.event.pull_request.base.sha }}"
+          head="${{ github.event.pull_request.head.sha }}"
+          mapfile -t files < <(git diff --name-only "${base}" "${head}" -- "app/docs" "lib/docs.ts")
+          slugs=()
+          for f in "${files[@]}"; do
+            case "${f}" in
+              app/docs/config/*|app/docs/placeholders/*|app/docs/plugin-api/*)
+                continue
+                ;;
+              app/docs/*/en/page.mdx)
+                continue
+                ;;
+              app/docs/*/page.mdx)
+                slug="${f#app/docs/}"
+                slug="${slug%/page.mdx}"
+                case "${slug}" in
+                  */*) continue ;;
+                esac
+                en="app/docs/${slug}/en/page.mdx"
+                already=0
+                for g in "${files[@]}"; do
+                  if [ "${g}" = "${en}" ]; then already=1; break; fi
+                done
+                if [ "${already}" -eq 0 ]; then
+                  slugs+=("${slug}")
+                fi
+                ;;
+            esac
+          done
+          if [ "${#slugs[@]}" -eq 0 ]; then
+            echo "need=false" >> "${GITHUB_OUTPUT}"
+            exit 0
+          fi
+          echo "need=true" >> "${GITHUB_OUTPUT}"
+          echo "slugs=${slugs[*]}" >> "${GITHUB_OUTPUT}"
+
+      - name: Create translator issue
+        if: steps.need.outputs.need == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          pr="${{ github.event.pull_request.number }}"
+          slugs="${{ steps.need.outputs.slugs }}"
+          title="docs-translate: PR #${pr} ${slugs}"
+          existing="$(gh issue list --search "docs-translate: PR #${pr} in:title" --state open --json number --jq '.[0].number // empty')"
+          if [ -n "${existing}" ]; then
+            echo "Already open: #${existing}"
+            exit 0
+          fi
+          pr_url="${{ github.event.pull_request.html_url }}"
+          pr_branch="${{ github.event.pull_request.head.ref }}"
+          body=$(cat <<'ENDBODY'
+          Copilot: use the custom agent `docs-translator` (`.github/agents/docs-translator.agent.md`).
+
+          ## Source PR
+          PR_URL_PLACEHOLDER
+          branch: `PR_BRANCH_PLACEHOLDER`
+
+          ## Chinese pages that need English
+          SLUGS_PLACEHOLDER
+
+          ## Task
+          Checkout the PR branch (or main if already merged).
+          For each slug, write or update `app/docs/<slug>/en/page.mdx` to match the Chinese page.
+          Add the Features nav entry in `lib/docs.ts` (en).
+          Keep code fences, config keys, and defaults unchanged.
+          Do not edit the Chinese page.
+          ENDBODY
+          )
+          body="${body//PR_URL_PLACEHOLDER/${pr_url}}"
+          body="${body//PR_BRANCH_PLACEHOLDER/${pr_branch}}"
+          body="${body//SLUGS_PLACEHOLDER/${slugs}}"
+          body="$(printf '%s' "${body}" | sed 's/^          //')"
+          gh label create docs-translate --description "Translate feature docs to English" --color 1D76DB --force >/dev/null 2>&1 || true
+          url="$(gh issue create --title "${title}" --body "${body}" --label "docs-translate")"
+          number="$(printf '%s' "${url}" | grep -oE '[0-9]+$')"
+          gh issue edit "${number}" --add-assignee copilot-swe-agent || gh issue edit "${number}" --add-assignee copilot || echo "Could not assign Copilot; issue #${number} created."

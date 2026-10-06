@@ -1,0 +1,17 @@
+import CommitToGithubHref from "@components/CommitToGithubHref";
+
+# CustomClickAction
+
+- Minecraft version: `26.3`
+- Qexed commit: <CommitToGithubHref commit="a015983ae6dd9ed11289f77b0e210622676f9b89"/>
+- Packet ID: `0x08` (8)
+- Direction: Client → Server
+- Connection state: `configuration`
+- Rust type: `CustomClickAction`
+
+## Fields
+
+| Field | Type |
+| --- | --- |
+| `id` | `String` |
+| `payload` | `qexed_packet::net_types::LengthPrefixed<qexed_packet::net_types::OptionalNbt, 65536>` |

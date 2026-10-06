@@ -1,0 +1,60 @@
+# Language
+
+## Default Configuration File
+```toml
+# Default config generated at:2026-10-05 22:12:03 +0800
+enable = true
+language = "zh-CN"
+server_url = "https://language.qexed.com/"
+plugin_author_server_url = {}
+plugin_server_url = {}
+```
+
+## Enabled
+
+- Type: `bool`
+- Config key: `enable`
+- Writable: Yes
+- Default: `true`
+
+Whether language configuration is enabled, default true
+
+## Language
+
+- Type: `String`
+- Config key: `language`
+- Writable: Yes
+- Default: `"zh-CN"`
+
+Language identifier to use, e.g. zh-CN or en-US, default zh-CN
+
+## Language server URL
+
+- Type: `String`
+- Config key: `server_url`
+- Writable: Yes
+- Optional field (absent/null are both valid)
+- Default: `"https://language.qexed.com/"`
+
+Server to download language files from; defaults to the official docs site. When unset, missing translations fall back to raw keys.
+Routes:
+- `GET /api/v1/qexed/{commit}/language.json`: list supported languages
+- `GET /api/v1/qexed/{commit}/{language}.json`: translations for one language
+- `GET /api/v1/{author}/{plugin}/{commit}/language.json`: list languages of one plugin
+- `GET /api/v1/{author}/{plugin}/{commit}/{language}.json`: translations of one plugin
+
+## Per-author plugin server URL
+
+- Type: `map<string,String>`
+- Config key: `plugin_author_server_url`
+- Writable: Yes
+
+When server_url and the plugin's own language files are both unavailable, fall back per plugin author: author name → server URL
+
+## Per-plugin server URL
+
+- Type: `map<string,map<string,String>>`
+- Config key: `plugin_server_url`
+- Writable: Yes
+
+When even the author's server fails, a server URL configured for a single plugin; two-level mapping: author name → plugin name → server URL

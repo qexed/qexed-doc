@@ -1,0 +1,20 @@
+import CommitToGithubHref from "@components/CommitToGithubHref";
+
+# MapItemData
+
+- Minecraft version: `26.3`
+- Qexed commit: <CommitToGithubHref commit="a015983ae6dd9ed11289f77b0e210622676f9b89"/>
+- Packet ID: `0x33` (51)
+- Direction: Server → Client
+- Connection state: `play`
+- Rust type: `MapItemData`
+
+## Fields
+
+| Field | Type |
+| --- | --- |
+| `map_id` | `VarInt` |
+| `scale` | `i8` |
+| `locked` | `bool` |
+| `decorations` | `Option<Vec<MapDecoration>>` |
+| `color_patch` | `Option<MapPatch>` |

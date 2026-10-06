@@ -1,0 +1,24 @@
+import CommitToGithubHref from "@components/CommitToGithubHref";
+
+# ClientInformation
+
+- Minecraft version: `26.3`
+- Qexed commit: <CommitToGithubHref commit="a015983ae6dd9ed11289f77b0e210622676f9b89"/>
+- Packet ID: `0x00` (0)
+- Direction: Client → Server
+- Connection state: `configuration`
+- Rust type: `ClientInformation`
+
+## Fields
+
+| Field | Type |
+| --- | --- |
+| `language` | `String` |
+| `view_distance` | `i8` |
+| `chat_visibility` | `VarInt` |
+| `chat_colors` | `bool` |
+| `model_customisation` | `u8` |
+| `main_hand` | `VarInt` |
+| `text_filtering_enabled` | `bool` |
+| `allows_listing` | `bool` |
+| `particle_status` | `VarInt` |

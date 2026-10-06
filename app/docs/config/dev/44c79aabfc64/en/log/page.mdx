@@ -1,0 +1,86 @@
+# Log
+
+## Default Configuration File
+```toml
+# Default config generated at:2026-10-05 22:12:03 +0800
+level = "Info"
+filename = "./log/qexed.log"
+mode = "DAY"
+maxbackups = 30
+compress = true
+json = false
+```
+
+## Log level
+
+- Type: `LogLevel`
+- Config key: `level`
+- Writable: Yes
+- Default: `"Info"`
+
+Log level, default Info, options: Trace/Debug/Info/Warn/Error/Off
+
+| Value | Display name |
+| --- | --- |
+| `Trace` | Trace |
+| `Debug` | Debug |
+| `Info` | Info |
+| `Warn` | Warn |
+| `Error` | Error |
+| `Off` | Off |
+
+> Validation error message: Log level must be one of Trace/Debug/Info/Warn/Error/Off
+
+## Log file path
+
+- Type: `String`
+- Config key: `filename`
+- Writable: Yes
+- Default: `"./log/qexed.log"`
+
+Log file path, currently ./log/qexed.log
+
+## Rotation mode
+
+- Type: `MODE`
+- Config key: `mode`
+- Writable: Yes
+- Default: `"DAY"`
+
+Rotate by time: Hourly/Daily/Monthly
+
+| Value | Display name |
+| --- | --- |
+| `HOUR` | Hourly |
+| `DAY` | Daily |
+| `MONTH` | Monthly |
+
+> Validation error message: Rotation mode must be one of HOUR/DAY/MONTH
+
+## Max backups
+
+- Type: `u32`
+- Config key: `maxbackups`
+- Writable: Yes
+- Default: `30`
+- Range: `0 ≤ x ≤ 4294967295`
+
+Maximum number of backup files to keep, default 30
+
+## Compress backups
+
+- Type: `bool`
+- Config key: `compress`
+- Writable: Yes
+- Default: `true`
+
+Whether to compress old backups, default true
+
+## JSON output
+
+- Type: `bool`
+- Config key: `json`
+- Writable: Yes
+- Default: `false`
+
+When enabled, logs are emitted as JSON for easy collection

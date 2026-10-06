@@ -1,0 +1,22 @@
+import CommitToGithubHref from "@components/CommitToGithubHref";
+
+# PlayerLookAt
+
+- Minecraft version: `26.3`
+- Qexed commit: <CommitToGithubHref commit="a015983ae6dd9ed11289f77b0e210622676f9b89"/>
+- Packet ID: `0x47` (71)
+- Direction: Server → Client
+- Connection state: `play`
+- Rust type: `PlayerLookAt`
+
+## Fields
+
+| Field | Type |
+| --- | --- |
+| `from_anchor` | `VarInt` |
+| `x` | `f64` |
+| `y` | `f64` |
+| `z` | `f64` |
+| `at_entity` | `bool` |
+| `entity` | `VarInt` |
+| `to_anchor` | `VarInt` |

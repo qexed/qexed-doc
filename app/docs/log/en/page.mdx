@@ -1,0 +1,124 @@
+---
+# 不可见校验清单：站点构建剥离（remark-frontmatter），不参与渲染。
+# qexed_doc_verify 轻量层校验哈希自洽；完整层在 rust:1.98 容器内复现。
+verify: |
+  {
+    "spec": "qexed.doc.verify/1",
+    "shell": "tokio-rt@1",
+    "toolchain": "1.98.1",
+    "snippet_hash": "sha256:19b8d8752bfec30c45fcfd99356c29c8f643656d174ee0cfedabd8574097593c",
+    "api": {
+      "symbols": [
+        "qexed_config::init_config_path(std::path::PathBuf) -> Result<(), qexed_config::error::ConfigError>",
+        "qexed_log::config::LogConfig::default() -> qexed_log::config::LogConfig",
+        "qexed_log::init() -> Result<(), qexed_log::error::LogError>"
+      ],
+      "hash": "sha256:c288422a4f87f79a27044adf3687f81198ec5c932b31fe70f69d42ec4f4c8068"
+    },
+    "result": {
+      "format": "json",
+      "value": {
+        "exit": 0,
+        "stderr": [],
+        "stdout": [
+          "log level: Info",
+          "log ready"
+        ]
+      },
+      "hash": "sha256:de73f62890021ae0f178b923fafcb6eae770d788415c9bdd3bd89aa78c30a7ec"
+    },
+    "run_ok": true,
+    "exit_code": 0,
+    "cargo_toml": "[package]\nname = \"doc_snippet_log_init\"\nversion = \"0.0.0\"\nedition = \"2024\"\n\n[dependencies]\nanyhow = \"1\"\ntokio = { version = \"1\", features = [\"macros\", \"rt-multi-thread\"] }\nqexed_config = { path = \"{{WORKSPACE}}/crates/qexed_config\" }\nqexed_log = { path = \"{{WORKSPACE}}/crates/qexed_log\" }\n",
+    "deps_lock_hash": "sha256:",
+    "commit": "44c79aabfc6433b28502cbb327a5dc85ef2792bc",
+    "ci_run": "https://ci.example.com/qexed/qexed/actions/runs/1234",
+    "verified_at": "2026-10-05T04:30:00Z"
+  }
+verify_hash: sha256:cb5424c9554b2c812fe29fcc0cf2ca8d16d38d08b4551e7908d0d132a65f4bd7
+---
+# Logging
+
+Logging in Qexed is provided by the `qexed_log` crate: asynchronous file writes, time-based rotation, automatic gzip archiving, and localized console output. Behavior is controlled by `config/log.toml`.
+
+## Configuration file
+
+The file lives at `config/log.toml` under the server working directory and is created with defaults on first start. Restart the server after changing it:
+
+```toml
+level = "Info"
+filename = "./log/qexed.log"
+mode = "DAY"
+maxbackups = 30
+compress = true
+json = false
+```
+
+| Field | Type | Default | Description |
+| --- | --- | --- | --- |
+| `level` | string | `Info` | Log level, see the [table below](#log-levels) |
+| `filename` | string | `./log/qexed.log` | Log file path, relative to the working directory |
+| `mode` | string | `DAY` | Rotation period: `HOUR` / `DAY` / `MONTH` |
+| `maxbackups` | integer | `30` | Maximum number of archived files to keep |
+| `compress` | boolean | `true` | Gzip-compress archived files |
+| `json` | boolean | `false` | Emit one JSON object per line when `true` |
+
+## Log levels
+
+`level` accepts, from lowest to highest:
+
+- `Trace` — very verbose tracing
+- `Debug` — debugging information
+- `Info` — normal operation messages (default)
+- `Warn` — something worth noting, not fatal
+- `Error` — an operation failed
+- `Off` — disable output
+
+A configured level means "this level and above": with `Info`, the log contains `Info`, `Warn` and `Error` records while `Debug` and `Trace` are dropped.
+
+## Rotation and archives
+
+`mode` controls how often a fresh file starts; at each rotation the old file is renamed and, with `compress` enabled, gzipped. With the defaults the directory looks like:
+
+```text
+log/
+├── qexed.log                  ← current file
+├── qexed_20261004_1.log.gz    ← daily archive
+└── qexed_20261003_1.log.gz
+```
+
+Once `maxbackups` archives exist, the oldest one is deleted.
+
+## Usage in code
+
+The log configuration is read from `config/log.toml` inside the config root, so initialize the config root first:
+
+```rust
+use qexed_log::config::LogConfig;
+
+#[tokio::main]
+async fn main() -> anyhow::Result<()> {
+    // Set the config root; log settings are read from ./config/log.toml
+    qexed_config::init_config_path("./config".into())?;
+
+    let config = LogConfig::default();
+    println!("log level: {:?}", config.level);
+
+    // Load (creating it if missing) log.toml and start async logging
+    qexed_log::init().await?;
+    println!("log ready");
+    Ok(())
+}
+```
+
+`init()` is async: it wires up the tklog asynchronous writer and returns immediately, so log writes never block gameplay logic.
+
+## JSON output
+
+With `json = true` every record is a single JSON line:
+
+```json
+{"level":"INFO","time":"2026/10/05 12:00:00.123","file":"src/main.rs","message":"log ready"}
+```
+
+which suits log shippers and platforms. The default (`json = false`) prints human-readable lines like `12:00:00 [Info] message` to the console.

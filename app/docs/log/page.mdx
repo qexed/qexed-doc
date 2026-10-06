@@ -1,0 +1,124 @@
+---
+# 不可见校验清单：站点构建剥离（remark-frontmatter），不参与渲染。
+# qexed_doc_verify 轻量层校验哈希自洽；完整层在 rust:1.98 容器内复现。
+verify: |
+  {
+    "spec": "qexed.doc.verify/1",
+    "shell": "tokio-rt@1",
+    "toolchain": "1.98.1",
+    "snippet_hash": "sha256:d8b5ee83d95998659640a44a3ce15fb5581927ca393934c2b3cb19d235e58add",
+    "api": {
+      "symbols": [
+        "qexed_config::init_config_path(std::path::PathBuf) -> Result<(), qexed_config::error::ConfigError>",
+        "qexed_log::config::LogConfig::default() -> qexed_log::config::LogConfig",
+        "qexed_log::init() -> Result<(), qexed_log::error::LogError>"
+      ],
+      "hash": "sha256:c288422a4f87f79a27044adf3687f81198ec5c932b31fe70f69d42ec4f4c8068"
+    },
+    "result": {
+      "format": "json",
+      "value": {
+        "exit": 0,
+        "stderr": [],
+        "stdout": [
+          "log level: Info",
+          "log ready"
+        ]
+      },
+      "hash": "sha256:de73f62890021ae0f178b923fafcb6eae770d788415c9bdd3bd89aa78c30a7ec"
+    },
+    "run_ok": true,
+    "exit_code": 0,
+    "cargo_toml": "[package]\nname = \"doc_snippet_log_init\"\nversion = \"0.0.0\"\nedition = \"2024\"\n\n[dependencies]\nanyhow = \"1\"\ntokio = { version = \"1\", features = [\"macros\", \"rt-multi-thread\"] }\nqexed_config = { path = \"{{WORKSPACE}}/crates/qexed_config\" }\nqexed_log = { path = \"{{WORKSPACE}}/crates/qexed_log\" }\n",
+    "deps_lock_hash": "sha256:",
+    "commit": "44c79aabfc6433b28502cbb327a5dc85ef2792bc",
+    "ci_run": "https://ci.example.com/qexed/qexed/actions/runs/1234",
+    "verified_at": "2026-10-05T04:30:00Z"
+  }
+verify_hash: sha256:598f5705a5c7f6246c95c57e8b6f5c1190fc836c02cb16f3c0616e852015724c
+---
+# 日志
+
+Qexed 的日志由 `qexed_log` crate 提供：异步写入文件、按时间切割、自动压缩归档，控制台输出带本地化前缀。行为由配置文件 `config/log.toml` 控制。
+
+## 配置文件
+
+配置文件位于服务端工作目录下的 `config/log.toml`，首次启动时按默认值自动生成，修改后重启服务端生效：
+
+```toml
+level = "Info"
+filename = "./log/qexed.log"
+mode = "DAY"
+maxbackups = 30
+compress = true
+json = false
+```
+
+| 字段 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `level` | 字符串 | `Info` | 日志级别，见[下表](#日志级别) |
+| `filename` | 字符串 | `./log/qexed.log` | 日志文件路径，相对服务端工作目录 |
+| `mode` | 字符串 | `DAY` | 切割周期：`HOUR` / `DAY` / `MONTH` |
+| `maxbackups` | 整数 | `30` | 最多保留的历史归档份数 |
+| `compress` | 布尔 | `true` | 归档是否 gzip 压缩 |
+| `json` | 布尔 | `false` | `true` 时每条日志输出为一行 JSON，便于采集 |
+
+## 日志级别
+
+`level` 从低到高可选：
+
+- `Trace` —— 最详细的跟踪信息
+- `Debug` —— 调试信息
+- `Info` —— 常规运行信息（默认）
+- `Warn` —— 警告：不影响运行但值得注意
+- `Error` —— 错误：操作失败
+- `Off` —— 关闭日志输出
+
+设定为某一级别时，只输出该级别及更高级别的日志。例如 `Info` 会输出 `Info`、`Warn`、`Error`，丢弃 `Debug` 与 `Trace`。
+
+## 切割与归档
+
+`mode` 决定多久换一个新日志文件；到达切割点时，旧文件改名归档，`compress` 开启时压缩为 gzip。默认配置下磁盘布局：
+
+```text
+log/
+├── qexed.log                  ← 当前写入
+├── qexed_20261004_1.log.gz    ← 按天归档
+└── qexed_20261003_1.log.gz
+```
+
+归档份数超过 `maxbackups` 时，最旧的被删除。磁盘紧张时可以把 `mode` 调成 `DAY` 以外的粒度，或调小 `maxbackups`。
+
+## 在代码中使用
+
+日志配置存放在配置根目录的 `config/log.toml`，初始化日志前必须先设定配置根目录：
+
+```rust
+use qexed_log::config::LogConfig;
+
+#[tokio::main]
+async fn main() -> anyhow::Result<()> {
+    // 设定配置根目录，日志配置随后从 ./config/log.toml 读取
+    qexed_config::init_config_path("./config".into())?;
+
+    let config = LogConfig::default();
+    println!("log level: {:?}", config.level);
+
+    // 读取（缺失时自动创建）log.toml 并启动异步日志
+    qexed_log::init().await?;
+    println!("log ready");
+    Ok(())
+}
+```
+
+`init()` 是异步的：它配置 tklog 的异步写入通道后立即返回，日志写入不阻塞业务逻辑。配置文件不存在时按上表默认值自动落盘。
+
+## JSON 输出
+
+`json = true` 时每条日志是一行 JSON：
+
+```json
+{"level":"INFO","time":"2026/10/05 12:00:00.123","file":"src/main.rs","message":"log ready"}
+```
+
+适合接入文件采集或日志平台；`json = false`（默认）则由控制台着色输出，每行前缀形如 `时:分:秒 [级别] [来源] 正文`。`[来源]` 取自产生日志的 crate 名，经 `qexed_language::t` 查询；查不到译文时原样显示模块名。

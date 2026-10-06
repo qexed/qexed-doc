@@ -1,0 +1,20 @@
+import CommitToGithubHref from "@components/CommitToGithubHref";
+
+# UpdateMobEffect
+
+- Minecraft version: `26.3`
+- Qexed commit: <CommitToGithubHref commit="a015983ae6dd9ed11289f77b0e210622676f9b89"/>
+- Packet ID: `0x84` (132)
+- Direction: Server → Client
+- Connection state: `play`
+- Rust type: `UpdateMobEffect`
+
+## Fields
+
+| Field | Type |
+| --- | --- |
+| `entity_id` | `VarInt` |
+| `effect_id` | `VarInt` |
+| `amplifier` | `VarInt` |
+| `duration` | `VarInt` |
+| `flags` | `u8` |

@@ -1,0 +1,60 @@
+# 语言
+
+## 默认配置文件
+```toml
+# 默认配置文件生成日期:2026-10-05 22:12:01 +0800
+enable = true
+language = "zh-CN"
+server_url = "https://language.qexed.com/"
+plugin_author_server_url = {}
+plugin_server_url = {}
+```
+
+## 启用
+
+- 类型: `bool`
+- 配置键: `enable`
+- 可写: 是
+- 默认值: `true`
+
+是否启用语言配置，默认 true
+
+## 语言
+
+- 类型: `String`
+- 配置键: `language`
+- 可写: 是
+- 默认值: `"zh-CN"`
+
+使用的语言标识，例如 zh-CN、en-US，默认 zh-CN
+
+## 语言服务器地址
+
+- 类型: `String`
+- 配置键: `server_url`
+- 可写: 是
+- 可选字段（缺省/null 均合法）
+- 默认值: `"https://language.qexed.com/"`
+
+线上下载语言文件的服务器，默认是官方文档站；不配置则在缺失语言文件时使用翻译键。
+路由规则：
+- `GET /api/v1/qexed/{commit}/language.json`：获取语言列表
+- `GET /api/v1/qexed/{commit}/{language}.json`：获取对应语言的翻译文本
+- `GET /api/v1/{author}/{plugin}/{commit}/language.json`：获取指定插件的语言列表
+- `GET /api/v1/{author}/{plugin}/{commit}/{language}.json`：获取指定插件的翻译文本
+
+## 插件作者服务器地址
+
+- 类型: `map<string,String>`
+- 配置键: `plugin_author_server_url`
+- 可写: 是
+
+当 server_url 和插件自带的语言文件都无法获取时，按插件作者兜底的语言服务器地址映射：作者名 → 服务器地址
+
+## 插件专属服务器地址
+
+- 类型: `map<string,map<string,String>>`
+- 配置键: `plugin_server_url`
+- 可写: 是
+
+连作者的服务器也无法获取时，为单个插件单独配置的服务器地址，二级映射：作者名 → 插件名 → 服务器地址

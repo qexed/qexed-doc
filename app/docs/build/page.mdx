@@ -74,14 +74,11 @@ rustup update stable`}
 {`cargo build --release --workspace`}
 </RunCommands>
 
-可执行文件位于 `target/release`。
+可执行文件位于 `target/release`。当前兼容 Minecraft Java Edition `26.3`（协议号 `777`）。
 
-## 构建 WASM 插件示例（可选）
+## 插件
 
-<RunCommands>
-{`rustup target add wasm32-unknown-unknown
-cargo build --manifest-path plugins/examples/Cargo.toml --target wasm32-unknown-unknown --release`}
-</RunCommands>
+v6 用 `libloading` 加载 `plugins/*.dll`（Windows）或 `plugins/*.so`（Linux），不再使用 WASM。仓库里目前没有随附的插件示例工程；插件 ABI 见 [插件安装](/docs/install/plugins)。
 
 ## 常用工具
 

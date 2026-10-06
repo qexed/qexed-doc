@@ -1,0 +1,17 @@
+import CommitToGithubHref from "@components/CommitToGithubHref";
+
+# EncryptionBegin
+
+- Minecraft 版本: `26.1.2`
+- Qexed 提交: <CommitToGithubHref commit="a015983ae6dd9ed11289f77b0e210622676f9b89"/>
+- 数据包 ID: `0x01` (1)
+- 方向: 客户端 → 服务器
+- 连接状态: `login`
+- Rust 类型: `EncryptionBegin`
+
+## 字段
+
+| 字段 | 类型 |
+| --- | --- |
+| `shared_secret` | `qexed_packet::net_types::ByteArray` |
+| `verify_token` | `qexed_packet::net_types::ByteArray` |

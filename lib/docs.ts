@@ -87,16 +87,32 @@ export const DOCS_NAVIGATION: Record<DocsLocale, DocsNavGroup[]> = {
       items: [
         { title: "安装", href: "/docs/install" },
         { title: "插件安装", href: "/docs/install/plugins" },
-        { title: "AutoDoc", href: "/docs/autodoc" },
+
         { title: "构建", href: "/docs/build" },
-        
+
       ],
     },
     {
       title: "功能",
       items: [
+        { title: "日志", href: "/docs/log" },
+        { title: "语言与翻译", href: "/docs/language" },
+        { title: "Mojang 数据缓存", href: "/docs/mojang-data" },
+        { title: "连接与登录", href: "/docs/connection" },
+        { title: "世界与生成", href: "/docs/world" },
+        { title: "玩法", href: "/docs/play" },
+        { title: "玩家数据", href: "/docs/player" },
+        { title: "实体与 NPC", href: "/docs/entities" },
+        { title: "插件与经济", href: "/docs/plugins" },
+        { title: "控制台与服务器服务", href: "/docs/console" },
         { title: "占位符", href: getDocsPlaceholderHref("zh-CN") },
       ],
+    },
+    {
+      title: "核心开发", items: [
+        { title: "自动文档", href: "/docs/autodoc" },
+        { title: "网络数据包", href: "/docs/protocol" },
+      ]
     },
     { title: "插件 API", items: [{ title: "插件 API 说明", href: getDocsPluginApiHref("zh-CN") }] },
     { title: "配置文件", items: [{ title: "配置说明", href: getDocsConfigHref("zh-CN") }] },
@@ -110,11 +126,14 @@ export const DOCS_NAVIGATION: Record<DocsLocale, DocsNavGroup[]> = {
         { title: "Build (Developers)", href: "/docs/build/en" },
         { title: "Plugin Installation", href: "/docs/install/plugins/en" },
         { title: "AutoDoc", href: "/docs/autodoc/en" },
+        { title: "Network Packets", href: "/docs/protocol/en" },
       ],
     },
     {
       title: "Features",
       items: [
+        { title: "Logging", href: "/docs/log/en" },
+        { title: "Mojang Data Cache", href: "/docs/mojang-data/en" },
         { title: "Placeholders", href: getDocsPlaceholderHref("en") },
       ],
     },

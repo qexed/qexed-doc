@@ -1,0 +1,29 @@
+import CommitToGithubHref from "@components/CommitToGithubHref";
+
+# LevelParticles
+
+- Minecraft version: `26.3`
+- Qexed commit: <CommitToGithubHref commit="a015983ae6dd9ed11289f77b0e210622676f9b89"/>
+- Packet ID: `0x2F` (47)
+- Direction: Server → Client
+- Connection state: `play`
+- Rust type: `LevelParticles`
+
+## Fields
+
+| Field | Type |
+| --- | --- |
+| `particle_id` | `VarInt` |
+| `override_limiter` | `bool` |
+| `always_show` | `bool` |
+| `x` | `f64` |
+| `y` | `f64` |
+| `z` | `f64` |
+| `x_dist` | `f32` |
+| `y_dist` | `f32` |
+| `z_dist` | `f32` |
+| `x_max_speed` | `f32` |
+| `y_max_speed` | `f32` |
+| `z_max_speed` | `f32` |
+| `count` | `VarInt` |
+| `randomization_type` | `VarInt` |

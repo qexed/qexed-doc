@@ -1,0 +1,18 @@
+import CommitToGithubHref from "@components/CommitToGithubHref";
+
+# OpenScreen
+
+- Minecraft version: `26.3`
+- Qexed commit: <CommitToGithubHref commit="a015983ae6dd9ed11289f77b0e210622676f9b89"/>
+- Packet ID: `0x3B` (59)
+- Direction: Server → Client
+- Connection state: `play`
+- Rust type: `OpenScreen`
+
+## Fields
+
+| Field | Type |
+| --- | --- |
+| `window_id` | `VarInt` |
+| `menu_type` | `VarInt` |
+| `title` | `crate::types::TextComponent` |

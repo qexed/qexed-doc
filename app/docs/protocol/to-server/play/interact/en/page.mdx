@@ -1,0 +1,19 @@
+import CommitToGithubHref from "@components/CommitToGithubHref";
+
+# Interact
+
+- Minecraft version: `26.3`
+- Qexed commit: <CommitToGithubHref commit="a015983ae6dd9ed11289f77b0e210622676f9b89"/>
+- Packet ID: `0x1A` (26)
+- Direction: Client → Server
+- Connection state: `play`
+- Rust type: `Interact`
+
+## Fields
+
+| Field | Type |
+| --- | --- |
+| `entity_id` | `VarInt` |
+| `hand` | `VarInt` |
+| `location` | `Vec3` |
+| `using_secondary_action` | `bool` |

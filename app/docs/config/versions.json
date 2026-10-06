@@ -4,6 +4,15 @@
   "dev": [
     {
       "channel": "dev",
+      "id":    "44c79aabfc64",
+      "label": "44c79aabfc64",
+      "sourceRef": "v6",
+      "sourceSha": "44c79aabfc6433b28502cbb327a5dc85ef2792bc",
+      "sourceDate": "2026-10-04",
+      "title": "本地开发版本"
+    },
+    {
+      "channel": "dev",
       "id": "9e0222dd7725",
       "label": "9e0222dd7725",
       "sourceRef": "v4",

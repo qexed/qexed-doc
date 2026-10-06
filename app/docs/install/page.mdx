@@ -1,11 +1,11 @@
-﻿# Qexed 安装与启动
+# Qexed 安装与启动
 
 面向普通使用者：这篇只讲安装、初始化和启动，不涉及源码构建。
 
 ## 前置条件
 
 - Windows 10/11 或 Linux 服务器环境
-- Minecraft Java Edition 客户端（当前兼容版本：`26.1.2`）
+- Minecraft Java Edition 客户端（当前兼容版本：`26.3`，协议号 `777`）
 - 可写目录用于存放 `qexed` 运行文件
 
 ## 准备运行目录
@@ -16,34 +16,42 @@ QexedRuntime/
   config/
   plugins/
   world/
+  cache/
+  log/
 ```
 
-首次运行后，`config`、`plugins`、`world` 会自动创建。
+首次运行后，`config`、`plugins`、`world`、`cache/mojang`、`log` 会按需自动创建。
 
 ## 初始化配置
+
+把可执行文件放到运行目录后直接启动即可。配置根目录默认是工作目录下的 `./config`，可用 `--config-path` 改。
 
 ```powershell
 New-Item -ItemType Directory -Force "D:/Qexed"
 Copy-Item "./qexed.exe" "D:/Qexed/qexed.exe"
 Set-Location "D:/Qexed"
-.\qexed.exe --init-settings --language zh-CN
+.\qexed.exe --language zh-CN
 ```
 
-编辑 `config/qexed.toml`：
+启动时按这个顺序初始化（缺文件就按默认值落盘）：
 
-```toml
-language = "zh-CN"
+1. `qexed_config::init_config_path` —— 设定配置根目录（默认 `./config`）
+2. `qexed_log::init()` —— 生成并读取 `config/log.toml`
+3. `qexed_language::init` —— 生成并读取 `config/language.toml`；`--language` 只覆盖本次进程的语言，不改写文件
+4. `qexed_mojang_data::init()` —— 生成并读取 `config/mojang_data.toml`，必要时下载 `26.3` 的 jar 到 `cache/mojang/26.3/`
+5. `qexed_mojang_data::registry_sync::ensure_data_ready()` —— 确认注册表缓存就绪
+6. 组装世界 / 玩家 / 实体 / 插件，监听 `0.0.0.0:25565`
 
-[server]
-ip = "0.0.0.0:43145"
-online_mode = false
-max_player = -1
+世界配置来自 `config/world.toml`（首次启动按默认值生成，详见 [世界与生成](/docs/world)）。当前版本监听地址取自 `ServerConfig::default()` 的 `0.0.0.0:25565`，**没有**单体 `config/qexed.toml`。连接、玩法、控制台等其它能力见侧栏「功能」。
 
-[server.world]
-path = "world"
-read_only = false
-game_mode = "survival"
-```
+常用启动参数：
+
+| 参数 | 默认 | 说明 |
+| --- | --- | --- |
+| `--config-path` | `./config` | 配置根目录 |
+| `--language` | （用 `language.toml`） | 覆盖本次进程的语言 |
+| `--plugins-path` | `plugins` | 参数已声明；当前组装层仍扫描工作目录下的 `./plugins` |
+| `--init-settings` | `false` | 参数已声明；当前主程序尚未接到「只落盘配置后退出」 |
 
 ## 启动服务端
 
@@ -52,21 +60,25 @@ Set-Location "D:/Qexed"
 .\qexed.exe --language zh-CN
 ```
 
-保持终端窗口开启；停止时使用 `Ctrl+C`。
+保持终端窗口开启；停止时使用 `Ctrl+C`。首次启动若本地没有 `cache/mojang/26.3`，会联网下载 Mojang jar，stderr 会打印进度条。
 
 ## 客户端连接
 
-1. 在启动器中选择 Minecraft Java Edition `26.1.2`。
+1. 在启动器中选择 Minecraft Java Edition `26.3`。
 2. 进入多人游戏，添加服务器。
-3. 本机连接地址使用 `127.0.0.1:43145`。
-4. 局域网连接时，替换为服务端主机的 LAN IP，例如 `192.168.1.10:43145`。
+3. 本机连接地址使用 `127.0.0.1:25565`。
+4. 局域网连接时，替换为服务端主机的 LAN IP，例如 `192.168.1.10:25565`。
 
 ## 常见问题
 
 ### 端口占用
 
-修改 `config/qexed.toml` 中的 `ip` 端口并重启服务端。
+当前监听地址是 `0.0.0.0:25565`。被占用时换一台空闲端口的机器，或等后续版本把 `config/server.toml` 接到主程序后再改配置重启。
 
 ### 连接失败
 
-确认服务端进程仍在运行、防火墙放行对应端口、客户端版本与服务端要求一致。
+确认服务端进程仍在运行、防火墙放行 `25565`、客户端版本是 `26.3`（协议 `777`）。
+
+### Mojang 数据下载失败
+
+检查能否访问 `https://piston-meta.mojang.com/mc/game/version_manifest_v2.json`。镜像可写在 `config/mojang_data.toml` 的 `version_manifest_url`。详见 [Mojang 数据缓存](/docs/mojang-data)。

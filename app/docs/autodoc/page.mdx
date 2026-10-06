@@ -99,6 +99,20 @@ schema 输出 `"select": [...]`，文档站渲染下拉框。它也是**值校�
 
 自定义失败提示，替换默认消息。**可推断**：枚举字段没写 `<Check>` 也没写 tip 时，自动生成 `"expected one of Trace, Debug, ..."`；写了任意一个就保留你的。
 
+### \<Tip> / \<Warn>：字段补充说明与警告
+
+```autodoc
+<Tip>修改后需要重启服务端，热重载不生效</Tip>
+<Warn>i18n:qexed.example.warn</Warn>
+```
+
+字段级标签，schema 里输出为 `tip` / `warn`（未声明时不输出），值是 `{"kind":"i18n","value":"..."}` 或 `{"kind":"text","value":"..."}`。编译期把原文交给 `qexed_doc::classify_i18n_text` 分类：
+
+- `i18n:` 前缀强制当翻译键，`text:` 前缀强制当直接文本（前缀本身会被剥掉）；
+- 否则按启发式：包含 `.` 且点分段的每段都只由 ASCII 字母、数字、下划线组成 → 翻译键；出现空格、中文或其它标点 → 直接文本。
+
+`kind = "i18n"` 表示 `value` 是翻译键，消费方用 `t(key)` 取文案；`kind = "text"` 表示已是最终文本、原样渲染。与 `<Name>` 不同，`<Tip>` / `<Warn>` 指向独立键，不派生 `.desc` 之类的子键。
+
 ### \<Min> / \<Max>：数值边界（含端点）
 
 ```autodoc
@@ -238,7 +252,7 @@ pub mysql: MysqlConfig,
 }
 ```
 
-空值字段（`sub`/`aliases`/`select`/`min`/`max`/`password` 等）不输出，保持产物干净。
+空值字段（`sub`/`aliases`/`select`/`min`/`max`/`password`/`tip`/`warn` 等）不输出，保持产物干净。
 
 ## 值校验
 

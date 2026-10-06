@@ -1,0 +1,17 @@
+import CommitToGithubHref from "@components/CommitToGithubHref";
+
+# LoginPluginResponse
+
+- Minecraft 版本: `26.1.2`
+- Qexed 提交: <CommitToGithubHref commit="a015983ae6dd9ed11289f77b0e210622676f9b89"/>
+- 数据包 ID: `0x02` (2)
+- 方向: 客户端 → 服务器
+- 连接状态: `login`
+- Rust 类型: `LoginPluginResponse`
+
+## 字段
+
+| 字段 | 类型 |
+| --- | --- |
+| `message_id` | `qexed_packet::net_types::VarInt` |
+| `data` | `Option<qexed_packet::net_types::RestBuffer>` |

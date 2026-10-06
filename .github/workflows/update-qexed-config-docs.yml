@@ -61,7 +61,7 @@ jobs:
           set -euo pipefail
 
           repo="${QEXED_REPOSITORY:-qexed/qexed}"
-          ref="${QEXED_REF:-v4}"
+          ref="${QEXED_REF:-v6}"
           sha="${QEXED_SHA:-}"
           channel="${QEXED_CHANNEL:-dev}"
 
@@ -134,7 +134,7 @@ jobs:
         run: |
           set -euo pipefail
           cd "${RUNNER_TEMP}/qexed"
-          cargo build --release -p qexed_config --bin qexed_config_to_mdx
+          cargo build --release -p qexed_doc_to_mdx
 
       - name: Generate config docs
         shell: bash
@@ -143,26 +143,20 @@ jobs:
 
           cd "${RUNNER_TEMP}/qexed"
           generated_dir="${RUNNER_TEMP}/qexed-config-docs"
-          rm -rf "${generated_dir}"
-          ./target/release/qexed_config_to_mdx \
+          packets_dir="${RUNNER_TEMP}/qexed-packet-docs"
+          rm -rf "${generated_dir}" "${packets_dir}"
+          mkdir -p ./config
+
+          ./target/release/qexed_doc_to_mdx \
             --out "${generated_dir}" \
-            --lang zh-CN \
-            --lang en \
-            --format next-app
+            --packets-out "${packets_dir}" \
+            --langs zh-CN,en
 
-          shopt -s nullglob
-          candidates=("${generated_dir}"/*/next-app/app/docs/config)
-          if [ "${#candidates[@]}" -ne 1 ]; then
-            echo "Expected one generated Next.js app docs directory under ${generated_dir}." >&2
-            find "${generated_dir}" -maxdepth 5 -type f | sort >&2
-            exit 1
-          fi
-          generated_docs_dir="${candidates[0]}"
-
-          test -f "${generated_docs_dir}/page.mdx"
-          test -d "${generated_docs_dir}/zh-CN"
-          test -d "${generated_docs_dir}/en"
-          echo "GENERATED_DOCS_DIR=${generated_docs_dir}" >> "${GITHUB_ENV}"
+          test -f "${generated_dir}/page.mdx"
+          test -d "${generated_dir}/zh-CN"
+          test -d "${generated_dir}/en"
+          echo "GENERATED_DOCS_DIR=${generated_dir}" >> "${GITHUB_ENV}"
+          echo "GENERATED_PACKETS_DIR=${packets_dir}" >> "${GITHUB_ENV}"
 
       - name: Replace generated docs
         shell: bash
@@ -192,6 +186,13 @@ jobs:
             fi
             mv "${snapshot}" "${channel_dir}/"
           done
+      - name: Replace protocol packet docs
+        shell: bash
+        run: |
+          set -euo pipefail
+          rm -rf app/docs/protocol
+          cp -a "${GENERATED_PACKETS_DIR}/." app/docs/protocol/
+
       - name: Update docs version index
         shell: bash
         run: |
@@ -229,12 +230,12 @@ jobs:
         run: |
           set -euo pipefail
 
-          if git diff --quiet -- "app/docs/config/${QEXED_CHANNEL}" app/docs/config/versions.json app/docs/config/page.mdx; then
+          if git diff --quiet -- "app/docs/config/${QEXED_CHANNEL}" app/docs/config/versions.json app/docs/config/page.mdx app/docs/protocol; then
             echo "changed=false" >> "${GITHUB_OUTPUT}"
             echo "No config docs changes."
           else
             echo "changed=true" >> "${GITHUB_OUTPUT}"
-            git diff --stat -- "app/docs/config/${QEXED_CHANNEL}" app/docs/config/versions.json app/docs/config/page.mdx
+            git diff --stat -- "app/docs/config/${QEXED_CHANNEL}" app/docs/config/versions.json app/docs/config/page.mdx app/docs/protocol
           fi
 
       - name: Validate website
@@ -281,6 +282,7 @@ jobs:
           git checkout -B "${branch}"
           git add "app/docs/config/${QEXED_CHANNEL}"
           git add app/docs/config/versions.json app/docs/config/page.mdx
+          git add app/docs/protocol
           git commit -m "${title}" -m "Source: ${SOURCE_REPOSITORY}@${QEXED_COMMIT}"
           git push origin "${branch}"
 

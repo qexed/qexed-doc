@@ -1,14 +1,14 @@
-﻿# Install and Run Qexed
+# Install and Run Qexed
 
-For regular users: this page only covers installation, initialization, and running the server. No source build steps here.
+For regular users: this page only covers installation, initialization, and startup. No source build steps here.
 
 ## Prerequisites
 
-- Windows 10/11 or Linux server environment
-- Minecraft Java Edition client
-- Writable directory for the `qexed` runtime
+- Windows 10/11 or a Linux server environment
+- Minecraft Java Edition client (currently compatible version: `26.3`, protocol `777`)
+- A writable directory for the `qexed` runtime files
 
-## Prepare Runtime Directory
+## Prepare the runtime directory
 
 ```text
 QexedRuntime/
@@ -16,57 +16,69 @@ QexedRuntime/
   config/
   plugins/
   world/
+  cache/
+  log/
 ```
 
-On first launch, `config`, `plugins`, and `world` are created automatically.
+On first launch, `config`, `plugins`, `world`, `cache/mojang`, and `log` are created as needed.
 
-## Initialize Configuration
+## Initialize configuration
+
+Place the executable in the runtime directory and start it. The config root defaults to `./config` under the working directory; override it with `--config-path`.
 
 ```powershell
 New-Item -ItemType Directory -Force "D:/Qexed"
 Copy-Item "./qexed.exe" "D:/Qexed/qexed.exe"
 Set-Location "D:/Qexed"
-.\qexed.exe --init-settings --language en
+.\qexed.exe --language en
 ```
 
-Edit `config/qexed.toml`:
+Startup initializes in this order (missing files are written with defaults):
 
-```toml
-language = "en"
+1. `qexed_config::init_config_path` — set the config root (default `./config`)
+2. `qexed_log::init()` — create and read `config/log.toml`
+3. `qexed_language::init` — create and read `config/language.toml`; `--language` only overrides the language for this process and does not rewrite the file
+4. `qexed_mojang_data::init()` — create and read `config/mojang_data.toml`, and download the `26.3` jars into `cache/mojang/26.3/` when needed
+5. `qexed_mojang_data::registry_sync::ensure_data_ready()` — confirm the registry cache is ready
+6. Assemble world / players / entities / plugins, then listen on `0.0.0.0:25565`
 
-[server]
-ip = "0.0.0.0:43145"
-online_mode = false
-max_player = -1
+World settings come from `config/world.toml` (written with defaults on first start). The listen address in the current version is the server-config default `0.0.0.0:25565`. There is **no** standalone `config/qexed.toml`.
 
-[server.world]
-path = "world"
-read_only = false
-game_mode = "survival"
-```
+Common startup flags:
 
-## Start Server
+| Flag | Default | Description |
+| --- | --- | --- |
+| `--config-path` | `./config` | Config root directory |
+| `--language` | (from `language.toml`) | Override language for this process |
+| `--plugins-path` | `plugins` | Flag is declared; the current assembly layer still scans `./plugins` under the working directory |
+| `--init-settings` | `false` | Flag is declared; the current main program does not yet wire “write config then exit” |
+
+## Start the server
 
 ```powershell
 Set-Location "D:/Qexed"
 .\qexed.exe --language en
 ```
 
-Keep terminal open while running. Use `Ctrl+C` to stop.
+Keep the terminal window open. Stop with `Ctrl+C`. On first start, if `cache/mojang/26.3` is missing locally, Qexed downloads the Mojang jars and prints a progress bar on stderr.
 
-## Connect from Client
+## Connect from the client
 
-1. Select the correct Minecraft Java Edition version.
-2. Open Multiplayer and add server.
-3. Local address: `127.0.0.1:43145`.
-4. LAN address: replace with host LAN IP, e.g. `192.168.1.10:43145`.
+1. In the launcher, select Minecraft Java Edition `26.3`.
+2. Open Multiplayer and add a server.
+3. For a local connection use `127.0.0.1:25565`.
+4. On a LAN, replace that with the host LAN IP, for example `192.168.1.10:25565`.
 
 ## Troubleshooting
 
 ### Port already in use
 
-Change `ip` port in `config/qexed.toml` and restart.
+The listen address is currently `0.0.0.0:25565`. If it is taken, use a machine with that port free, or wait until a later version wires `config/server.toml` into the main program, then change the config and restart.
 
 ### Connection failed
 
-Check server process, firewall rules, and client/server version compatibility.
+Confirm the server process is still running, the firewall allows `25565`, and the client version is `26.3` (protocol `777`).
+
+### Mojang data download failed
+
+Check that `https://piston-meta.mojang.com/mc/game/version_manifest_v2.json` is reachable. A mirror can be set as `version_manifest_url` in `config/mojang_data.toml`. See [Mojang Data Cache](/docs/mojang-data/en).

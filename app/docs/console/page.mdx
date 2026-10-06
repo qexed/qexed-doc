@@ -1,0 +1,74 @@
+# 控制台与服务器服务
+
+TCP 主循环、终端命令、LAN 发现、内容过滤、玩家审计和 Warden 封禁在 `qexed_server`。
+
+主程序用 `ServerConfig::default()` 绑定 `0.0.0.0:25565`，**不**读 `config/server.toml`。`ServerServices::load()` 会尝试读取 warden / 审计 / 内容过滤 / 行为守则配置（`load_and_create_default(false)`：文件不存在不强制覆盖保存）。LAN 发现读 `config/lan_discovery.toml`。
+
+## 监听
+
+`qexed_server::server::run` 绑定 `ServerConfig.ip`（当前默认 `0.0.0.0:25565`）。同时在线 TCP 连接上限是 `max_port_connections`（默认 `1024`）。Ctrl+C 或控制台 `stop` 后最多等 10 秒排空连接、5 秒排空全局服务。
+
+## 终端命令
+
+stdin 一行一条，前导 `/` 可省略：
+
+| 命令 | 别名 | 行为 |
+| --- | --- | --- |
+| `help` | `?` | 本地化帮助 |
+| `status` | `stats` | 监听地址、在线人数、默认维度、代理状态 |
+| `list` | `players` | 在线玩家名 |
+| `version` | `ver` | `qexed <版本> (Minecraft 26.3)` |
+| `plugins` | | 已加载插件摘要 |
+| `say <消息>` | `broadcast` | 向在线玩家发 `[Server] ...` 系统聊天 |
+| `op <玩家>` | | 给在线玩家 `*` 权限并刷新命令树；权限子系统未接线时会失败并打日志 |
+| `reload` | | 向插件发 `config/server.toml` 重载事件；运行时服务器配置要重启才生效 |
+| `stop` | `exit` / `quit` | 关停 |
+| `profile start/stop/report` | | 本构建提示 Profiler 不可用 |
+
+在线玩家快照目前返回空列表（`ClusterPlayers::player_snapshots` 仍是 TODO），所以 `list` / `say` / `op` 会表现为没有玩家。
+
+## LAN 发现
+
+`config/lan_discovery.toml`：
+
+| 字段 | 默认 | 说明 |
+| --- | --- | --- |
+| `enable` | `false` | 关掉则不广播 |
+| `motd` | 空 | 空则用 `ServerConfig.motd`（默认 `["A Qexed Server"]`） |
+
+开启后向 `224.0.2.60:4445` 每 500 ms 发 Minecraft LAN 报文：`[MOTD]...[/MOTD][AD]<端口>[/AD]`。
+
+## 内容过滤
+
+`config/content_filter.toml`，默认关闭。
+
+| 字段 | 默认 | 说明 |
+| --- | --- | --- |
+| `enable` | `false` | 总开关 |
+| `engine` | `Fixed` | `Fixed` 用 `words`；`Knowledge` 用 `knowledge_path`；`Api` 用 `api_url` + `api_token` |
+| `replacement` | `***` | 替换文本 |
+| `block_message` | `消息包含违规内容，已被拦截` | 拦截提示 |
+| `api_token` | 空 | 机密，进 `.secrets` |
+
+加载失败时退回禁用过滤器并打警告。Play 会话已经接上，但注入的是 `NoChatFilter`，玩家聊天不会走这份过滤器。
+
+## 玩家审计
+
+`config/player_audit.toml`，默认关闭。
+
+| 字段 | 默认 |
+| --- | --- |
+| `enable` | `false` |
+| `storage` | `Stdout`（`File` / `Stdout` / `FileAndStdout`） |
+| `file_path` | `./log/player_audit.jsonl` |
+| `events.block_place` / `block_break` / `item_switch` / `command` | 均为 `true` |
+
+## Warden
+
+`config/warden.toml` 存封禁列表：`bans`（UUID、用户名、原因、是否永久、创建时间）和旧版 `player_list`（只有 UUID，视为永久封禁）。`permanently_ban` 会写回该文件。
+
+登录流程里的封禁检查尚未从连接域接到 Warden（`TODO(hook)`），所以现在封禁记录不会在握手时断开玩家。
+
+## 行为守则（服务器域）
+
+`config/code_of_conduct.toml`：`enable = false`，`dir = "config/enable-code-of-conduct"`。与连接域的 `connection/enable-code-of-conduct` 是两套目录；握手阶段用连接域开关。

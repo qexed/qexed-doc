@@ -1,0 +1,20 @@
+import CommitToGithubHref from "@components/CommitToGithubHref";
+
+# Chat
+
+- Minecraft version: `26.3`
+- Qexed commit: <CommitToGithubHref commit="a015983ae6dd9ed11289f77b0e210622676f9b89"/>
+- Packet ID: `0x09` (9)
+- Direction: Client → Server
+- Connection state: `play`
+- Rust type: `Chat`
+
+## Fields
+
+| Field | Type |
+| --- | --- |
+| `message` | `String` |
+| `time_stamp` | `i64` |
+| `salt` | `i64` |
+| `signature` | `Option<crate::types::MessageSignature>` |
+| `last_seen_messages` | `LastSeenMessagesUpdate` |

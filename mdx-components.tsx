@@ -12,6 +12,7 @@ import typescript from "highlight.js/lib/languages/typescript";
 import xml from "highlight.js/lib/languages/xml";
 import yaml from "highlight.js/lib/languages/yaml";
 import { MdxAntdTable } from "./app/components/MdxAntdTable";
+import DocsVerifyStatus from "./app/docs/DocsVerifyStatus";
 
 hljs.registerLanguage("bash", bash);
 hljs.registerLanguage("ini", ini);
@@ -209,6 +210,7 @@ function Pre(props: HTMLAttributes<HTMLPreElement>) {
 const components: MDXComponents = {
   pre: Pre,
   table: ({ children }) => <MdxAntdTable>{children}</MdxAntdTable>,
+  DocsVerifyStatus,
 };
 
 export function useMDXComponents(): MDXComponents {

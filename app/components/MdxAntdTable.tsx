@@ -1,6 +1,6 @@
 "use client";
 
-import { Children, isValidElement, useEffect, useState, type ReactElement, type ReactNode } from "react";
+import { Children, cloneElement, isValidElement, useEffect, useState, type ReactElement, type ReactNode } from "react";
 import { Table } from "antd";
 import type { ColumnsType } from "antd/es/table";
 
@@ -93,21 +93,38 @@ function buildColumns(headerCells: ReactNode[], bodyRows: TableRow[]): ColumnsTy
 
     return {
       title,
-      dataIndex: ["cells", index],
+      // 不用 dataIndex：rc-table 的 getValue 走 record[path]，
+      // MDX 单元格经常是单个 <code> 节点，会被当成空值丢掉。
       key: `column-${index}`,
       ellipsis: false,
       width: titleText.length <= 8 ? 160 : undefined,
+      render: (_: unknown, row: TableRow) => (
+        <div className="docs-table-cell">{row.cells[index]}</div>
+      ),
     };
   });
+}
+
+function stripTableWhitespace(element: ReactElement<{ children?: ReactNode }>): ReactElement {
+  const name = getElementName(element);
+  if (name !== "table" && name !== "thead" && name !== "tbody" && name !== "tfoot" && name !== "tr") {
+    return element;
+  }
+  const children = Children.toArray(element.props.children)
+    .filter((child) => isValidElement(child))
+    .map((child) => stripTableWhitespace(child as ReactElement<{ children?: ReactNode }>));
+  return cloneElement(element, undefined, children);
 }
 
 export function MdxAntdTable({ children }: { children?: ReactNode }) {
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
   if (!mounted) {
-    // HTML 规范不允许 <table> 的直接子级是文本节点：只保留 thead/tbody/tr 元素，
-    // 丢弃 MDX 源码换行产生的空白文本节点，避免 SSR 水合错误。
-    const elements = compactChildren(children).filter((child) => isValidElement(child));
+    // HTML 规范不允许 table/thead/tbody/tr 的直接子级是文本节点：
+    // 递归剔除 MDX 源码换行产生的空白文本节点，避免 SSR 水合错误。
+    const elements = compactChildren(children)
+      .filter((child) => isValidElement(child))
+      .map((child) => stripTableWhitespace(child as ReactElement<{ children?: ReactNode }>));
     return (
       <div className="docs-ant-table-wrapper">
         <table>{elements}</table>

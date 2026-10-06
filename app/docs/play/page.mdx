@@ -1,0 +1,124 @@
+# 玩法
+
+Play 会话（进世界后的生存、合成、战斗、聊天限速、大厅菜单等）在 `qexed_play`。根配置是 `PlayConfig`，文件 `config/play.toml`（`app_config("/", "play")`）。玩法开关还可以单独落在 `config/gameplay.toml`，附魔台在 `config/qexed_enchanting.toml`。
+
+主程序在 Configuration 结束后会调用 `qexed_play::initialize`：连接域把 `PacketStream` / `PacketSink` 交给组装层的 `play_launcher`（`crates/qexed/src/runtime.rs`）。客户端因此会收到 Play 的 `Login`、`PlayerPosition` 和视距内的 `LevelChunkWithLight`，可以进世界。
+
+当前会话仍用 `PlayConfig::default()`，**没有**调用 `PlayConfig::load_and_create_default`。改 `config/play.toml` / `config/gameplay.toml` 暂时不会改变正在运行的进程；下面表格是结构体默认值。玩法 tick 注入的是 `NoGameplay`（全部 no-op），所以熔炉、红石、战斗、命令等开关即使以后从文件加载，也要等 `GameplayHooks` 接到真实实现才会在游戏里生效。
+
+## 配置文件
+
+`play.toml` 由 `app_config("/", "play")` 生成，结构：
+
+```toml
+[world]
+game_mode = "survival"
+view_distance = 8
+simulation_distance = 8
+allow_flight = false
+read_only = false
+spawn_protection_radius = 16
+day_ticks = 24000
+default_play_dimension = "minecraft:overworld"
+chunk_load_parallelism = 0
+chunk_update_delay_ms = 1000
+
+[world.spawn]
+x = 0.5
+y = 100.0
+z = 0.5
+yaw = 0.0
+pitch = 0.0
+
+[lobby]
+enable = false
+protect_world = true
+menu_title = "Qexed Lobby"
+menu_rows = 1
+
+[menus]
+enable = false
+reset_inventory_on_join = false
+fixed_slots_only = false
+
+[player_messages]
+enable = true
+join = "{player} joined the game"
+leave = "{player} left the game"
+chat_enable = true
+chat_rate_limit = 20
+chat_rate_window_secs = 10
+```
+
+`[gameplay]` 也可以写在 `play.toml` 里；另外还有独立文件 `gameplay.toml`（`app_config("/", "gameplay")`），默认值相同。
+
+## 玩法开关（`GameplayConfig`）
+
+| 字段 | 默认 | 说明 |
+| --- | --- | --- |
+| `block_updates` | `true` | 方块更新 |
+| `crafting_table` | `true` | 工作台 |
+| `furnace` | `false` | 熔炉 tick |
+| `furnace_blocks` | `["minecraft:furnace"]` | 当作熔炉的方块 |
+| `cauldron` | `true` | 炼药锅 |
+| `redstone` | `false` | 红石 |
+| `crafting` | `true` | 合成 |
+| `durability` | `true` | 耐久 |
+| `combat` | `true` | 战斗 |
+| `oxygen` | `true` | 氧气 |
+| `sounds` | `true` | 音效 |
+| `advancements` | `true` | 进度 |
+| `enchantments` | `true` | 附魔 |
+| `potion_effects` | `true` | 药水效果 |
+| `drop_inventory_on_death` | `true` | 死亡掉落背包 |
+| `furnace_tick_ms` | `50` | 熔炉间隔 |
+| `redstone_tick_ms` | `50` | 红石间隔 |
+| `redstone_max_distance` | `8` | 红石最大距离 |
+| `oxygen_tick_ms` | `1000` | 氧气间隔 |
+| `farmland_tick_ms` | `1000` | 耕地间隔 |
+| `custom_advancements` | 空 | 自定义进度，触发 `join` / `craft` / `smelt` / `mine` / `attack` / `kill` / `enter_water` |
+
+## 大厅与菜单
+
+大厅（`lobby.enable`，默认 `false`）提供导航物品、箱子菜单、轮播广播、Boss 栏和后端健康检查。菜单动作：`none` / `open_menu` / `transfer` / `message`。
+
+快捷栏菜单（`menus.enable`，默认 `false`）可固定槽位物品。进服是否清空背包由 `reset_inventory_on_join` 控制。
+
+## 聊天
+
+`player_messages.chat_enable = true` 时允许聊天。默认 10 秒窗口内最多 20 条（`chat_rate_limit` / `chat_rate_window_secs`）。进出服消息模板用 `{player}`。
+
+聊天命令树（传送、模式、give、时间、gamerule、entity/npc/structure 等）已在 crate 内适配 26.3 协议。会话里的 `GameplayHooks::handle_command` 当前是 `NoGameplay` 的空实现，游戏内输入命令不会执行。
+
+## 当前组装行为
+
+`play_session` 固定这些依赖，不读对应 TOML：
+
+| 依赖 | 实际值 |
+| --- | --- |
+| `PlayConfig` | `PlayConfig::default()`（视距 / 模拟距离默认 8，出生点 `0.5, 100.0, 0.5`） |
+| 世界区块 | `WorldManager` 经 `world_adapter::RealWorld`（存档根 `./world`，生成器来自 `world.toml`） |
+| 维度规则 | `NoWorldRules`（`dimension_type` 等于维度名，时间恒为 0） |
+| 玩家数据 | `PlayerDataManager::from_config("./world", &PlayerDataConfig::default())` |
+| 实体 | 另建一份 `EntityManager::from_config(&Entities::default(), ...)`，与运行时那份不是同一个实例 |
+| 背包 / 物品 | 空装备、空槽 |
+| 玩法 / 安全聊天 / 聊天过滤 / 插件事件 | `NoGameplay` / `NoSecureChat` / `NoChatFilter` / `NoPluginEvents` |
+| 命令树字节 | 空 |
+| Play `Login` | `hardcore = false`，`max_players = 20`，`is_flat = true`，`online_mode = false`，`enforces_secure_chat = false` |
+
+主程序会构造两次 `QexedRuntime`：`play_launcher` 使用第一次的 `world` / `players`；`qexed_server::server::run` 使用第二次。控制台 `list` / `say` / `op` 读的是第二次运行时（`ClusterPlayers` 快照仍是空），所以进了世界也不会出现在控制台名单里。
+
+## 附魔台
+
+独立文件 `config/qexed_enchanting.toml`：
+
+| 字段 | 默认 |
+| --- | --- |
+| `enable` | `true` |
+| `title` | `Enchanting` |
+| `lapis_item` | `minecraft:lapis_lazuli` |
+| `creative_free` | `true` |
+| `allow_reenchanting` | 见源码默认函数 |
+| `options` | 内置原版附魔权重表（剑/斧/盔甲/重锤/矛等后缀） |
+
+Play 域的 `world.view_distance` 默认是 **8**，世界 crate 的 `world.toml` 默认是 **3**。两套配置目前各自独立。

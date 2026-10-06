@@ -1,0 +1,20 @@
+import CommitToGithubHref from "@components/CommitToGithubHref";
+
+# ChatCommandSigned
+
+- Minecraft version: `26.3`
+- Qexed commit: <CommitToGithubHref commit="a015983ae6dd9ed11289f77b0e210622676f9b89"/>
+- Packet ID: `0x08` (8)
+- Direction: Client → Server
+- Connection state: `play`
+- Rust type: `ChatCommandSigned`
+
+## Fields
+
+| Field | Type |
+| --- | --- |
+| `command` | `String` |
+| `time_stamp` | `i64` |
+| `salt` | `i64` |
+| `argument_signatures` | `Vec<ArgumentSignatureEntry>` |
+| `last_seen_messages` | `LastSeenMessagesUpdate` |

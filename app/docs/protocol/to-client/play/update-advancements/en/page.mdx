@@ -1,0 +1,20 @@
+import CommitToGithubHref from "@components/CommitToGithubHref";
+
+# UpdateAdvancements
+
+- Minecraft version: `26.3`
+- Qexed commit: <CommitToGithubHref commit="a015983ae6dd9ed11289f77b0e210622676f9b89"/>
+- Packet ID: `0x84` (132)
+- Direction: Server → Client
+- Connection state: `play`
+- Rust type: `UpdateAdvancements`
+
+## Fields
+
+| Field | Type |
+| --- | --- |
+| `reset_or_clear` | `bool` |
+| `advancement_mapping` | `Vec<AdvancementMapping>` |
+| `identifiers` | `Vec<String>` |
+| `progress_mapping` | `Vec<ProgressMapping>` |
+| `show_advancements` | `bool` |

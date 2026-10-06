@@ -1,0 +1,56 @@
+# 实体与 NPC
+
+实体管理、掉落物、NPC / 全息、寻路和刷怪规则在 `qexed_entities`。配置模型是纯 serde 结构体 `Entities`，**还没有** `app_config` 宏，因此不会自动生成 `entities.toml`。
+
+主程序用 `EntityManager::from_config(&Entities::default(), ...)` 创建运行时管理器：默认 `enable = false`，没有预置实体列表。Play 会话里会**再**建一份同样默认的 `EntityManager`，与 `QexedRuntime` 里那份不是同一个实例。把配置接到某个 TOML 之前，改文件不会生效。
+
+## 默认结构
+
+```toml
+enable = false
+dimension = "minecraft:overworld"
+disabled_entity_types = []
+list = []
+ai_overrides = []
+
+[spawning]
+enable = false
+tick_interval_ms = 50
+ai_tick_interval_ms = 50
+global_cap = 70
+per_dimension_cap = 70
+per_type_cap = 20
+max_spawn_per_tick = 4
+player_activation_range = 64.0
+```
+
+| 字段 | 默认 | 说明 |
+| --- | --- | --- |
+| `enable` | `false` | 总开关 |
+| `dimension` | `minecraft:overworld` | 默认维度 |
+| `list` | 空 | 预置实体 / NPC / 全息 |
+| `disabled_entity_types` | 空 | 禁止的实体类型 id |
+| `ai_overrides` | 空 | 按实体类型覆盖 AI |
+| `spawning.enable` | `false` | 自动刷怪 |
+
+## 预置实体（`list[]`）
+
+`kind` 为 `entity` / `npc` / `hologram`（snake_case）。缺省类型 `minecraft:armor_stand`，Y=64，`on_ground = true`，`auto_jump = true`。NPC 交互事件默认：
+
+- `main_hand_event = "interact"`
+- `off_hand_event = "interact_off_hand"`
+- `attack_event = "attack"`
+
+皮肤字段：`skin_textures` / `skin_signature` / `skin_player_id`。
+
+## 刷怪
+
+`spawning.rules[]` 默认实体 `minecraft:zombie`，权重 100，上限 20，刷新概率 1.0，至少 1 名玩家，尝试 8 次位置，范围 X/Z `-16..16`、Y=64。
+
+史莱姆区块 `spawning.slime_chunks` 默认关闭；开启后默认实体 `minecraft:slime`，`chance = 10`。
+
+## 渲染距离
+
+`EntityRendering` 默认：实体 / 玩家 / NPC / 全息 64 格，掉落物 32 格，合并半径 2、堆叠上限 64。这些数字也出现在服务器运行时的集群渲染默认值里。
+
+26.3 的 `AddEntity` 使用扁平字段 + `LpVec3` 速度、256 级角度字节；实体 crate 自己提供了 `EntityPosition`，不再依赖协议 crate 的同名类型。

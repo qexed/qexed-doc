@@ -1,0 +1,19 @@
+import CommitToGithubHref from "@components/CommitToGithubHref";
+
+# ClientIntention
+
+- Minecraft 版本: `26.3`
+- Qexed 提交: <CommitToGithubHref commit="e0142d09999a650cf99c138cc5ddd883b34c3b49"/>
+- 数据包 ID: `0x00` (0)
+- 方向: 客户端 → 服务器
+- 连接状态: `handshaking`
+- Rust 类型: `ClientIntention`
+
+## 字段
+
+| 字段 | 类型 |
+| --- | --- |
+| `protocol_version` | `VarInt` |
+| `host_name` | `String` |
+| `port` | `u16` |
+| `intention` | `VarInt`：`1` = 服务器列表 ping（STATUS），`2` = 登录（LOGIN），`3` = 转移登录（TRANSFER）。其它值断开 |

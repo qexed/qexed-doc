@@ -1,0 +1,22 @@
+import CommitToGithubHref from "@components/CommitToGithubHref";
+
+# PlayerLookAt
+
+- Minecraft 版本: `26.3`
+- Qexed 提交: <CommitToGithubHref commit="e0142d09999a650cf99c138cc5ddd883b34c3b49"/>
+- 数据包 ID: `0x48` (72)
+- 方向: 服务器 → 客户端
+- 连接状态: `play`
+- Rust 类型: `PlayerLookAt`
+
+## 字段
+
+| 字段 | 类型 |
+| --- | --- |
+| `from_anchor` | `VarInt` |
+| `x` | `f64` |
+| `y` | `f64` |
+| `z` | `f64` |
+| `at_entity` | `bool` |
+| `entity` | `VarInt` |
+| `to_anchor` | `VarInt` |

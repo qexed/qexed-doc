@@ -1,0 +1,20 @@
+import CommitToGithubHref from "@components/CommitToGithubHref";
+
+# EntityPositionSync
+
+- Minecraft 版本: `26.3`
+- Qexed 提交: <CommitToGithubHref commit="e0142d09999a650cf99c138cc5ddd883b34c3b49"/>
+- 数据包 ID: `0x23` (35)
+- 方向: 服务器 → 客户端
+- 连接状态: `play`
+- Rust 类型: `EntityPositionSync`
+
+## 字段
+
+| 字段 | 类型 |
+| --- | --- |
+| `id` | `VarInt` |
+| `position` | `PositionPath` |
+| `y_rot` | `f32` |
+| `x_rot` | `f32` |
+| `on_ground` | `bool` |

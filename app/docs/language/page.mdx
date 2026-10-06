@@ -1,0 +1,67 @@
+# 语言与翻译
+
+Qexed 的运行时文案由 `qexed_language` 提供：启动时把一份翻译表装进全局，之后用 `qexed_language::t(key)` 查询。语言文件可以来自语言服务器，也可以来自本地缓存；外面都拿不到时用编译期内嵌的兜底表，进程照常启动。
+
+## 配置文件
+
+文件是配置根目录下的 `language.toml`（默认配置根目录 `./config`，即 `config/language.toml`），首次初始化时按默认值生成：
+
+```toml
+enable = true
+language = "zh-CN"
+server_url = "https://language.qexed.com/"
+
+[plugin_author_server_url]
+# InotArt = "https://lang.example.com/"
+
+[plugin_server_url]
+# my_plugin = { "zh-CN" = "https://lang.example.com/" }
+```
+
+| 字段 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `enable` | 布尔 | `true` | 关掉后不联网，直接用内嵌简体中文表 |
+| `language` | 字符串 | `zh-CN` | 目标语言 |
+| `server_url` | 字符串 / 缺省 | `https://language.qexed.com/` | 官方语言服务器；留空则只用缓存与内嵌表 |
+| `plugin_author_server_url` | 表 | 空 | 作者名 → 服务器地址 |
+| `plugin_server_url` | 二级表 | 空 | 插件名 → 语言 → 服务器地址 |
+
+启动参数 `--language <值>` 覆盖配置文件里的 `language`，但不会改写配置文件。
+
+## 缓存目录
+
+`<配置根目录>/languages/`，目录布局与语言服务器同构，可以直接交给 `qexed_language_server --root` 托管：
+
+```text
+config/languages/
+├── qexed/<commit>/<language>.json                   ← 本体翻译
+└── <author>/<plugin>/<commit>/<language>.json       ← 插件翻译
+```
+
+`<commit>` 是主程序传入的构建 commit（`shadow::SHORT_COMMIT`）。缓存命中且内容能解析就直接用；解析失败会删掉该文件重新拉取。
+
+## 拉取与回退
+
+本体的路由是 `GET /api/v1/qexed/{commit}/{language}.json`，只取 `server_url`。插件的路由是 `GET /api/v1/{author}/{plugin}/{commit}/{language}.json`，按三级依次尝试：
+
+1. `plugin_server_url[插件名][语言]` —— 配了该插件的表但缺这门语言会直接报错，不再往下回退；
+2. `plugin_author_server_url[作者]`；
+3. `server_url`。
+
+非 2xx 响应或网络错误都算这一级失败，记录错误后继续下一级；三级全败报 `AllSourcesFailed`。
+
+## 兜底顺序
+
+1. 本地缓存命中且可解析；
+2. 远程语言服务器；
+3. 编译期内嵌表 —— `zh-CN` / `zh` / `zh-Hans` 用内嵌中文表，其它语言用内嵌英文表；`enable = false` 时直接跳到这一步。
+
+全源失败只记一条 `log::error!`，不阻止启动。查询未命中的键由 `t()` 原样返回 key 本身，所以缺翻译时页面/日志里会直接看到键名。
+
+## 初始化顺序
+
+1. `qexed_config::init_config_path(<配置目录>)` —— 必须最先调用，`languages/` 缓存目录由它派生；
+2. `qexed_log::init()`；
+3. `qexed_language::init(commit, language_override)` —— 装载全局翻译表，`language_override` 就是 `--language` 的值（`None` 表示用配置文件里的语言）。
+
+装载完成后即可全局查询，例如 `qexed_language::t("qexed.server.started")`。`translate_schema` 还用同一张表给 autodoc 生成的 schema 回填 `document` 字段，文档站的字段文案来自这里。

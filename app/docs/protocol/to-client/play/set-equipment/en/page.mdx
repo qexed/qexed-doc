@@ -1,0 +1,17 @@
+import CommitToGithubHref from "@components/CommitToGithubHref";
+
+# SetEquipment
+
+- Minecraft version: `26.3`
+- Qexed commit: <CommitToGithubHref commit="a015983ae6dd9ed11289f77b0e210622676f9b89"/>
+- Packet ID: `0x67` (103)
+- Direction: Server → Client
+- Connection state: `play`
+- Rust type: `SetEquipment`
+
+## Fields
+
+| Field | Type |
+| --- | --- |
+| `entity` | `VarInt` |
+| `slots` | `Vec<EquipmentEntry>` |

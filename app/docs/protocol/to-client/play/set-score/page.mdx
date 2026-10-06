@@ -1,0 +1,20 @@
+import CommitToGithubHref from "@components/CommitToGithubHref";
+
+# SetScore
+
+- Minecraft 版本: `26.3`
+- Qexed 提交: <CommitToGithubHref commit="e0142d09999a650cf99c138cc5ddd883b34c3b49"/>
+- 数据包 ID: `0x70` (112)
+- 方向: 服务器 → 客户端
+- 连接状态: `play`
+- Rust 类型: `SetScore`
+
+## 字段
+
+| 字段 | 类型 |
+| --- | --- |
+| `owner` | `String` |
+| `objective_name` | `String` |
+| `score` | `VarInt` |
+| `display` | `Option<crate::types::TextComponent>` |
+| `number_format` | `Option<crate::types::NumberFormat>` |

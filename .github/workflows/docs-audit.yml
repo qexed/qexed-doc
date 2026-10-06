@@ -1,0 +1,90 @@
+name: docs-audit
+
+# 收到 Qexed commit 后，开 issue 指派 Copilot 使用 docs-auditor。
+# 仓库需开通 Copilot coding agent；指派账号 copilot-swe-agent。
+
+on:
+  repository_dispatch:
+    types:
+      - qexed-commit
+  workflow_dispatch:
+    inputs:
+      sha:
+        description: "Qexed commit SHA"
+        required: true
+      ref:
+        description: "Qexed branch"
+        required: false
+        default: "v6"
+      title:
+        description: "Commit subject"
+        required: false
+        default: ""
+
+permissions:
+  issues: write
+  contents: read
+
+jobs:
+  assign-auditor:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Create auditor issue
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          sha="${{ github.event.client_payload.sha || github.event.inputs.sha }}"
+          ref="${{ github.event.client_payload.ref || github.event.inputs.ref || 'v6' }}"
+          title="${{ github.event.client_payload.title || github.event.inputs.title }}"
+          files="${{ github.event.client_payload.files || '' }}"
+          html_url="${{ github.event.client_payload.html_url || '' }}"
+          repo="${{ github.event.client_payload.repository || 'qexed/Qexed' }}"
+          short="$(printf '%s' "${sha}" | cut -c1-12)"
+          issue_title="docs-audit: ${short} ${title}"
+
+          existing="$(gh issue list --search "docs-audit: ${short} in:title" --state open --json number --jq '.[0].number // empty')"
+          if [ -n "${existing}" ]; then
+            echo "Already open: #${existing}"
+            exit 0
+          fi
+
+          body=$(cat <<'ENDBODY'
+          Copilot: use the custom agent `docs-auditor` (`.github/agents/docs-auditor.agent.md`).
+
+          ## Qexed commit
+          - repo: `REPO_PLACEHOLDER`
+          - ref: `REF_PLACEHOLDER`
+          - sha: `SHA_PLACEHOLDER`
+          - URL_PLACEHOLDER
+
+          ## Subject
+          TITLE_PLACEHOLDER
+
+          ## Files (truncated)
+          ```
+          FILES_PLACEHOLDER
+          ```
+
+          ## Task
+          Clone `https://github.com/qexed/Qexed.git` at this SHA (read-only).
+          Diff this commit against hand-written feature docs in this repo.
+          Add or fix Chinese `app/docs/<slug>/page.mdx` and zh-CN nav in `lib/docs.ts`.
+          Do not translate. Do not rewrite generated config/placeholder/plugin-api snapshots.
+          Open a PR if docs need changes; otherwise comment that no doc change is required.
+          ENDBODY
+          )
+
+          body="${body//REPO_PLACEHOLDER/${repo}}"
+          body="${body//REF_PLACEHOLDER/${ref}}"
+          body="${body//SHA_PLACEHOLDER/${sha}}"
+          body="${body//URL_PLACEHOLDER/${html_url}}"
+          body="${body//TITLE_PLACEHOLDER/${title}}"
+          body="${body//FILES_PLACEHOLDER/${files}}"
+          body="$(printf '%s' "${body}" | sed 's/^          //')"
+
+          gh label create docs-audit --description "Qexed commit docs audit" --color 0E8A16 --force >/dev/null 2>&1 || true
+          url="$(gh issue create --title "${issue_title}" --body "${body}" --label "docs-audit")"
+          number="$(printf '%s' "${url}" | grep -oE '[0-9]+$')"
+          gh issue edit "${number}" --add-assignee copilot-swe-agent || gh issue edit "${number}" --add-assignee copilot || echo "Could not assign Copilot; issue #${number} created."

@@ -1,0 +1,103 @@
+# 世界与生成
+
+世界存档、区块生成、光照和维度规则由 `qexed_world` 提供。主配置是 `config/world.toml`（`app_config("/", "world")`）。主程序组装运行时时会 `WorldConfig::load_and_create_default(true)`：文件不存在就按默认值落盘。
+
+世界文件目录当前写死为工作目录下的 `./world`（`QexedRuntime::new(..., "./world")`），**不**读 `world.toml` 的 `path` 字段来改存档根。`path` 仍会写进配置，供多世界条目和后续接线使用。
+
+进 Play 时，组装层用 `world_adapter::RealWorld` 把这份 `WorldManager` 接到 `qexed_play` 的 `WorldChunkSource`：区块包走 `generated_network_chunk_for_session` / `saved_network_chunk_for_session`，不是空世界占位。`play_boot::EmptyWorld` 只是未接线时的引导实现，当前启动路径不用它。
+
+## 初始化顺序
+
+1. `qexed_config::init_config_path(<配置目录>)`；
+2. 日志 / 语言 / Mojang 数据就绪；
+3. `WorldConfig::load_and_create_default(true)` —— 读或创建 `config/world.toml`；
+4. `qexed_world::world::generator::from_config` —— 按 `generator` 选生成器，外层可再包一层出生平台；
+5. `WorldManager::with_generator("./world", ...)`。
+
+## 配置文件
+
+`config/world.toml` 默认值：
+
+```toml
+default_dimension = "minecraft:overworld"
+path = "world"
+read_only = false
+generator = "empty"
+generator_preset = "minecraft:classic_flat"
+seed = 0
+game_mode = "survival"
+allow_flight = false
+spawn_protection_radius = 16
+dimension = "minecraft:overworld"
+dimension_type = "minecraft:overworld"
+view_distance = 3
+chunk_load_parallelism = 4
+chunk_update_delay_ms = 1000
+simulation_distance = 3
+light = "static"
+light_algorithm = "fast"
+
+[[worlds]]
+id = "overworld"
+dimension = "minecraft:overworld"
+dimension_type = "minecraft:overworld"
+path = "world"
+```
+
+| 字段 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `default_dimension` | 字符串 | `minecraft:overworld` | 默认游玩维度 |
+| `path` | 字符串 | `world` | 世界存储相对路径（当前主程序存档根仍是 `./world`） |
+| `read_only` | 布尔 | `false` | 只读世界 |
+| `generator` | 枚举 | `empty` | `empty` / `vanilla_flat` / `vanilla_noise`（snake_case） |
+| `generator_preset` | 字符串 | `minecraft:classic_flat` | 超平坦预设，仅 `vanilla_flat` 使用 |
+| `seed` | 整数 | `0` | 噪声种子 |
+| `game_mode` | 枚举 | `survival` | `survival` / `creative` / `adventure` / `spectator` |
+| `allow_flight` | 布尔 | `false` | 允许飞行 |
+| `spawn_protection_radius` | 整数 | `16` | 出生点保护半径 |
+| `view_distance` / `simulation_distance` | 整数 | `3` | 视距与模拟距离（区块） |
+| `chunk_load_parallelism` | 整数 | `4` | 并行加载区块数 |
+| `chunk_update_delay_ms` | 整数 | `1000` | 区块更新间隔 |
+| `light` | 字符串或 0–15 | `static` | `static` / `dynamic` / 固定亮度 |
+| `light_algorithm` | 枚举 | `fast` | `fast` / `ray_trace` |
+| `worlds` | 数组 | 一条 overworld | 多世界存储条目 |
+
+## 生成器
+
+`from_config` 按 `generator` 选择：
+
+- `empty` —— 空世界；
+- `vanilla_flat` —— 超平坦，预设来自 `generator_preset`；
+- `vanilla_noise` —— 原版噪声地形。
+
+若 `spawn_platform.enable = true`，再包一层出生平台生成器，在指定维度、高度和 XZ 范围铺方块（默认 `minecraft:grass_block`，Y=254，X/Z 为 `-16..15`）。默认 `enable = false`。
+
+26.3 区块包是 `LevelChunkWithLight`（不再是 v4 的 `MapChunk`）。
+
+## 维度规则
+
+维度规则不走 `app_config`，而是读写 `config/worlds/<dimension>/rules.toml`（常量 `DEFAULT_RULES_DIR = "config/worlds"`，文件名 `rules.toml`）。缺文件时按 `WorldConfig` 默认值创建。
+
+| 字段 | 默认值 | 说明 |
+| --- | --- | --- |
+| `dimension` / `dimension_type` | `minecraft:overworld` | 维度与维度类型 |
+| `read_only` | `false` | 禁止写入 |
+| `block_updates` | `true` | 方块更新 |
+| `light` / `light_algorithm` | `static` / `fast` | 与主配置相同的枚举 |
+| `time.value` | `0` | 当前时间 |
+| `time.fixed` | 缺省 | 有值则时间锁定 |
+| `time.daylight_cycle` | `true` | 日夜循环 |
+| `time.tick_step` | `1` | 每次推进的 tick |
+
+## 其它可选段
+
+这些段默认关闭或空，写在同一份 `world.toml`：
+
+- `cluster` —— 世界集群（`enable = false`，模式 `quadrant` / `regions`）；
+- `precompiled_chunks` —— 预编译区块缓存（`enable = false`）；
+- `ore_pits` —— 矿坑定时回填；
+- `edit_regions` —— 运行时可编辑区域；
+- `instances` —— copy-on-write 世界实例；
+- `spawn` —— 出生点坐标（默认全 0）。
+
+服务器域还有一份 `config/world_cluster.toml`（`WorldClusterConfig`），与 `world.toml` 里的 `cluster` 不是同一文件。

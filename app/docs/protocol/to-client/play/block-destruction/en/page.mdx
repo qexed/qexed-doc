@@ -1,0 +1,18 @@
+import CommitToGithubHref from "@components/CommitToGithubHref";
+
+# BlockDestruction
+
+- Minecraft version: `26.3`
+- Qexed commit: <CommitToGithubHref commit="a015983ae6dd9ed11289f77b0e210622676f9b89"/>
+- Packet ID: `0x04` (4)
+- Direction: Server → Client
+- Connection state: `play`
+- Rust type: `BlockDestruction`
+
+## Fields
+
+| Field | Type |
+| --- | --- |
+| `entity_id` | `VarInt` |
+| `location` | `Position` |
+| `destroy_stage` | `i8` |

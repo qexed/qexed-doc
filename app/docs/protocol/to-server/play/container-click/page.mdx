@@ -1,0 +1,22 @@
+import CommitToGithubHref from "@components/CommitToGithubHref";
+
+# ContainerClick
+
+- Minecraft 版本: `26.3`
+- Qexed 提交: <CommitToGithubHref commit="a015983ae6dd9ed11289f77b0e210622676f9b89"/>
+- 数据包 ID: `0x12` (18)
+- 方向: 客户端 → 服务器
+- 连接状态: `play`
+- Rust 类型: `ContainerClick`
+
+## 字段
+
+| 字段 | 类型 |
+| --- | --- |
+| `window_id` | `VarInt` |
+| `state_id` | `VarInt` |
+| `slot` | `i16` |
+| `button` | `i8` |
+| `click_type` | `VarInt` |
+| `changed_slots` | `ChangedSlots` |
+| `carried_item` | `HashedSlot` |

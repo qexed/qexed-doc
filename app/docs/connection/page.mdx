@@ -1,0 +1,95 @@
+# 连接与登录
+
+Qexed 的 TCP 握手、登录、Configuration 阶段由 `qexed_connection` 处理。行为由 `ConnectionConfig` 描述，配置文件名是 `connection.toml`。
+
+当前主程序（`crates/qexed/src/main.rs`）**没有**调用 `ConnectionConfig::load_and_create_default`。它用 `ConnectionConfig::default()`，再把 `online_mode` 改成 `false`，方便本地客户端直接进。改 `config/connection.toml` 暂时不会改运行时；字段和默认值以下表为准，等加载入口接上后同一份结构生效。
+
+登录走完 Configuration 之后，主程序会通过 `ServerContext::set_play_launcher` 注入的启动器进入 Play（见 [玩法](/docs/play)）。没有注入启动器时，登录函数直接返回，连接结束，客户端进不了世界。
+
+## 配置文件
+
+文件是配置根目录下的 `connection.toml`（默认 `config/connection.toml`）：
+
+```toml
+ip = "0.0.0.0:25565"
+online_mode = true
+max_player = -1
+display_players = true
+network_compression_threshold = 256
+motd = "Qexed服务器awa"
+code_of_conduct = false
+favicon = ""
+proxy = false
+proxy_protocol = "Default"
+proxy_token = ""
+proxy_online_mode = true
+
+[resource_pack]
+enable = false
+id = "00000000-0000-0000-0000-000000000000"
+url = ""
+hash = ""
+required = false
+prompt = ""
+disconnect_message = "Resource pack is required"
+```
+
+| 字段 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `ip` | 字符串 | `0.0.0.0:25565` | 连接域记录的监听地址。当前 TCP 绑定用的是 `ServerConfig::default().ip`，同样是这个值 |
+| `online_mode` | 布尔 | `true`（结构默认）；主程序启动时改成 `false` | `true` 走正版会话；`false` 用离线 UUID |
+| `max_player` | 整数 | `-1` | 服务器列表里的人数上限；`<= 0` 显示为 0 |
+| `display_players` | 布尔 | `true` | `true` 时 ping JSON 带 `sample` 数组 |
+| `network_compression_threshold` | 整数 | `256` | `>= 0` 时发 `LoginCompression` 并启用压缩；`-1` 关闭 |
+| `motd` | 字符串 | `Qexed服务器awa` | 服务器列表描述，`\\n` 分行 |
+| `code_of_conduct` | 布尔 | `false` | 开启后从 `connection/enable-code-of-conduct/<语言>.txt` 读文本 |
+| `favicon` | 字符串 | 空 | ping JSON 的 favicon |
+| `proxy` | 布尔 | `false` | 是否接受代理转发 |
+| `proxy_protocol` | 枚举 | `Default` | `Default` / `QTunnel` / `Victory` / `Velocity` / `BungeeCord` / `None` |
+| `proxy_token` | 字符串（机密） | 空 | Velocity / Victory 转发密钥 |
+| `proxy_online_mode` | 布尔 | `true` | 仅 `Victory` 转发时覆盖是否正版验证 |
+| `resource_pack.enable` | 布尔 | `false` | 是否在 Configuration 阶段推资源包 URL |
+
+## 握手 `intention`
+
+`ClientIntention.intention` 按线上 26.3 客户端实测：
+
+| 值 | 含义 |
+| --- | --- |
+| `1` | 服务器列表 ping（STATUS） |
+| `2` | 登录（LOGIN） |
+| `3` | 服务器转移登录（TRANSFER），与登录走同一条路径 |
+
+其它值断开，提示 `unsupported handshake target state`。
+
+## 登录流程
+
+1. 握手包 `ClientIntention`。协议号必须等于 `qexed_config::PROTOCOL_VERSION`（当前 `777`），否则断开并提示期望 `26.3`。
+2. 按 `intention` 分流：`1` 走 status ping；`2` / `3` 走登录。
+3. 登录开始包 `Hello`。
+4. 若 `proxy = true`：
+   - `BungeeCord`：从握手 hostname 解析转发资料；
+   - `Velocity` / `Victory`：用 `proxy_token` 做插件消息转发；
+   - 其它模式落到普通登录。
+5. 正版或离线：离线 UUID 是 `MD5("OfflinePlayer:{用户名}")` 再改成 UUID v3。
+6. 压缩阈值 `>= 0` 时发 `LoginCompression`，并在收发两端启用压缩。
+7. 发 `LoginFinished`，等客户端 `LoginAcknowledged`。
+8. 进入 Configuration：brand `qexed`、特性 `minecraft:vanilla`、Known Packs、注册表、标签、可选行为守则、可选资源包，最后 `FinishConfiguration`。
+9. 若组装层注入了 `play_launcher`：把已经拆好的 `PacketStream` / `PacketSink`、玩家资料、语言和皮肤部件交给 `qexed_play::initialize`。主程序会注入。Play 会话出错时打 `[play] 会话错误: ...` 并断开。
+
+## 压缩收包
+
+启用压缩后，每个数据包前面有一个 VarInt `data_length`：
+
+- `0`：后面是未压缩正文；
+- `> 0`：按 zlib 解压，长度必须等于 `data_length`。
+
+阈值只决定**发送端**要不要压缩。接收端只要 `data_length > 0` 就解压，不再因为「小于阈值」拒收。原先小于阈值就断开的做法违反协议，会把合法的小压缩包判成错误，表现为进不了服。
+
+## 服务器列表 ping
+
+`qexed_connection::status::response` 用连接配置拼 JSON：版本名 `26.3`、协议 `777`、MOTD、favicon。`enforcesSecureChat` 与有效在线模式相同。
+
+## 行为守则
+
+连接域默认目录是工作目录下的 `connection/enable-code-of-conduct/`（相对路径，不是配置根）。开启后按客户端语言选 `<language>.txt`。服务器域另有 `config/code_of_conduct.toml`（默认目录 `config/enable-code-of-conduct`），由 `ServerServices::load` 读取，但登录握手目前用的是连接域这份。

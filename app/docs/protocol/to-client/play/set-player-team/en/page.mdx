@@ -1,0 +1,19 @@
+import CommitToGithubHref from "@components/CommitToGithubHref";
+
+# SetPlayerTeam
+
+- Minecraft version: `26.3`
+- Qexed commit: <CommitToGithubHref commit="a015983ae6dd9ed11289f77b0e210622676f9b89"/>
+- Packet ID: `0x6E` (110)
+- Direction: Server → Client
+- Connection state: `play`
+- Rust type: `SetPlayerTeam`
+
+## Fields
+
+| Field | Type |
+| --- | --- |
+| `name` | `String` |
+| `method` | `i8` |
+| `players` | `Vec<String>` |
+| `parameters` | `Option<TeamParameters>` |

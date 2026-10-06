@@ -1,0 +1,94 @@
+# Mojang Data Cache
+
+On startup, Qexed uses `qexed_mojang_data` to download the official Mojang server / client jars, then extracts registry data (`dimension_type`, `damage_type`, tags, and so on) and language files into a local cache. Later starts reuse that cache and do not go online.
+
+The entry point is `qexed_mojang_data::init()`, with settings from `mojang_data.toml`. After `init()`, the main program also calls `qexed_mojang_data::registry_sync::ensure_data_ready()` to confirm the vanilla registry directories needed to join a world are present.
+
+## Initialization order
+
+`init()` needs the config root and logging, so call them in this order:
+
+1. `qexed_config::init_config_path(<config dir>)` — must run first, otherwise config I/O fails with an uninitialized error;
+2. `qexed_log::init()`;
+3. `qexed_language::init(commit, language)`;
+4. `qexed_mojang_data::init()` — reads `mojang_data.toml`, and downloads/extracts when needed;
+5. `qexed_mojang_data::registry_sync::ensure_data_ready()` — confirms the `dimension_type` / `damage_type` / `tags/damage_type` directories exist.
+
+Inside `init()`, the synchronous download and extract work is sent to `tokio::task::spawn_blocking`, so it does not block the async runtime.
+
+## Configuration file
+
+The file is `mojang_data.toml` under the config root (default root `./config`, so `config/mojang_data.toml`). The first `init()` call writes defaults:
+
+```toml
+version_manifest_url = "https://piston-meta.mojang.com/mc/game/version_manifest_v2.json"
+http_timeout = 120
+```
+
+| Field | Type | Default | Description |
+| --- | --- | --- | --- |
+| `version_manifest_url` | string | `https://piston-meta.mojang.com/mc/game/version_manifest_v2.json` | Mojang version manifest URL; a mirror may replace it |
+| `http_timeout` | integer (seconds) | `120` | Timeout for every HTTP request; values below 1 are treated as 1 |
+
+The target version is **not** chosen by config: it is the compile-time constant `qexed_config::MC_VERSION` (currently `26.3`). Changing the config cannot change the version. The protocol number is `PROTOCOL_VERSION` in the same file (currently `777`).
+
+## Cache directory
+
+The cache is always `cache/mojang` under the **process working directory** (independent of the config root), with one subdirectory per version:
+
+```text
+cache/mojang/26.3/
+├── data/
+│   └── minecraft/          ← extracted registry JSON, plus the ready marker .qexed-data-ready
+│       ├── dimension_type/
+│       ├── damage_type/
+│       ├── tags/damage_type/
+│       └── lang/           ← extracted from assets/minecraft/lang/*.json
+└── .download.lock          ← download/extract mutex (other processes wait while it exists)
+```
+
+`init()` treats the cache as ready when all four hold: `data/minecraft/.qexed-data-ready` is a file, and the `dimension_type/`, `damage_type/`, and `tags/damage_type/` directories exist. If ready, it returns immediately and never goes online. Deleting `cache/mojang` forces a full re-download.
+
+`ensure_data_ready()` only checks those three directories, and also accepts `assets/vanilla_json/minecraft` under the working directory as an offline fallback (no `.qexed-data-ready` marker required). If neither side has the required directories, it errors: `vanilla registry data is unavailable; run qexed_mojang_data::init() first`.
+
+## Download flow
+
+1. Check the cache first. If it is not ready, take `.download.lock` (exclusive create, wait up to 60 seconds, then lock timeout). After the lock, check the cache again so concurrent processes do not download twice.
+2. Fetch `version_manifest_url` and look for an exact `id` match of `26.3`. Missing that id is `VersionNotFound`.
+3. Fetch that version's metadata JSON, take its `downloads`, and try `server` then `client`.
+4. Skip the download when the jar already exists and its SHA1 matches; otherwise write `<kind>.jar.tmp` and rename to `<kind>.jar`. A progress bar is printed on stderr. A byte count that does not match metadata `size` is `SizeMismatch`.
+5. After a successful extract, delete `server.jar` / `client.jar` and keep only `data/`. If extract fails for that jar, try the next one. If all fail, report `ExtractFailed`.
+
+Requests send a User-Agent of `qexed/<program version>`.
+
+## Extracted content
+
+Only JSON is extracted; every other file is ignored:
+
+- `data/minecraft/**/*.json` → `cache/mojang/<version>/data/minecraft/**`;
+- `assets/minecraft/lang/*.json` → `lang/` under the same directory.
+
+If a jar has no `data/minecraft` JSON, that jar reports `NoMinecraftData` and the next one is tried.
+
+## Registry sync
+
+Once the cache is ready, `registry_sync` encodes the JSON into packets for the Configuration phase of joining:
+
+- `known_packs()` always declares one vanilla pack: namespace `minecraft`, id `core`, version equal to `MC_VERSION` (currently `26.3`);
+- `load_registry_packets` reads synced registries (`dimension_type`, `damage_type`, `chat_type`, `enchantment`, and so on) and encodes `RegistryData`;
+- `load_tag_packet` reads static tag registries (`block`, `item`, `entity_type`, and so on).
+
+The data root is tried in order: `cache/mojang/26.3/data/minecraft`, then `assets/vanilla_json/minecraft`. A missing registry directory is skipped and does not abort startup.
+
+## Common errors
+
+| Error | When it happens |
+| --- | --- |
+| `VersionNotFound` | The version manifest has no `26.3` |
+| `MissingDownloads` | Version metadata has neither a `server` nor a `client` download |
+| `Sha1Mismatch` / `SizeMismatch` | Downloaded bytes do not match metadata (a cached jar that fails verification is re-downloaded) |
+| `LockTimeout` | `.download.lock` was not acquired within 60 seconds |
+| `NoMinecraftData` / `ExtractFailed` | The jar has no extractable registry data |
+| `DataNotReady` | After the full flow, the `data/minecraft` ready marker is still missing |
+
+When `init()` returns an error, the main program records a runtime error log and does not continue later initialization.

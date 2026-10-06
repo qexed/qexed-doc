@@ -1,0 +1,94 @@
+# Mojang 数据缓存
+
+Qexed 启动时通过 `qexed_mojang_data` 从 Mojang 官方元数据下载 server / client jar，把 jar 里的注册表数据（`dimension_type`、`damage_type`、标签等）和语言文件抽出来缓存在本地。之后的启动直接复用缓存，不再联网。
+
+入口是 `qexed_mojang_data::init()`，配置来自 `mojang_data.toml`。主程序在 `init()` 之后还会调用 `qexed_mojang_data::registry_sync::ensure_data_ready()`，确认进服所需的原版注册表目录已经就绪。
+
+## 初始化顺序
+
+`init()` 需要配置根目录和日志，必须按顺序调用：
+
+1. `qexed_config::init_config_path(<配置目录>)` —— 必须最先调用，否则配置读写直接报未初始化错误；
+2. `qexed_log::init()`；
+3. `qexed_language::init(commit, language)`；
+4. `qexed_mojang_data::init()` —— 读取 `mojang_data.toml`，必要时下载并解压；
+5. `qexed_mojang_data::registry_sync::ensure_data_ready()` —— 确认 `dimension_type` / `damage_type` / `tags/damage_type` 三个目录存在。
+
+`init()` 内部把同步的下载与解压放进 `tokio::task::spawn_blocking`，不会阻塞异步运行时。
+
+## 配置文件
+
+文件是配置根目录下的 `mojang_data.toml`（默认配置根目录 `./config`，即 `config/mojang_data.toml`），首次调用 `init()` 时按默认值生成：
+
+```toml
+version_manifest_url = "https://piston-meta.mojang.com/mc/game/version_manifest_v2.json"
+http_timeout = 120
+```
+
+| 字段 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `version_manifest_url` | 字符串 | `https://piston-meta.mojang.com/mc/game/version_manifest_v2.json` | Mojang 版本清单地址，可用镜像替代 |
+| `http_timeout` | 整数（秒） | `120` | 所有 HTTP 请求的超时；小于 1 时按 1 处理 |
+
+目标版本**不**由配置决定：它是编译期常量 `qexed_config::MC_VERSION`（当前 `26.3`），改配置换不了版本。协议号是同文件里的 `PROTOCOL_VERSION`（当前 `777`）。
+
+## 缓存目录
+
+缓存固定在**进程工作目录**下的 `cache/mojang`（与配置根目录无关），按版本分子目录：
+
+```text
+cache/mojang/26.3/
+├── data/
+│   └── minecraft/          ← 抽出的注册表 JSON，含完成标记 .qexed-data-ready
+│       ├── dimension_type/
+│       ├── damage_type/
+│       ├── tags/damage_type/
+│       └── lang/           ← 从 assets/minecraft/lang/*.json 抽出
+└── .download.lock          ← 下载/解压互斥锁（存在期间其它进程等待）
+```
+
+`init()` 判定缓存就绪是四件事同时成立：`data/minecraft/.qexed-data-ready` 是文件，且 `dimension_type/`、`damage_type/`、`tags/damage_type/` 三个目录存在。就绪就直接返回，完全不联网。删掉 `cache/mojang` 会触发一次完整重新下载。
+
+`ensure_data_ready()` 只检查上述三个目录，并额外接受工作目录下的 `assets/vanilla_json/minecraft` 作为离线兜底（不要求 `.qexed-data-ready` 标记）。两边都没有所需目录时报错：`vanilla registry data is unavailable; run qexed_mojang_data::init() first`。
+
+## 下载流程
+
+1. 先查缓存；未就绪时获取 `.download.lock`（独占创建，最多等 60 秒，超时报锁超时），拿到后再查一次缓存，避免并发重复下载。
+2. 拉取 `version_manifest_url`，在版本清单里按 `id` 与 `26.3` 精确匹配；找不到报 `VersionNotFound`。
+3. 拉取该版本的元数据 JSON，取其 `downloads`，按 `server` → `client` 的顺序尝试。
+4. 单个 jar 已存在且 SHA1 匹配就跳过下载；否则先写 `<kind>.jar.tmp` 再改名成 `<kind>.jar`。下载时在 stderr 打印进度条，实际字节数与元数据 `size` 不符报 `SizeMismatch`。
+5. 解压成功后删除 `server.jar` / `client.jar`，只留 `data/`；该 jar 解压失败就换下一个继续试，全部失败报 `ExtractFailed`。
+
+请求带 `qexed/<程序版本>` 的 User-Agent。
+
+## 抽取内容
+
+只抽 JSON，其余文件一律忽略：
+
+- `data/minecraft/**/*.json` → `cache/mojang/<版本>/data/minecraft/**`；
+- `assets/minecraft/lang/*.json` → 同目录下的 `lang/`。
+
+jar 里没有任何 `data/minecraft` 的 JSON 时，该 jar 报 `NoMinecraftData`，继续试下一个。
+
+## 注册表同步
+
+缓存就绪后，`registry_sync` 把 JSON 编成进服 Configuration 阶段要发的包：
+
+- `known_packs()` 固定声明一份原版包：命名空间 `minecraft`、id `core`、版本等于 `MC_VERSION`（当前 `26.3`）；
+- `load_registry_packets` 读取同步注册表（`dimension_type`、`damage_type`、`chat_type`、`enchantment`、`block_transformer`、`decorated_pot_pattern` 等），编成 `RegistryData`。后两项是 26.3 物品组件（锹 / 斧 / 锄等）初始化需要的注册表，缺了客户端可能在进 Configuration 之后掉线；
+- `load_tag_packet` 读取静态标签注册表（`block`、`item`、`entity_type` 等）。
+
+数据根按顺序尝试 `cache/mojang/26.3/data/minecraft`，再尝试 `assets/vanilla_json/minecraft`。某个注册表目录不存在就跳过，不中断启动。
+
+## 常见错误
+
+| 错误 | 触发条件 |
+| --- | --- |
+| `VersionNotFound` | 版本清单里没有 `26.3` |
+| `MissingDownloads` | 版本元数据里既没有 `server` 也没有 `client` 下载项 |
+| `Sha1Mismatch` / `SizeMismatch` | 下载内容与元数据不符（缓存 jar 校验失败会重下） |
+| `LockTimeout` | 60 秒内没拿到 `.download.lock` |
+| `NoMinecraftData` / `ExtractFailed` | jar 里没有可抽取的注册表数据 |
+| `DataNotReady` | 走完流程后仍缺 `data/minecraft` 就绪标记 |
+
+`init()` 返回错误时主程序记下一条运行时错误日志，不再继续后续初始化。

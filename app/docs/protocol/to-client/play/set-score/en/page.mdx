@@ -1,0 +1,20 @@
+import CommitToGithubHref from "@components/CommitToGithubHref";
+
+# SetScore
+
+- Minecraft version: `26.3`
+- Qexed commit: <CommitToGithubHref commit="a015983ae6dd9ed11289f77b0e210622676f9b89"/>
+- Packet ID: `0x6F` (111)
+- Direction: Server → Client
+- Connection state: `play`
+- Rust type: `SetScore`
+
+## Fields
+
+| Field | Type |
+| --- | --- |
+| `owner` | `String` |
+| `objective_name` | `String` |
+| `score` | `VarInt` |
+| `display` | `Option<crate::types::TextComponent>` |
+| `number_format` | `Option<crate::types::NumberFormat>` |
