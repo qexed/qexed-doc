@@ -2,12 +2,9 @@
 
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
-import { PencilSquare } from "react-bootstrap-icons";
 import { getDocsSourcePath } from "@/lib/docs";
-import { ListGroup, ListGroupItem } from "react-bootstrap";
 
 const REPO = "qexed/qexed-doc";
-const EDIT_BASE_URL = "https://github.com/" + REPO + "/edit/main";
 
 type Commit = {
   sha: string;
@@ -18,10 +15,6 @@ type Commit = {
     author: { name: string; date: string };
   };
 };
-
-function encodePath(path: string): string {
-  return path.split("/").map(encodeURIComponent).join("/");
-}
 
 export default function EditPageLink() {
   const pathname = usePathname() ?? "/docs";
@@ -48,10 +41,7 @@ export default function EditPageLink() {
 
   return (
     <div className="docs-edit-footer">
-      <a href={EDIT_BASE_URL + "/" + encodePath(sourcePath)} target="_blank" rel="noopener noreferrer" className="docs-edit-link">
-        <PencilSquare size={16} />
-        编辑此页面
-      </a>
+      <span className="docs-edit-link">本文档由 Qexed 维护，仅供查阅</span>
       {latest && (
         <p className="docs-edit-author"  style={{margin:0}}>
           {latest.author && <img src={latest.author.avatar_url} alt="" style={{margin:0}} />}

@@ -1,6 +1,6 @@
 # Qexed 文档
 
-Qexed 文档站源码，域名为 `doc.qexed.com`。站点是 Next.js 静态导出；Tauri 桌面客户端不打包页面，只加载一个地址：
+Qexed 官方文档站，域名为 `doc.qexed.com`。站点是 Next.js 静态导出；Tauri 桌面客户端不打包页面，只加载一个地址：
 
 | 模式 | 加载地址 |
 | --- | --- |
@@ -87,3 +87,7 @@ gh api repos/qexed/qexed-doc/dispatches \
   --field "client_payload[sha]=${GITHUB_SHA}" \
   --field "client_payload[channel]=stable"
 ```
+
+## 版权与查阅范围
+
+本文档站内容版权归 Qexed 所有，仅供查阅。文档站不再开源，不开放外部贡献（Fork / Pull Request）及面向外部社区的 reuse；任何复制、修改或再分发须以根目录 `LICENSE` 条款或 Qexed 另行书面授权为准。

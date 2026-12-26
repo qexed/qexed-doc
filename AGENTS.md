@@ -1,6 +1,6 @@
 # 项目说明
 
-本仓库是 `qexed.qexed.com` 的官方网站源码。
+本仓库是 `qexed.qexed.com` 的 Qexed 官方文档站，不再开源，仅供查阅，不开放外部贡献。
 
 - 网站只服务 Qexed 项目。
 - 文档内容直接写在 `app/docs/**/*.mdx`，由相邻 `page.tsx` 静态导入，不使用运行时读取或远程拉取。

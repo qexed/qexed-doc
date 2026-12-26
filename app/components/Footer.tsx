@@ -34,7 +34,9 @@ export default function Footer() {
             >
               GitHub
             </a>
-            <span className="text-secondary">© 2025-{new Date().getFullYear()} 伍鑫</span>
+            <span className="text-secondary">
+              © 2025-{new Date().getFullYear()} Qexed · {locale === "en" ? "Documentation for reference only" : "文档内容仅供查阅"}
+            </span>
           </div>
         </div>
         <div className="site-beian">
