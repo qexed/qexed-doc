@@ -90,4 +90,5 @@ gh api repos/qexed/qexed-doc/dispatches \
 
 ## 版权与查阅范围
 
-本文档站内容版权归 Qexed 所有，仅供查阅。文档站不再开源，不开放外部贡献（Fork / Pull Request）及面向外部社区的 reuse；任何复制、修改或再分发须以根目录 `LICENSE` 条款或 Qexed 另行书面授权为准。
+本文档站内容版权归 Qexed 所有，仅供查阅。任何复制、修改或再分发须以根目录 `LICENSE` 条款或 Qexed 另行书面授权为准。
+当前版本不接受PR,直至重做完成后。
